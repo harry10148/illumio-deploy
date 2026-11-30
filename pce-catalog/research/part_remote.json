@@ -1,0 +1,499 @@
+[
+ {
+  "id": "teamviewer",
+  "product": "TeamViewer",
+  "function": "Remote control client/host outbound to TeamViewer master/router servers",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5938
+   },
+   {
+    "proto": "udp",
+    "port": 5938
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 80
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "TeamViewer connects outbound on TCP/UDP 5938 first, falling back to TCP 443 and finally TCP 80; no inbound ports are required.",
+  "source_url": "https://www.teamviewer.com/en-us/global/support/knowledge-base/teamviewer-remote/troubleshooting/ports-used-by-teamviewer",
+  "confidence": "high",
+  "notes": "Destinations resolve to *.teamviewer.com (dynamic IPs). 443/80 fallback means port-only blocking of 5938 does not stop TeamViewer; pair with FQDN/IP-list controls. TeamViewer 13 dropped the 443 fallback. Frequently abused for unauthorized access (RMM abuse, see CISA AA23-025A); a 5938 flow from a server workload is a good alert."
+ },
+ {
+  "id": "anydesk-relay",
+  "product": "AnyDesk",
+  "function": "Client connection to AnyDesk network (relay/signalling)",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 80
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 6568
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "AnyDesk needs outbound access to at least one of TCP 80, 443 or 6568 to *.net.anydesk.com to create remote connections.",
+  "source_url": "https://support.anydesk.com/docs/firewall",
+  "confidence": "high",
+  "notes": "6568 is the AnyDesk-specific port and the most distinctive signal; 80/443 overlap with web traffic. Heavily abused by ransomware operators and tech-support scammers (CISA AA23-025A)."
+ },
+ {
+  "id": "anydesk-direct",
+  "product": "AnyDesk",
+  "function": "Direct (peer-to-peer) connection listening port",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 7070
+   }
+  ],
+  "default_or_convention": "configurable",
+  "description_en": "With 'Allow direct connections' enabled, AnyDesk listens on TCP 7070 by default for direct client-to-client sessions.",
+  "source_url": "https://support.anydesk.com/docs/settings",
+  "confidence": "high",
+  "notes": "Local port is configurable (ad.anynet.listen_port). Inbound 7070 between workstations is unusual east-west traffic worth alerting on."
+ },
+ {
+  "id": "anydesk-discovery",
+  "product": "AnyDesk",
+  "function": "LAN Discovery (multicast 239.255.102.18)",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 50001,
+    "to_port": 50003
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "AnyDesk Discovery uses UDP 50001-50003 to multicast address 239.255.102.18 to find other AnyDesk clients on the local network.",
+  "source_url": "https://support.anydesk.com/docs/firewall",
+  "confidence": "high",
+  "notes": "Multicast port/range configurable via ad.discovery.multicast_port / port_range. Only needed if Discovery is used."
+ },
+ {
+  "id": "vnc-rfb",
+  "product": "VNC (RFB protocol) / RealVNC Server direct connections",
+  "function": "Remote framebuffer viewer-to-server",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5900
+   },
+   {
+    "proto": "udp",
+    "port": 5900
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "VNC servers listen on TCP 5900 (IANA-registered for RFB) for direct connections, with display :N conventionally on 5900+N.",
+  "source_url": "https://help.realvnc.com/hc/en-us/articles/360002249797-All-About-Direct-Connections",
+  "confidence": "high",
+  "notes": "RealVNC documents 5900 TCP/UDP; generic RFB only needs TCP. Other displays use 5901, 5902...; consider a 5900-5910 range object. RfbPort is configurable. Exposed/unauthenticated VNC is a common intrusion vector; deny from untrusted zones."
+ },
+ {
+  "id": "vnc-http-and-listen",
+  "product": "VNC (legacy web viewer / reverse connection)",
+  "function": "Java/web viewer HTTP port and viewer listen-mode port",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5800
+   },
+   {
+    "proto": "tcp",
+    "port": 5500
+   }
+  ],
+  "default_or_convention": "convention",
+  "description_en": "Some VNC servers serve a web viewer on TCP 5800(+N), and viewers in listen mode accept reverse connections on TCP 5500.",
+  "source_url": "https://vnc.com/vnc-port/",
+  "confidence": "medium",
+  "notes": "Historical/implementation-specific (TightVNC still has a 5800 web access port; vncviewer -listen defaults to 5500). Reverse 5500 connections outbound from a server are a plausible attacker pattern."
+ },
+ {
+  "id": "realvnc-connect-cloud",
+  "product": "RealVNC Connect",
+  "function": "Cloud brokered/relayed connections",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "udp",
+    "port": 3478
+   },
+   {
+    "proto": "udp",
+    "port": 11000,
+    "to_port": 20000
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "RealVNC Connect cloud connections need outbound TCP 443 to *.services.vnc.com, plus UDP 3478 and 11000-20000 for high-speed streaming and audio.",
+  "source_url": "https://help.realvnc.com/hc/en-us/articles/360002253158-Network-Access-Requirements",
+  "confidence": "high",
+  "notes": "Vendor publishes fixed IPs (212.119.29.128/28, 165.254.239.128/28, 165.254.191.192/28 for connectivity services) usable for an IP list."
+ },
+ {
+  "id": "splashtop-cloud",
+  "product": "Splashtop (Business/Enterprise cloud)",
+  "function": "Control channel/relay and QUIC end-to-end",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "udp",
+    "port": 3479
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Splashtop cloud traffic is outbound only on TCP 443 to *.api.splashtop.com/*.relay.splashtop.com, with optional outbound UDP 3479 plus dynamic UDP for QUIC.",
+  "source_url": "https://support-splashtopbusiness.splashtop.com/hc/en-us/articles/115001811966-What-Are-the-Firewall-Exceptions-and-IP-addresses-of-Splashtop-Servers-Services",
+  "confidence": "high",
+  "notes": "Port 80 used for CloudFront downloads/auto-update. On-Prem gateway uses a single configurable port (443 default)."
+ },
+ {
+  "id": "splashtop-local",
+  "product": "Splashtop",
+  "function": "LAN direct (peer-to-peer) connection",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 6783
+   },
+   {
+    "proto": "tcp",
+    "port": 8783
+   }
+  ],
+  "default_or_convention": "configurable",
+  "description_en": "Splashtop direct connections on the same network use TCP 6783 (SOS uses TCP 8783), internal only.",
+  "source_url": "https://support-splashtopbusiness.splashtop.com/hc/en-us/articles/115001811966-What-Are-the-Firewall-Exceptions-and-IP-addresses-of-Splashtop-Servers-Services",
+  "confidence": "high",
+  "notes": "Splashtop Personal docs cite TCP 6783-6785 for local connections; 9527-9528 are loopback-only. Disable 'Enable direct connection' for PCI scope."
+ },
+ {
+  "id": "screenconnect-onprem-web",
+  "product": "ConnectWise ScreenConnect (on-premises)",
+  "function": "Web Server service",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8040
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "ScreenConnect on-premises Web Server listens on TCP 8040 by default (Cloud instances use TCP 443).",
+  "source_url": "https://docs.connectwise.com/ScreenConnect_Documentation/Get_started/Required_ports_for_ConnectWise_ScreenConnect",
+  "confidence": "high",
+  "notes": "WebServerListenUri in web.config; often moved to 80/443 in production. Self-hosted ScreenConnect was mass-exploited via CVE-2024-1709 (auth bypass, CISA KEV) - restrict inbound 8040 to admin sources. CISA KEV alert: https://www.cisa.gov/news-events/alerts/2024/02/22/cisa-adds-one-known-exploited-vulnerability-catalog"
+ },
+ {
+  "id": "screenconnect-onprem-relay",
+  "product": "ConnectWise ScreenConnect (on-premises)",
+  "function": "Relay service (host/guest session data)",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8041
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The ScreenConnect Relay service handles all host/guest session traffic on raw TCP 8041 by default.",
+  "source_url": "https://docs.connectwise.com/ScreenConnect_Documentation/On-premises/On-premises_knowledge_base/Server_architecture",
+  "confidence": "high",
+  "notes": "RelayListenUri in web.config; configurable. Outbound 8041 from endpoints to an unknown internet host suggests a rogue/attacker-operated ScreenConnect instance."
+ },
+ {
+  "id": "chrome-remote-desktop",
+  "product": "Chrome Remote Desktop",
+  "function": "Signalling and WebRTC P2P/STUN/TURN",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 3478
+   },
+   {
+    "proto": "udp",
+    "port": 3478
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Chrome Remote Desktop uses TCP 443 to Google services plus TCP/UDP 3478 for STUN/TURN, with the live session on dynamically assigned UDP/TCP ports.",
+  "source_url": "https://support.google.com/chrome/a/answer/16364503",
+  "confidence": "high",
+  "notes": "P2P range can be constrained with the RemoteAccessHostUdpPortRange policy; relay signalling IP 74.125.247.128. Block via Chrome policy / URL blocklist (remotedesktop.google.com) rather than ports, since 443/3478 are shared with many WebRTC apps."
+ },
+ {
+  "id": "rustdesk-hbbs",
+  "product": "RustDesk Server (self-hosted) - hbbs ID/rendezvous",
+  "function": "ID registration, heartbeat, NAT test, hole punching, web client",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 21115
+   },
+   {
+    "proto": "tcp",
+    "port": 21116
+   },
+   {
+    "proto": "udp",
+    "port": 21116
+   },
+   {
+    "proto": "tcp",
+    "port": 21118
+   },
+   {
+    "proto": "tcp",
+    "port": 21114
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "RustDesk hbbs listens on TCP 21115 (NAT test), TCP/UDP 21116 (registration/hole punching), TCP 21118 (WebSocket) and TCP 21114 (Pro web console/API).",
+  "source_url": "https://rustdesk.com/docs/en/self-host",
+  "confidence": "high",
+  "notes": "Minimum working set is TCP 21115-21117 + UDP 21116. Ports derive from PORT (default 21116): PORT-1 and PORT+2. Public RustDesk servers and attacker-run hbbs instances are used for covert remote access; outbound 21115-21117 to unknown hosts is a strong signal."
+ },
+ {
+  "id": "rustdesk-hbbr",
+  "product": "RustDesk Server (self-hosted) - hbbr relay",
+  "function": "Relay and WebSocket relay",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 21117
+   },
+   {
+    "proto": "tcp",
+    "port": 21119
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "RustDesk hbbr relay listens on TCP 21117 and TCP 21119 for WebSocket relay.",
+  "source_url": "https://rustdesk.com/docs/en/self-host",
+  "confidence": "high",
+  "notes": "21119 only needed for web client; docs warn WebSocket ports trust X-Real-IP and should only be reachable from the reverse proxy."
+ },
+ {
+  "id": "nomachine-nx",
+  "product": "NoMachine",
+  "function": "nxd NX protocol service (TCP control + UDP multimedia)",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4000
+   },
+   {
+    "proto": "udp",
+    "port": 4000
+   },
+   {
+    "proto": "udp",
+    "port": 4011,
+    "to_port": 4999
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "NoMachine nxd accepts NX-protocol connections on TCP 4000, with UDP multimedia on port 4000 (v8+) or the UDPPort range 4011-4999.",
+  "source_url": "https://kb.nomachine.com/DT04U00275",
+  "confidence": "high",
+  "notes": "Since v8 UDP defaults to 4000 (https://kb.nomachine.com/AR10T01174); 4011-4999 is the UDPPort key in Workstation v9 guide. Also UDP 5353 mDNS broadcast, 20000-30000 UPnP mapping range. NXTCPPort/NXUDPPort configurable."
+ },
+ {
+  "id": "nomachine-web",
+  "product": "NoMachine",
+  "function": "nxhtd HTTPS web sessions",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "NoMachine nxhtd serves browser-based sessions over HTTPS on TCP 4443 by default.",
+  "source_url": "https://kb.nomachine.com/DT04U00275",
+  "confidence": "high",
+  "notes": "Configurable. SSH-protocol sessions use system sshd on 22 instead."
+ },
+ {
+  "id": "radmin",
+  "product": "Radmin (Famatech) Radmin Server 3",
+  "function": "Remote control server listener",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4899
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Radmin Server listens on TCP 4899 by default for Radmin Viewer connections.",
+  "source_url": "https://helpdesk.radmin.com/kb/faq.php?id=327",
+  "confidence": "high",
+  "notes": "Changeable in Radmin Server Options. Radmin has a long history of abuse as a backdoor/RAT by intruders; 4899 east-west is rarely legitimate outside IT admin hosts."
+ },
+ {
+  "id": "dameware-mrc",
+  "product": "SolarWinds Dameware Mini Remote Control",
+  "function": "MRC agent listener for remote desktop",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 6129
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Dameware MRC client agents listen on TCP 6129 for incoming remote control connections.",
+  "source_url": "https://documentation.solarwinds.com/en/success_center/dameware/content/install-standalone-port-requirements.htm",
+  "confidence": "high",
+  "notes": "Agent push install additionally uses SMB/NetBIOS (135-139, 445); MRC can also drive VNC 5900 and RDP 3389. Port configurable in MRC and agent properties."
+ },
+ {
+  "id": "dameware-central",
+  "product": "SolarWinds Dameware Central Server / Internet Proxy / Mobile Gateway",
+  "function": "Centralized-mode server components",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 6133
+   },
+   {
+    "proto": "tcp",
+    "port": 6132
+   },
+   {
+    "proto": "tcp",
+    "port": 6130
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Dameware centralized deployments use TCP 6133 (Central Server service), 6132 (Internet Session data), 6130 (Mobile Gateway) and 443 (Internet Proxy HTTPS).",
+  "source_url": "https://documentation.solarwinds.com/en/success_center/dameware/content/install-drs-mrc-port-requirements-centralized.htm",
+  "confidence": "high",
+  "notes": "Internet Sessions also need TCP 80; 444 if 443 unavailable. All configurable via Configuration Wizard."
+ },
+ {
+  "id": "kaseya-vsa9-agent",
+  "product": "Kaseya VSA 9.x (on-prem/SaaS)",
+  "function": "Agent check-in to Kaseya Server (Live Connect uses UDP)",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5721
+   },
+   {
+    "proto": "udp",
+    "port": 5721
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Kaseya VSA 9 agents check in outbound to the Kaseya Server on TCP 5721, with UDP 5721 used by Kaseya Live Connect; the web UI is on 443.",
+  "source_url": "https://helpdesk.kaseya.com/hc/en-gb/articles/229026208-What-ports-does-Kaseya-use",
+  "confidence": "high",
+  "notes": "Check-in port configurable. VSA 10 removed 5721 and uses only 443 (https://help.vsa10.kaseya.com/help/Content/0-Home/setup/on-prem.htm). Kaseya VSA on-prem was the vector for the 2021 REvil supply-chain ransomware attack (CVE-2021-30116). CISA alert: https://www.cisa.gov/news-events/alerts/2021/07/02/kaseya-vsa-supply-chain-ransomware-attack"
+ },
+ {
+  "id": "simplehelp-server",
+  "product": "SimpleHelp",
+  "function": "Self-hosted remote support server (all protocols multiplexed)",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 80
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "udp",
+    "port": 80
+   },
+   {
+    "proto": "udp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "configurable",
+  "description_en": "The SimpleHelp server tries ports 80 and 443 on install and needs inbound TCP and UDP on every configured port; any free port may be used.",
+  "source_url": "https://guides.simple-help.com/kb---network-ports-and-routing-requirements-for-the-simplehelp-server",
+  "confidence": "high",
+  "notes": "Falls back to other ports if 80/443 are busy, so attacker-hosted SimpleHelp may appear on arbitrary ports. Unpatched SimpleHelp (CVE-2024-57727 etc.) was exploited by ransomware actors in 2025 per CISA advisory AA25-163A. CISA AA25-163A: https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-163a"
+ },
+ {
+  "id": "meshcentral-server",
+  "product": "MeshCentral",
+  "function": "Self-hosted RMM server: HTTPS/agents, HTTP redirect, Intel AMT MPS, LAN discovery",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 80
+   },
+   {
+    "proto": "tcp",
+    "port": 4433
+   },
+   {
+    "proto": "udp",
+    "port": 16990
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "MeshCentral serves users and MeshAgents on TCP 443, redirects HTTP on TCP 80, accepts Intel AMT CIRA on TCP 4433, and uses UDP 16990 for LAN server discovery.",
+  "source_url": "https://docs.meshcentral.com/install/windows/",
+  "confidence": "high",
+  "notes": "Port/AliasPort/MpsPort configurable (https://docs.meshcentral.com/meshcentral). Open-source MeshAgent is abused by threat actors as a free RMM backdoor; outbound 4433 or 443 to unknown MeshCentral hosts merits review."
+ }
+]

@@ -1,0 +1,1192 @@
+[
+  {
+    "confidence": "high",
+    "description": "All IPv4 addresses only. [ops-catalog v1]",
+    "external_data_reference": "IPL-ANY-IPV4@v1",
+    "fqdns": [],
+    "id": "IPL-ANY-IPV4",
+    "ip_ranges": [
+      {
+        "from_ip": "0.0.0.0/0"
+      }
+    ],
+    "module": "core-network",
+    "name": "IPL-ANY-IPV4",
+    "research_ids": [
+      "any-ipv4"
+    ],
+    "ship": "core",
+    "sources": [
+      "Security_Policy_26_1.pdf (built-in 'Any (0.0.0.0/0 and ::/0)')"
+    ]
+  },
+  {
+    "confidence": "high",
+    "description": "Team Cymru aggregated IPv4 bogons (static: IANA reserved, no unallocated space since IPv4 exhaustion). [ops-catalog v1]",
+    "external_data_reference": "IPL-BOGONS-IPV4@v1",
+    "fqdns": [],
+    "id": "IPL-BOGONS-IPV4",
+    "ip_ranges": [
+      {
+        "from_ip": "0.0.0.0/8"
+      },
+      {
+        "from_ip": "10.0.0.0/8"
+      },
+      {
+        "from_ip": "100.64.0.0/10"
+      },
+      {
+        "from_ip": "127.0.0.0/8"
+      },
+      {
+        "from_ip": "169.254.0.0/16"
+      },
+      {
+        "from_ip": "172.16.0.0/12"
+      },
+      {
+        "from_ip": "192.0.0.0/24"
+      },
+      {
+        "from_ip": "192.0.2.0/24"
+      },
+      {
+        "from_ip": "192.168.0.0/16"
+      },
+      {
+        "from_ip": "198.18.0.0/15"
+      },
+      {
+        "from_ip": "198.51.100.0/24"
+      },
+      {
+        "from_ip": "203.0.113.0/24"
+      },
+      {
+        "from_ip": "224.0.0.0/3"
+      }
+    ],
+    "module": "core-network",
+    "name": "IPL-BOGONS-IPV4",
+    "research_ids": [
+      "bogons-ipv4"
+    ],
+    "ship": "core",
+    "sources": [
+      "https://www.team-cymru.org/Services/Bogons/bogon-bn-agg.txt ; https://www.iana.org/assignments/iana-ipv4-special-registry/"
+    ]
+  },
+  {
+    "confidence": "medium",
+    "description": "IPv6 space outside global unicast 2000::/3 (minus NAT64 64:ff9b::/96) plus documentation/benchmarking blocks inside 2000::/3. [ops-catalog v1]",
+    "external_data_reference": "IPL-BOGONS-IPV6-STATIC@v1",
+    "fqdns": [],
+    "id": "IPL-BOGONS-IPV6-STATIC",
+    "ip_ranges": [
+      {
+        "from_ip": "::/3"
+      },
+      {
+        "exclusion": true,
+        "from_ip": "64:ff9b::/96"
+      },
+      {
+        "from_ip": "4000::/2"
+      },
+      {
+        "from_ip": "8000::/1"
+      },
+      {
+        "from_ip": "2001:2::/48"
+      },
+      {
+        "from_ip": "2001:10::/28"
+      },
+      {
+        "from_ip": "2001:db8::/32"
+      },
+      {
+        "from_ip": "3fff::/20"
+      }
+    ],
+    "module": "core-network",
+    "name": "IPL-BOGONS-IPV6-STATIC",
+    "research_ids": [
+      "bogons-ipv6-static"
+    ],
+    "ship": "core",
+    "sources": [
+      "https://www.iana.org/assignments/iana-ipv6-special-registry/ ; https://www.iana.org/assignments/ipv6-address-space/"
+    ]
+  },
+  {
+    "confidence": "high",
+    "description": "Cloud instance metadata service endpoints. [ops-catalog v1]",
+    "external_data_reference": "IPL-CLOUD-INSTANCE-METADATA@v1",
+    "fqdns": [],
+    "id": "IPL-CLOUD-INSTANCE-METADATA",
+    "ip_ranges": [
+      {
+        "from_ip": "169.254.169.254"
+      },
+      {
+        "from_ip": "fd00:ec2::254"
+      },
+      {
+        "from_ip": "fd20:ce::254"
+      }
+    ],
+    "module": "core-network",
+    "name": "IPL-CLOUD-INSTANCE-METADATA",
+    "research_ids": [
+      "cloud-instance-metadata"
+    ],
+    "ship": "core",
+    "sources": [
+      "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instancedata-data-retrieval.html ; https://learn.microsoft.com/azure/virtual-machines/instance-metadata-service ; https://cloud.google.com/compute/docs/metadata/querying-metadata"
+    ]
+  },
+  {
+    "confidence": "high",
+    "description": "Fixed cloud-platform service addresses. [ops-catalog v1]",
+    "external_data_reference": "IPL-CLOUD-PLATFORM-SERVICES@v1",
+    "fqdns": [],
+    "id": "IPL-CLOUD-PLATFORM-SERVICES",
+    "ip_ranges": [
+      {
+        "from_ip": "168.63.129.16"
+      },
+      {
+        "from_ip": "169.254.169.123"
+      },
+      {
+        "from_ip": "fd00:ec2::123"
+      },
+      {
+        "from_ip": "169.254.169.253"
+      },
+      {
+        "from_ip": "fd00:ec2::253"
+      }
+    ],
+    "module": "core-network",
+    "name": "IPL-CLOUD-PLATFORM-SERVICES",
+    "research_ids": [
+      "cloud-platform-services"
+    ],
+    "ship": "core",
+    "sources": [
+      "https://learn.microsoft.com/azure/virtual-network/what-is-ip-address-168-63-129-16 ; https://docs.aws.amazon.com/whitepapers/latest/ipv6-on-aws/supporting-amazon-vpc-services.html"
+    ]
+  },
+  {
+    "confidence": "high",
+    "description": "Documentation and benchmarking ranges. [ops-catalog v1]",
+    "external_data_reference": "IPL-DOCUMENTATION-BENCHMARK@v1",
+    "fqdns": [],
+    "id": "IPL-DOCUMENTATION-BENCHMARK",
+    "ip_ranges": [
+      {
+        "from_ip": "192.0.2.0/24"
+      },
+      {
+        "from_ip": "198.51.100.0/24"
+      },
+      {
+        "from_ip": "203.0.113.0/24"
+      },
+      {
+        "from_ip": "198.18.0.0/15"
+      },
+      {
+        "from_ip": "2001:db8::/32"
+      },
+      {
+        "from_ip": "3fff::/20"
+      },
+      {
+        "from_ip": "2001:2::/48"
+      }
+    ],
+    "module": "core-network",
+    "name": "IPL-DOCUMENTATION-BENCHMARK",
+    "research_ids": [
+      "documentation-benchmark"
+    ],
+    "ship": "core",
+    "sources": [
+      "https://www.iana.org/assignments/iana-ipv4-special-registry/ ; https://www.iana.org/assignments/iana-ipv6-special-registry/"
+    ]
+  },
+  {
+    "confidence": "high",
+    "description": "IPv6 transition/tunnel prefixes. [ops-catalog v1]",
+    "external_data_reference": "IPL-IPV6-TRANSITION-TUNNELS@v1",
+    "fqdns": [],
+    "id": "IPL-IPV6-TRANSITION-TUNNELS",
+    "ip_ranges": [
+      {
+        "from_ip": "2001::/32"
+      },
+      {
+        "from_ip": "2002::/16"
+      },
+      {
+        "from_ip": "192.88.99.0/24"
+      }
+    ],
+    "module": "core-network",
+    "name": "IPL-IPV6-TRANSITION-TUNNELS",
+    "research_ids": [
+      "ipv6-transition-tunnels"
+    ],
+    "ship": "core",
+    "sources": [
+      "https://www.iana.org/assignments/iana-ipv4-special-registry/ ; https://www.iana.org/assignments/iana-ipv6-special-registry/"
+    ]
+  },
+  {
+    "confidence": "high",
+    "description": "IPv4 and IPv6 link-local unicast. [ops-catalog v1]",
+    "external_data_reference": "IPL-LINK-LOCAL@v1",
+    "fqdns": [],
+    "id": "IPL-LINK-LOCAL",
+    "ip_ranges": [
+      {
+        "from_ip": "169.254.0.0/16"
+      },
+      {
+        "from_ip": "fe80::/10"
+      }
+    ],
+    "module": "core-network",
+    "name": "IPL-LINK-LOCAL",
+    "research_ids": [
+      "link-local"
+    ],
+    "ship": "core",
+    "sources": [
+      "https://www.iana.org/assignments/iana-ipv4-special-registry/ ; https://www.iana.org/assignments/iana-ipv6-special-registry/"
+    ]
+  },
+  {
+    "confidence": "high",
+    "description": "IPv4 and IPv6 loopback. [ops-catalog v1]",
+    "external_data_reference": "IPL-LOOPBACK@v1",
+    "fqdns": [],
+    "id": "IPL-LOOPBACK",
+    "ip_ranges": [
+      {
+        "from_ip": "127.0.0.0/8"
+      },
+      {
+        "from_ip": "::1"
+      }
+    ],
+    "module": "core-network",
+    "name": "IPL-LOOPBACK",
+    "research_ids": [
+      "loopback"
+    ],
+    "ship": "core",
+    "sources": [
+      "https://www.iana.org/assignments/iana-ipv4-special-registry/ ; https://www.iana.org/assignments/iana-ipv6-special-registry/"
+    ]
+  },
+  {
+    "confidence": "high",
+    "description": "All IPv4 and IPv6 multicast. [ops-catalog v1]",
+    "external_data_reference": "IPL-MULTICAST-ALL@v1",
+    "fqdns": [],
+    "id": "IPL-MULTICAST-ALL",
+    "ip_ranges": [
+      {
+        "from_ip": "224.0.0.0/4"
+      },
+      {
+        "from_ip": "ff00::/8"
+      }
+    ],
+    "module": "core-network",
+    "name": "IPL-MULTICAST-ALL",
+    "research_ids": [
+      "multicast-all"
+    ],
+    "ship": "core",
+    "sources": [
+      "https://www.iana.org/assignments/multicast-addresses/ ; https://www.iana.org/assignments/ipv6-multicast-addresses/"
+    ]
+  },
+  {
+    "confidence": "high",
+    "description": "All-nodes and all-routers multicast. [ops-catalog v1]",
+    "external_data_reference": "IPL-MULTICAST-ALL-NODES-ROUTERS@v1",
+    "fqdns": [],
+    "id": "IPL-MULTICAST-ALL-NODES-ROUTERS",
+    "ip_ranges": [
+      {
+        "from_ip": "224.0.0.1"
+      },
+      {
+        "from_ip": "224.0.0.2"
+      },
+      {
+        "from_ip": "ff02::1"
+      },
+      {
+        "from_ip": "ff02::2"
+      }
+    ],
+    "module": "core-network",
+    "name": "IPL-MULTICAST-ALL-NODES-ROUTERS",
+    "research_ids": [
+      "multicast-all-nodes-routers"
+    ],
+    "ship": "core",
+    "sources": [
+      "https://www.iana.org/assignments/multicast-addresses/ ; https://www.iana.org/assignments/ipv6-multicast-addresses/"
+    ]
+  },
+  {
+    "confidence": "high",
+    "description": "Link-local-scope multicast: 224.0.0.0/24 and ff02::/16. [ops-catalog v1]",
+    "external_data_reference": "IPL-MULTICAST-LINK-LOCAL-SCOPE@v1",
+    "fqdns": [],
+    "id": "IPL-MULTICAST-LINK-LOCAL-SCOPE",
+    "ip_ranges": [
+      {
+        "from_ip": "224.0.0.0/24"
+      },
+      {
+        "from_ip": "ff02::/16"
+      }
+    ],
+    "module": "core-network",
+    "name": "IPL-MULTICAST-LINK-LOCAL-SCOPE",
+    "research_ids": [
+      "multicast-link-local-scope"
+    ],
+    "ship": "core",
+    "sources": [
+      "https://www.iana.org/assignments/multicast-addresses/ ; https://www.iana.org/assignments/ipv6-multicast-addresses/"
+    ]
+  },
+  {
+    "confidence": "high",
+    "description": "Link-Local Multicast Name Resolution groups. [ops-catalog v1]",
+    "external_data_reference": "IPL-MULTICAST-LLMNR@v1",
+    "fqdns": [],
+    "id": "IPL-MULTICAST-LLMNR",
+    "ip_ranges": [
+      {
+        "from_ip": "224.0.0.252"
+      },
+      {
+        "from_ip": "ff02::1:3"
+      }
+    ],
+    "module": "core-network",
+    "name": "IPL-MULTICAST-LLMNR",
+    "research_ids": [
+      "multicast-llmnr"
+    ],
+    "ship": "core",
+    "sources": [
+      "https://www.iana.org/assignments/multicast-addresses/ ; https://www.iana.org/assignments/ipv6-multicast-addresses/"
+    ]
+  },
+  {
+    "confidence": "high",
+    "description": "Multicast DNS groups. [ops-catalog v1]",
+    "external_data_reference": "IPL-MULTICAST-MDNS@v1",
+    "fqdns": [],
+    "id": "IPL-MULTICAST-MDNS",
+    "ip_ranges": [
+      {
+        "from_ip": "224.0.0.251"
+      },
+      {
+        "from_ip": "ff02::fb"
+      }
+    ],
+    "module": "core-network",
+    "name": "IPL-MULTICAST-MDNS",
+    "research_ids": [
+      "multicast-mdns"
+    ],
+    "ship": "core",
+    "sources": [
+      "https://www.iana.org/assignments/multicast-addresses/ ; https://www.iana.org/assignments/ipv6-multicast-addresses/"
+    ]
+  },
+  {
+    "confidence": "high",
+    "description": "Well-known routing / redundancy protocol multicast groups. [ops-catalog v1]",
+    "external_data_reference": "IPL-MULTICAST-ROUTING-PROTOCOLS@v1",
+    "fqdns": [],
+    "id": "IPL-MULTICAST-ROUTING-PROTOCOLS",
+    "ip_ranges": [
+      {
+        "from_ip": "224.0.0.5"
+      },
+      {
+        "from_ip": "224.0.0.6"
+      },
+      {
+        "from_ip": "224.0.0.9"
+      },
+      {
+        "from_ip": "224.0.0.13"
+      },
+      {
+        "from_ip": "224.0.0.18"
+      },
+      {
+        "from_ip": "224.0.0.22"
+      },
+      {
+        "from_ip": "224.0.0.102"
+      },
+      {
+        "from_ip": "ff02::5"
+      },
+      {
+        "from_ip": "ff02::6"
+      },
+      {
+        "from_ip": "ff02::9"
+      },
+      {
+        "from_ip": "ff02::d"
+      },
+      {
+        "from_ip": "ff02::12"
+      },
+      {
+        "from_ip": "ff02::16"
+      }
+    ],
+    "module": "core-network",
+    "name": "IPL-MULTICAST-ROUTING-PROTOCOLS",
+    "research_ids": [
+      "multicast-routing-protocols"
+    ],
+    "ship": "core",
+    "sources": [
+      "https://www.iana.org/assignments/multicast-addresses/ ; https://www.iana.org/assignments/ipv6-multicast-addresses/"
+    ]
+  },
+  {
+    "confidence": "high",
+    "description": "SSDP multicast groups. [ops-catalog v1]",
+    "external_data_reference": "IPL-MULTICAST-SSDP@v1",
+    "fqdns": [],
+    "id": "IPL-MULTICAST-SSDP",
+    "ip_ranges": [
+      {
+        "from_ip": "239.255.255.250"
+      },
+      {
+        "from_ip": "ff02::c"
+      },
+      {
+        "from_ip": "ff05::c"
+      }
+    ],
+    "module": "core-network",
+    "name": "IPL-MULTICAST-SSDP",
+    "research_ids": [
+      "multicast-ssdp"
+    ],
+    "ship": "core",
+    "sources": [
+      "https://www.iana.org/assignments/multicast-addresses/ (Relative Addresses used with Scoped Multicast Addresses: 5 = SSDP) ; https://www.iana.org/assignments/ipv6-multicast-addresses/"
+    ]
+  },
+  {
+    "confidence": "high",
+    "description": "Private-use IPv4 (RFC 1918), shared address space 100.64.0.0/10 (RFC 6598) and IPv6 unique-local fc00::/7 (RFC 4193). [ops-catalog v1]",
+    "external_data_reference": "IPL-PRIVATE-NONPUBLIC@v1",
+    "fqdns": [],
+    "id": "IPL-PRIVATE-NONPUBLIC",
+    "ip_ranges": [
+      {
+        "from_ip": "10.0.0.0/8"
+      },
+      {
+        "from_ip": "172.16.0.0/12"
+      },
+      {
+        "from_ip": "192.168.0.0/16"
+      },
+      {
+        "from_ip": "100.64.0.0/10"
+      },
+      {
+        "from_ip": "fc00::/7"
+      }
+    ],
+    "module": "core-network",
+    "name": "IPL-PRIVATE-NONPUBLIC",
+    "research_ids": [
+      "private-nonpublic"
+    ],
+    "ship": "core",
+    "sources": [
+      "https://www.rfc-editor.org/rfc/rfc6598 ; https://www.rfc-editor.org/rfc/rfc4193 ; https://www.iana.org/assignments/iana-ipv4-special-registry/ ; https://www.iana.org/assignments/iana-ipv6-special-registry/"
+    ]
+  },
+  {
+    "confidence": "high",
+    "description": "Anycast addresses of Google Public DNS, Cloudflare 1.1.1.1 (all tiers), Quad9 (all tiers) and Cisco OpenDNS. [ops-catalog v1]",
+    "external_data_reference": "IPL-PUBLIC-DNS-RESOLVERS@v1",
+    "fqdns": [],
+    "id": "IPL-PUBLIC-DNS-RESOLVERS",
+    "ip_ranges": [
+      {
+        "from_ip": "8.8.8.8"
+      },
+      {
+        "from_ip": "8.8.4.4"
+      },
+      {
+        "from_ip": "2001:4860:4860::8888"
+      },
+      {
+        "from_ip": "2001:4860:4860::8844"
+      },
+      {
+        "from_ip": "1.1.1.1"
+      },
+      {
+        "from_ip": "1.0.0.1"
+      },
+      {
+        "from_ip": "1.1.1.2"
+      },
+      {
+        "from_ip": "1.0.0.2"
+      },
+      {
+        "from_ip": "1.1.1.3"
+      },
+      {
+        "from_ip": "1.0.0.3"
+      },
+      {
+        "from_ip": "2606:4700:4700::1111"
+      },
+      {
+        "from_ip": "2606:4700:4700::1001"
+      },
+      {
+        "from_ip": "2606:4700:4700::1112"
+      },
+      {
+        "from_ip": "2606:4700:4700::1002"
+      },
+      {
+        "from_ip": "2606:4700:4700::1113"
+      },
+      {
+        "from_ip": "2606:4700:4700::1003"
+      },
+      {
+        "from_ip": "9.9.9.9"
+      },
+      {
+        "from_ip": "149.112.112.112"
+      },
+      {
+        "from_ip": "2620:fe::fe"
+      },
+      {
+        "from_ip": "2620:fe::9"
+      },
+      {
+        "from_ip": "9.9.9.10"
+      },
+      {
+        "from_ip": "149.112.112.10"
+      },
+      {
+        "from_ip": "2620:fe::10"
+      },
+      {
+        "from_ip": "2620:fe::fe:10"
+      },
+      {
+        "from_ip": "9.9.9.11"
+      },
+      {
+        "from_ip": "149.112.112.11"
+      },
+      {
+        "from_ip": "2620:fe::11"
+      },
+      {
+        "from_ip": "2620:fe::fe:11"
+      },
+      {
+        "from_ip": "9.9.9.12"
+      },
+      {
+        "from_ip": "149.112.112.12"
+      },
+      {
+        "from_ip": "2620:fe::12"
+      },
+      {
+        "from_ip": "2620:fe::fe:12"
+      },
+      {
+        "from_ip": "208.67.222.222"
+      },
+      {
+        "from_ip": "208.67.220.220"
+      },
+      {
+        "from_ip": "208.67.222.123"
+      },
+      {
+        "from_ip": "208.67.220.123"
+      },
+      {
+        "from_ip": "2620:119:35::35"
+      },
+      {
+        "from_ip": "2620:119:53::53"
+      }
+    ],
+    "module": "core-network",
+    "name": "IPL-PUBLIC-DNS-RESOLVERS",
+    "research_ids": [
+      "public-dns-resolvers"
+    ],
+    "ship": "core",
+    "sources": [
+      "https://developers.google.com/speed/public-dns/docs/using ; https://developers.cloudflare.com/1.1.1.1/ip-addresses/ ; https://docs.quad9.net/services/ ; https://www.opendns.com/setupguide/ ; https://support.opendns.com/hc/en-us/articles/227986667"
+    ]
+  },
+  {
+    "confidence": "medium",
+    "description": "Public internet: all IPv4 minus non-globally-reachable special-purpose blocks; IPv6 global unicast 2000::/3 plus NAT64 64:ff9b::/96 minus documentation/benchmarking. [ops-catalog v1]",
+    "external_data_reference": "IPL-PUBLIC-INTERNET@v1",
+    "fqdns": [],
+    "id": "IPL-PUBLIC-INTERNET",
+    "ip_ranges": [
+      {
+        "from_ip": "0.0.0.0/0"
+      },
+      {
+        "from_ip": "2000::/3"
+      },
+      {
+        "from_ip": "64:ff9b::/96"
+      },
+      {
+        "exclusion": true,
+        "from_ip": "0.0.0.0/8"
+      },
+      {
+        "exclusion": true,
+        "from_ip": "10.0.0.0/8"
+      },
+      {
+        "exclusion": true,
+        "from_ip": "100.64.0.0/10"
+      },
+      {
+        "exclusion": true,
+        "from_ip": "127.0.0.0/8"
+      },
+      {
+        "exclusion": true,
+        "from_ip": "169.254.0.0/16"
+      },
+      {
+        "exclusion": true,
+        "from_ip": "172.16.0.0/12"
+      },
+      {
+        "exclusion": true,
+        "from_ip": "192.0.0.0/24"
+      },
+      {
+        "exclusion": true,
+        "from_ip": "192.0.2.0/24"
+      },
+      {
+        "exclusion": true,
+        "from_ip": "192.168.0.0/16"
+      },
+      {
+        "exclusion": true,
+        "from_ip": "198.18.0.0/15"
+      },
+      {
+        "exclusion": true,
+        "from_ip": "198.51.100.0/24"
+      },
+      {
+        "exclusion": true,
+        "from_ip": "203.0.113.0/24"
+      },
+      {
+        "exclusion": true,
+        "from_ip": "192.88.99.0/24"
+      },
+      {
+        "exclusion": true,
+        "from_ip": "224.0.0.0/4"
+      },
+      {
+        "exclusion": true,
+        "from_ip": "240.0.0.0/4"
+      },
+      {
+        "exclusion": true,
+        "from_ip": "2001:2::/48"
+      },
+      {
+        "exclusion": true,
+        "from_ip": "2001:db8::/32"
+      },
+      {
+        "exclusion": true,
+        "from_ip": "3fff::/20"
+      },
+      {
+        "exclusion": true,
+        "from_ip": "2001:10::/28"
+      }
+    ],
+    "module": "core-network",
+    "name": "IPL-PUBLIC-INTERNET",
+    "research_ids": [
+      "public-internet"
+    ],
+    "ship": "core",
+    "sources": [
+      "https://www.iana.org/assignments/iana-ipv4-special-registry/ ; https://www.iana.org/assignments/iana-ipv6-special-registry/ ; https://www.rfc-editor.org/rfc/rfc6890"
+    ]
+  },
+  {
+    "confidence": "high",
+    "description": "RFC 1918 private IPv4 address space (10/8, 172.16/12, 192.168/16). [ops-catalog v1]",
+    "external_data_reference": "IPL-RFC1918-PRIVATE@v1",
+    "fqdns": [],
+    "id": "IPL-RFC1918-PRIVATE",
+    "ip_ranges": [
+      {
+        "from_ip": "10.0.0.0/8"
+      },
+      {
+        "from_ip": "172.16.0.0/12"
+      },
+      {
+        "from_ip": "192.168.0.0/16"
+      }
+    ],
+    "module": "core-network",
+    "name": "IPL-RFC1918-PRIVATE",
+    "research_ids": [
+      "rfc1918-private"
+    ],
+    "ship": "core",
+    "sources": [
+      "https://www.rfc-editor.org/rfc/rfc1918#section-3 ; https://www.iana.org/assignments/iana-ipv4-special-registry/"
+    ]
+  },
+  {
+    "confidence": "low",
+    "description": "Pull endpoints for Docker Hub, GHCR, Quay and Red Hat registries incl. blob/CDN redirect hosts. [ops-catalog v1]",
+    "external_data_reference": "IPL-FQDN-CONTAINER-REGISTRIES@v1",
+    "fqdns": [
+      {
+        "fqdn": "registry-1.docker.io"
+      },
+      {
+        "fqdn": "auth.docker.io"
+      },
+      {
+        "fqdn": "index.docker.io"
+      },
+      {
+        "fqdn": "production.cloudfront.docker.com"
+      },
+      {
+        "fqdn": "production.cloudflare.docker.com"
+      },
+      {
+        "fqdn": "ghcr.io"
+      },
+      {
+        "fqdn": "pkg-containers.githubusercontent.com"
+      },
+      {
+        "fqdn": "quay.io"
+      },
+      {
+        "fqdn": "cdn.quay.io"
+      },
+      {
+        "fqdn": "cdn01.quay.io"
+      },
+      {
+        "fqdn": "cdn02.quay.io"
+      },
+      {
+        "fqdn": "cdn03.quay.io"
+      },
+      {
+        "fqdn": "cdn04.quay.io"
+      },
+      {
+        "fqdn": "cdn05.quay.io"
+      },
+      {
+        "fqdn": "cdn06.quay.io"
+      },
+      {
+        "fqdn": "registry.access.redhat.com"
+      },
+      {
+        "fqdn": "registry.redhat.io"
+      },
+      {
+        "fqdn": "registry.connect.redhat.com"
+      },
+      {
+        "fqdn": "sso.redhat.com"
+      }
+    ],
+    "id": "IPL-FQDN-CONTAINER-REGISTRIES",
+    "ip_ranges": [],
+    "module": "egress-fqdn",
+    "name": "IPL-FQDN-CONTAINER-REGISTRIES",
+    "research_ids": [
+      "fqdn-container-registries"
+    ],
+    "ship": "manual",
+    "sources": [
+      "https://docs.docker.com/desktop/setup/allow-list/ ; https://access.redhat.com/articles/1525183 ; https://github.com/orgs/community/discussions/118629"
+    ]
+  },
+  {
+    "confidence": "low",
+    "description": "Canonical-operated Ubuntu archive hostnames. [ops-catalog v1]",
+    "external_data_reference": "IPL-FQDN-UBUNTU-ARCHIVE@v1",
+    "fqdns": [
+      {
+        "fqdn": "archive.ubuntu.com"
+      },
+      {
+        "fqdn": "*.archive.ubuntu.com"
+      },
+      {
+        "fqdn": "security.ubuntu.com"
+      },
+      {
+        "fqdn": "ports.ubuntu.com"
+      },
+      {
+        "fqdn": "esm.ubuntu.com"
+      },
+      {
+        "fqdn": "contracts.canonical.com"
+      },
+      {
+        "fqdn": "changelogs.ubuntu.com"
+      },
+      {
+        "fqdn": "api.snapcraft.io"
+      }
+    ],
+    "id": "IPL-FQDN-UBUNTU-ARCHIVE",
+    "ip_ranges": [],
+    "module": "egress-fqdn",
+    "name": "IPL-FQDN-UBUNTU-ARCHIVE",
+    "research_ids": [
+      "fqdn-ubuntu-archive"
+    ],
+    "ship": "manual",
+    "sources": [
+      "https://help.ubuntu.com/community/Repositories ; https://ubuntu.com/pro"
+    ]
+  },
+  {
+    "confidence": "medium",
+    "description": "Microsoft-documented Windows Update / Microsoft Update / Delivery Optimization hostnames, expanded for single-label wildcards. [ops-catalog v1]",
+    "external_data_reference": "IPL-FQDN-WINDOWS-UPDATE@v1",
+    "fqdns": [
+      {
+        "fqdn": "windowsupdate.microsoft.com"
+      },
+      {
+        "fqdn": "*.windowsupdate.microsoft.com"
+      },
+      {
+        "fqdn": "*.update.microsoft.com"
+      },
+      {
+        "fqdn": "*.windowsupdate.com"
+      },
+      {
+        "fqdn": "*.download.windowsupdate.com"
+      },
+      {
+        "fqdn": "download.microsoft.com"
+      },
+      {
+        "fqdn": "wustat.windows.com"
+      },
+      {
+        "fqdn": "ntservicepack.microsoft.com"
+      },
+      {
+        "fqdn": "go.microsoft.com"
+      },
+      {
+        "fqdn": "dl.delivery.mp.microsoft.com"
+      },
+      {
+        "fqdn": "*.dl.delivery.mp.microsoft.com"
+      },
+      {
+        "fqdn": "*.tlu.dl.delivery.mp.microsoft.com"
+      },
+      {
+        "fqdn": "*.delivery.mp.microsoft.com"
+      },
+      {
+        "fqdn": "*.do.dsp.mp.microsoft.com"
+      },
+      {
+        "fqdn": "*.prod.do.dsp.mp.microsoft.com"
+      }
+    ],
+    "id": "IPL-FQDN-WINDOWS-UPDATE",
+    "ip_ranges": [],
+    "module": "egress-fqdn",
+    "name": "IPL-FQDN-WINDOWS-UPDATE",
+    "research_ids": [
+      "fqdn-windows-update"
+    ],
+    "ship": "manual",
+    "sources": [
+      "https://learn.microsoft.com/windows-server/administration/windows-server-update-services/deploy/2-configure-wsus ; https://learn.microsoft.com/windows/deployment/do/delivery-optimization-endpoints"
+    ]
+  },
+  {
+    "confidence": "high",
+    "description": "PLACEHOLDER: replace with NAT/public egress IPs (also PCE 'Corporate Public IPs' for endpoint NLA) [ops-catalog v1]",
+    "external_data_reference": "IPL-CORPORATE-PUBLIC-EGRESS@v1",
+    "fqdns": [],
+    "id": "IPL-CORPORATE-PUBLIC-EGRESS",
+    "ip_ranges": [
+      {
+        "from_ip": "192.0.2.1"
+      }
+    ],
+    "module": "site-placeholders",
+    "name": "IPL-CORPORATE-PUBLIC-EGRESS",
+    "research_ids": [
+      "corporate-public-egress"
+    ],
+    "ship": "module",
+    "sources": [
+      "n/a (environment-specific)"
+    ]
+  },
+  {
+    "confidence": "high",
+    "description": "PLACEHOLDER: replace with explicit HTTP(S) proxies [ops-catalog v1]",
+    "external_data_reference": "IPL-EGRESS-PROXIES@v1",
+    "fqdns": [],
+    "id": "IPL-EGRESS-PROXIES",
+    "ip_ranges": [
+      {
+        "from_ip": "192.0.2.1"
+      }
+    ],
+    "module": "site-placeholders",
+    "name": "IPL-EGRESS-PROXIES",
+    "research_ids": [
+      "egress-proxies"
+    ],
+    "ship": "module",
+    "sources": [
+      "n/a (environment-specific)"
+    ]
+  },
+  {
+    "confidence": "low",
+    "description": "PLACEHOLDER: replace with the EPEL mirror hosts this site uses (internal or pinned mirror) [ops-catalog v1]",
+    "external_data_reference": "IPL-EPEL-MIRRORS@v1",
+    "fqdns": [],
+    "id": "IPL-EPEL-MIRRORS",
+    "ip_ranges": [
+      {
+        "from_ip": "192.0.2.1"
+      }
+    ],
+    "module": "site-placeholders",
+    "name": "IPL-EPEL-MIRRORS",
+    "research_ids": [
+      "epel-mirrors"
+    ],
+    "ship": "module",
+    "sources": [
+      "https://docs.fedoraproject.org/en-US/epel/ ; https://mirrors.fedoraproject.org/"
+    ]
+  },
+  {
+    "confidence": "high",
+    "description": "PLACEHOLDER: replace with allowed DNS resolvers (pair with public-dns-resolvers deny) [ops-catalog v1]",
+    "external_data_reference": "IPL-INTERNAL-DNS-SERVERS@v1",
+    "fqdns": [],
+    "id": "IPL-INTERNAL-DNS-SERVERS",
+    "ip_ranges": [
+      {
+        "from_ip": "192.0.2.1"
+      }
+    ],
+    "module": "site-placeholders",
+    "name": "IPL-INTERNAL-DNS-SERVERS",
+    "research_ids": [
+      "internal-dns-servers"
+    ],
+    "ship": "module",
+    "sources": [
+      "n/a (environment-specific)"
+    ]
+  },
+  {
+    "confidence": "high",
+    "description": "PLACEHOLDER: replace with the enterprise's actually-used internal ranges [ops-catalog v1]",
+    "external_data_reference": "IPL-INTERNAL-NETWORKS@v1",
+    "fqdns": [],
+    "id": "IPL-INTERNAL-NETWORKS",
+    "ip_ranges": [
+      {
+        "from_ip": "192.0.2.1"
+      }
+    ],
+    "module": "site-placeholders",
+    "name": "IPL-INTERNAL-NETWORKS",
+    "research_ids": [
+      "internal-networks"
+    ],
+    "ship": "module",
+    "sources": [
+      "n/a (environment-specific)"
+    ]
+  },
+  {
+    "confidence": "high",
+    "description": "PLACEHOLDER: replace with allowed NTP sources [ops-catalog v1]",
+    "external_data_reference": "IPL-INTERNAL-NTP-SERVERS@v1",
+    "fqdns": [],
+    "id": "IPL-INTERNAL-NTP-SERVERS",
+    "ip_ranges": [
+      {
+        "from_ip": "192.0.2.1"
+      }
+    ],
+    "module": "site-placeholders",
+    "name": "IPL-INTERNAL-NTP-SERVERS",
+    "research_ids": [
+      "internal-ntp-servers"
+    ],
+    "ship": "module",
+    "sources": [
+      "n/a (environment-specific)"
+    ]
+  },
+  {
+    "confidence": "high",
+    "description": "PLACEHOLDER: replace with WSUS/MCC/Satellite/RHUI/apt mirrors/registry cache [ops-catalog v1]",
+    "external_data_reference": "IPL-INTERNAL-UPDATE-SERVERS@v1",
+    "fqdns": [],
+    "id": "IPL-INTERNAL-UPDATE-SERVERS",
+    "ip_ranges": [
+      {
+        "from_ip": "192.0.2.1"
+      }
+    ],
+    "module": "site-placeholders",
+    "name": "IPL-INTERNAL-UPDATE-SERVERS",
+    "research_ids": [
+      "internal-update-servers"
+    ],
+    "ship": "module",
+    "sources": [
+      "n/a (environment-specific)"
+    ]
+  },
+  {
+    "confidence": "high",
+    "description": "PLACEHOLDER: replace with admin/bastion sources not covered by labels [ops-catalog v1]",
+    "external_data_reference": "IPL-MANAGEMENT-JUMP-HOSTS@v1",
+    "fqdns": [],
+    "id": "IPL-MANAGEMENT-JUMP-HOSTS",
+    "ip_ranges": [
+      {
+        "from_ip": "192.0.2.1"
+      }
+    ],
+    "module": "site-placeholders",
+    "name": "IPL-MANAGEMENT-JUMP-HOSTS",
+    "research_ids": [
+      "management-jump-hosts"
+    ],
+    "ship": "module",
+    "sources": [
+      "n/a (environment-specific)"
+    ]
+  },
+  {
+    "confidence": "high",
+    "description": "PLACEHOLDER: replace with NetBIOS/legacy subnet-directed broadcast addresses [ops-catalog v1]",
+    "external_data_reference": "IPL-SITE-DIRECTED-BROADCASTS@v1",
+    "fqdns": [],
+    "id": "IPL-SITE-DIRECTED-BROADCASTS",
+    "ip_ranges": [
+      {
+        "from_ip": "192.0.2.1"
+      }
+    ],
+    "module": "site-placeholders",
+    "name": "IPL-SITE-DIRECTED-BROADCASTS",
+    "research_ids": [
+      "site-directed-broadcasts"
+    ],
+    "ship": "module",
+    "sources": [
+      "https://www.rfc-editor.org/rfc/rfc919 ; https://www.rfc-editor.org/rfc/rfc922"
+    ]
+  },
+  {
+    "confidence": "high",
+    "description": "PLACEHOLDER: replace with remote-access VPN address pools [ops-catalog v1]",
+    "external_data_reference": "IPL-VPN-CLIENT-POOLS@v1",
+    "fqdns": [],
+    "id": "IPL-VPN-CLIENT-POOLS",
+    "ip_ranges": [
+      {
+        "from_ip": "192.0.2.1"
+      }
+    ],
+    "module": "site-placeholders",
+    "name": "IPL-VPN-CLIENT-POOLS",
+    "research_ids": [
+      "vpn-client-pools"
+    ],
+    "ship": "module",
+    "sources": [
+      "n/a (environment-specific)"
+    ]
+  }
+]

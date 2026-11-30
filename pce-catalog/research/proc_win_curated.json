@@ -1,0 +1,1339 @@
+[
+ {
+  "id": "curated-ad-kdc",
+  "name": "PROC-WIN-AD-KDC-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 88,
+    "process_name": "lsass.exe",
+    "service_name": "Kdc"
+   },
+   {
+    "proto": 6,
+    "port": 464,
+    "process_name": "lsass.exe",
+    "service_name": "Kdc"
+   },
+   {
+    "proto": 17,
+    "port": 88,
+    "process_name": "lsass.exe"
+   },
+   {
+    "proto": 17,
+    "port": 464,
+    "process_name": "lsass.exe"
+   }
+  ],
+  "description": "Kerberos KDC on a domain controller (lsass.exe; TCP rows also match the Kdc service name the VEN reports). Lab-verified.",
+  "confidence": "high",
+  "lab_verified": true,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+   "lab test, PCE 26.2.20 (VEN-reported process/service on real flows)"
+  ]
+ },
+ {
+  "id": "curated-ad-ldap",
+  "name": "PROC-WIN-AD-LDAP-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 389,
+    "process_name": "lsass.exe",
+    "service_name": "LDAPServer"
+   },
+   {
+    "proto": 6,
+    "port": 636,
+    "process_name": "lsass.exe",
+    "service_name": "LDAPSSL"
+   },
+   {
+    "proto": 6,
+    "port": 3268,
+    "process_name": "lsass.exe",
+    "service_name": "GlobalCatalog"
+   },
+   {
+    "proto": 6,
+    "port": 3269,
+    "process_name": "lsass.exe"
+   },
+   {
+    "proto": 17,
+    "port": 389,
+    "process_name": "lsass.exe"
+   }
+  ],
+  "description": "AD DS LDAP, LDAPS and Global Catalog on a domain controller. Service names are the ones the VEN reports (LDAPServer, LDAPSSL, GlobalCatalog), not NTDS. Lab-verified.",
+  "confidence": "high",
+  "lab_verified": true,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+   "lab test, PCE 26.2.20 (VEN-reported process/service on real flows)"
+  ]
+ },
+ {
+  "id": "curated-ad-rpc-lsass",
+  "name": "PROC-WIN-AD-RPC-LSASS-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 49152,
+    "to_port": 65535,
+    "process_name": "lsass.exe"
+   }
+  ],
+  "description": "AD RPC dynamic endpoints owned by lsass.exe (replication, Netlogon, LSA, SAM). Range required: dynamic RPC 49152-65535. Lab-verified.",
+  "confidence": "high",
+  "lab_verified": true,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+   "lab test, PCE 26.2.20 (VEN-reported process/service on real flows)"
+  ]
+ },
+ {
+  "id": "curated-ad-w32time",
+  "name": "PROC-WIN-AD-W32TIME-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 17,
+    "port": 123,
+    "process_name": "svchost.exe"
+   }
+  ],
+  "description": "Windows Time (W32Time) NTP server: UDP 123 served by svchost.exe. UDP flows carry no service name, so the row uses the process only. Lab-verified.",
+  "confidence": "high",
+  "lab_verified": true,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+   "lab test, PCE 26.2.20 (VEN-reported process/service on real flows)"
+  ]
+ },
+ {
+  "id": "curated-adcs",
+  "name": "PROC-WIN-ADCS-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 49152,
+    "to_port": 65535,
+    "process_name": "certsrv.exe"
+   }
+  ],
+  "description": "AD Certificate Services (CertSvc, certsrv.exe) DCOM/RPC enrollment on dynamic RPC ports.",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements"
+  ]
+ },
+ {
+  "id": "curated-cluster",
+  "name": "PROC-WIN-CLUSTER-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 3343,
+    "process_name": "clussvc.exe"
+   },
+   {
+    "proto": 17,
+    "port": 3343,
+    "process_name": "clussvc.exe"
+   },
+   {
+    "proto": 6,
+    "port": 49152,
+    "to_port": 65535,
+    "process_name": "clussvc.exe"
+   }
+  ],
+  "description": "Failover Cluster service (clussvc.exe) heartbeat 3343 and cluster RPC.",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements"
+  ]
+ },
+ {
+  "id": "curated-dfsr",
+  "name": "PROC-WIN-DFSR-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 49152,
+    "to_port": 65535,
+    "process_name": "dfsrs.exe"
+   }
+  ],
+  "description": "DFS Replication service (dfsrs.exe) RPC replication on dynamic ports.",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements"
+  ]
+ },
+ {
+  "id": "curated-dhcp",
+  "name": "PROC-WIN-DHCP-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 17,
+    "port": 67,
+    "process_name": "svchost.exe"
+   },
+   {
+    "proto": 6,
+    "port": 647,
+    "process_name": "svchost.exe"
+   }
+  ],
+  "description": "DHCP Server (DHCPServer in svchost.exe): UDP 67 leases and TCP 647 failover.",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements"
+  ]
+ },
+ {
+  "id": "curated-dns-server",
+  "name": "PROC-WIN-DNS-SERVER-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 53,
+    "process_name": "dns.exe"
+   },
+   {
+    "proto": 17,
+    "port": 53,
+    "process_name": "dns.exe"
+   }
+  ],
+  "description": "Windows DNS Server (dns.exe) on TCP/UDP 53. Lab-verified.",
+  "confidence": "high",
+  "lab_verified": true,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+   "lab test, PCE 26.2.20 (VEN-reported process/service on real flows)"
+  ]
+ },
+ {
+  "id": "curated-exchange-transport",
+  "name": "PROC-WIN-EXCHANGE-TRANSPORT-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 25,
+    "service_name": "MSExchangeFrontEndTransport"
+   },
+   {
+    "proto": 6,
+    "port": 587,
+    "service_name": "MSExchangeFrontEndTransport"
+   },
+   {
+    "proto": 6,
+    "port": 717,
+    "service_name": "MSExchangeFrontEndTransport"
+   },
+   {
+    "proto": 6,
+    "port": 2525,
+    "service_name": "MSExchangeTransport"
+   },
+   {
+    "proto": 6,
+    "port": 465,
+    "service_name": "MSExchangeTransport"
+   },
+   {
+    "proto": 6,
+    "port": 475,
+    "service_name": "MSExchangeDelivery"
+   }
+  ],
+  "description": "Exchange Front End Transport, Transport and Mailbox Delivery listeners (service names per Microsoft; not lab-verified).",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/exchange/mail-flow/connectors/receive-connectors"
+  ]
+ },
+ {
+  "id": "curated-mecm-remote-control",
+  "name": "PROC-WIN-MECM-REMOTE-CONTROL-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 2701,
+    "process_name": "CmRcService.exe"
+   }
+  ],
+  "description": "MECM/SCCM Remote Control (CmRcService.exe) on TCP 2701.",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/intune/configmgr/core/clients/manage/client-health-checks"
+  ]
+ },
+ {
+  "id": "curated-rds-rdp",
+  "name": "PROC-WIN-RDS-RDP-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 3389,
+    "process_name": "svchost.exe",
+    "service_name": "TermService"
+   },
+   {
+    "proto": 17,
+    "port": 3389,
+    "process_name": "svchost.exe"
+   }
+  ],
+  "description": "Remote Desktop (TermService in svchost.exe) on TCP/UDP 3389. Lab-verified.",
+  "confidence": "high",
+  "lab_verified": true,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+   "lab test, PCE 26.2.20 (VEN-reported process/service on real flows)"
+  ]
+ },
+ {
+  "id": "curated-winrm",
+  "name": "PROC-WIN-WINRM-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 5985,
+    "process_name": "System"
+   },
+   {
+    "proto": 6,
+    "port": 5986,
+    "process_name": "System"
+   }
+  ],
+  "description": "WinRM / PowerShell remoting over HTTP.sys: the VEN reports process System on 5985/5986. Lab-verified.",
+  "confidence": "high",
+  "lab_verified": true,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+   "lab test, PCE 26.2.20 (VEN-reported process/service on real flows)"
+  ]
+ },
+ {
+  "id": "curated-wmi-fixed-port",
+  "name": "PROC-WIN-WMI-FIXED-PORT",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 24158,
+    "process_name": "svchost.exe"
+   }
+  ],
+  "description": "WMI (Winmgmt) moved to its fixed port 24158 (winmgmt /standalonehost), served by svchost.exe.",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/windows/win32/wmisdk/setting-up-a-fixed-port-for-wmi"
+  ]
+ },
+ {
+  "id": "curated-rpc-epm",
+  "name": "PROC-WIN-RPC-EPM-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 135,
+    "process_name": "svchost.exe"
+   },
+   {
+    "proto": 6,
+    "port": 593,
+    "process_name": "svchost.exe"
+   }
+  ],
+  "description": "RPC Endpoint Mapper (RpcSs/RpcEptMapper in svchost.exe) on TCP 135 and RPC over HTTP 593. Lab-verified.",
+  "confidence": "high",
+  "lab_verified": true,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+   "lab test (PCE 26.2.20)",
+   "lab test, PCE 26.2.20 (VEN-reported process/service on real flows)"
+  ]
+ },
+ {
+  "id": "curated-smb-server",
+  "name": "PROC-WIN-SMB-SERVER-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 445,
+    "process_name": "System"
+   },
+   {
+    "proto": 6,
+    "port": 139,
+    "process_name": "System"
+   }
+  ],
+  "description": "SMB file server in the kernel: the VEN reports process System on TCP 445/139. Lab-verified.",
+  "confidence": "high",
+  "lab_verified": true,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+   "https://redlinesystems.de/guides/port-in-use-but-no-process-listed-windows",
+   "lab test, PCE 26.2.20 (VEN-reported process/service on real flows)"
+  ]
+ },
+ {
+  "id": "curated-netbios",
+  "name": "PROC-WIN-NETBIOS-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 17,
+    "port": 137,
+    "process_name": "System"
+   },
+   {
+    "proto": 17,
+    "port": 138,
+    "process_name": "System"
+   }
+  ],
+  "description": "NetBIOS over TCP/IP name and datagram service (kernel, process System).",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements"
+  ]
+ },
+ {
+  "id": "curated-httpsys",
+  "name": "PROC-WIN-HTTPSYS-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 80,
+    "process_name": "System"
+   },
+   {
+    "proto": 6,
+    "port": 443,
+    "process_name": "System"
+   },
+   {
+    "proto": 6,
+    "port": 8530,
+    "process_name": "System"
+   },
+   {
+    "proto": 6,
+    "port": 8531,
+    "process_name": "System"
+   }
+  ],
+  "description": "HTTP.sys kernel listener (IIS, WSUS 8530/8531, AD FS, SSRS, RD Web): process System, so it separates Windows kernel HTTP from user-mode web servers but not the role. Lab-verified.",
+  "confidence": "high",
+  "lab_verified": true,
+  "sources": [
+   "https://learn.microsoft.com/en-us/iis/get-started/introduction-to-iis/introduction-to-iis-architecture",
+   "https://superuser.com/a/125459",
+   "https://learn.microsoft.com/en-us/intune/configmgr/core/plan-design/hierarchy/ports",
+   "lab test, PCE 26.2.20 (VEN-reported process/service on real flows)"
+  ]
+ },
+ {
+  "id": "curated-mssql-default",
+  "name": "PROC-WIN-MSSQL-DEFAULT-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 1433,
+    "process_name": "sqlservr.exe"
+   },
+   {
+    "proto": 6,
+    "port": 1434,
+    "process_name": "sqlservr.exe"
+   }
+  ],
+  "description": "SQL Server database engine (sqlservr.exe) default instance TCP 1433 and DAC 1434.",
+  "confidence": "high",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access",
+   "https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/start-stop-pause-resume-restart-sql-server-services",
+   "https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/configure-windows-service-accounts-and-permissions"
+  ]
+ },
+ {
+  "id": "curated-mssql-named-instance",
+  "name": "PROC-WIN-MSSQL-NAMED-INSTANCE-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "process_name": "sqlservr.exe"
+   }
+  ],
+  "description": "SQL Server engine (sqlservr.exe) on any TCP port, for named instances on dynamic ports. Process-only rows are accepted and matched (lab-tested).",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access",
+   "https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/start-stop-pause-resume-restart-sql-server-services",
+   "https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/configure-windows-service-accounts-and-permissions",
+   "lab test, PCE 26.2.20 (process-only row matches)"
+  ]
+ },
+ {
+  "id": "curated-mssql-endpoints",
+  "name": "PROC-WIN-MSSQL-ENDPOINTS-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 5022,
+    "process_name": "sqlservr.exe"
+   },
+   {
+    "proto": 6,
+    "port": 4022,
+    "process_name": "sqlservr.exe"
+   }
+  ],
+  "description": "SQL Server AlwaysOn/database mirroring endpoint 5022 and Service Broker 4022 (sqlservr.exe).",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access"
+  ]
+ },
+ {
+  "id": "curated-sql-browser",
+  "name": "PROC-WIN-SQL-BROWSER-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 17,
+    "port": 1434,
+    "process_name": "sqlbrowser.exe"
+   },
+   {
+    "proto": 6,
+    "port": 2382,
+    "process_name": "sqlbrowser.exe"
+   }
+  ],
+  "description": "SQL Server Browser (sqlbrowser.exe) UDP 1434 and Analysis Services redirector TCP 2382.",
+  "confidence": "high",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access",
+   "https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/start-stop-pause-resume-restart-sql-server-services",
+   "https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/configure-windows-service-accounts-and-permissions"
+  ]
+ },
+ {
+  "id": "curated-ssas",
+  "name": "PROC-WIN-SSAS-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 2383,
+    "process_name": "msmdsrv.exe"
+   }
+  ],
+  "description": "SQL Server Analysis Services (msmdsrv.exe) default instance TCP 2383.",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access",
+   "https://learn.microsoft.com/en-us/analysis-services/instances/configure-the-windows-firewall-to-allow-analysis-services-access",
+   "https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/configure-windows-service-accounts-and-permissions"
+  ]
+ },
+ {
+  "id": "curated-msmq",
+  "name": "PROC-WIN-MSMQ-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 1801,
+    "process_name": "mqsvc.exe"
+   },
+   {
+    "proto": 17,
+    "port": 1801,
+    "process_name": "mqsvc.exe"
+   },
+   {
+    "proto": 6,
+    "port": 2101,
+    "process_name": "mqsvc.exe"
+   },
+   {
+    "proto": 6,
+    "port": 2103,
+    "process_name": "mqsvc.exe"
+   },
+   {
+    "proto": 6,
+    "port": 2105,
+    "process_name": "mqsvc.exe"
+   },
+   {
+    "proto": 6,
+    "port": 2107,
+    "process_name": "mqsvc.exe"
+   },
+   {
+    "proto": 17,
+    "port": 3527,
+    "process_name": "mqsvc.exe"
+   }
+  ],
+  "description": "Message Queuing (mqsvc.exe) TCP/UDP 1801, RPC 2101-2107 and UDP 3527.",
+  "confidence": "high",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+   "https://blog.checkpoint.com/security/watch-out-critical-unauthorized-rce-vulnerability-in-msmq-service/"
+  ]
+ },
+ {
+  "id": "curated-msdtc",
+  "name": "PROC-WIN-MSDTC-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 49152,
+    "to_port": 65535,
+    "process_name": "msdtc.exe"
+   }
+  ],
+  "description": "Distributed Transaction Coordinator (msdtc.exe) on dynamic RPC ports.",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+   "https://learn.microsoft.com/en-us/biztalk/core/troubleshooting-problems-with-msdtc"
+  ]
+ },
+ {
+  "id": "curated-print-spooler",
+  "name": "PROC-WIN-PRINT-SPOOLER-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 49152,
+    "to_port": 65535,
+    "process_name": "spoolsv.exe"
+   }
+  ],
+  "description": "Print Spooler (spoolsv.exe) RPC on dynamic ports (print servers; PrintNightmare exposure).",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+   "https://learn.microsoft.com/en-us/windows-hardware/drivers/print/introduction-to-spooler-components",
+   "https://learn.microsoft.com/en-us/powershell/dsc/reference/resources/microsoft/windows/service/examples/configure-windows-service?view=dsc-3.0"
+  ]
+ },
+ {
+  "id": "curated-nps-radius",
+  "name": "PROC-WIN-NPS-RADIUS-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 17,
+    "port": 1812,
+    "process_name": "svchost.exe"
+   },
+   {
+    "proto": 17,
+    "port": 1813,
+    "process_name": "svchost.exe"
+   },
+   {
+    "proto": 17,
+    "port": 1645,
+    "process_name": "svchost.exe"
+   },
+   {
+    "proto": 17,
+    "port": 1646,
+    "process_name": "svchost.exe"
+   }
+  ],
+  "description": "Network Policy Server RADIUS (IAS in svchost.exe) on UDP 1812/1813 and legacy 1645/1646.",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+   "https://learn.microsoft.com/en-us/windows/win32/nps/internet-authentication-service-vs-network-policy-server"
+  ]
+ },
+ {
+  "id": "curated-snmp-agent",
+  "name": "PROC-WIN-SNMP-AGENT-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 17,
+    "port": 161,
+    "process_name": "snmp.exe"
+   }
+  ],
+  "description": "Windows SNMP agent (snmp.exe) UDP 161.",
+  "confidence": "high",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+   "https://learn.microsoft.com/en-us/windows/win32/snmp/system-files-for-snmp"
+  ]
+ },
+ {
+  "id": "curated-snmp-trap",
+  "name": "PROC-WIN-SNMP-TRAP-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 17,
+    "port": 162,
+    "process_name": "snmptrap.exe"
+   }
+  ],
+  "description": "Windows SNMP Trap service (snmptrap.exe) UDP 162.",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+   "https://learn.microsoft.com/en-us/windows/win32/snmp/system-files-for-snmp"
+  ]
+ },
+ {
+  "id": "curated-openssh-server",
+  "name": "PROC-WIN-OPENSSH-SERVER-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 22,
+    "process_name": "sshd.exe"
+   }
+  ],
+  "description": "Windows OpenSSH Server (sshd.exe) TCP 22. Lab-verified.",
+  "confidence": "high",
+  "lab_verified": true,
+  "sources": [
+   "https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse",
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/system-management-components/troubleshoot-openssh-windows-firewall-port22",
+   "lab test (PCE 26.2.20)",
+   "lab test, PCE 26.2.20 (VEN-reported process/service on real flows)"
+  ]
+ },
+ {
+  "id": "curated-hyperv-live-migration",
+  "name": "PROC-WIN-HYPERV-LIVE-MIGRATION-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 6600,
+    "process_name": "vmms.exe"
+   }
+  ],
+  "description": "Hyper-V Virtual Machine Management (vmms.exe) live migration TCP 6600.",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+   "https://learn.microsoft.com/en-us/answers/questions/325786/vmms-exe-not-listening-on-port-6600-after-restarti",
+   "https://learn.microsoft.com/en-us/previous-versions/windows-server/it-pro/windows-server-2016/virtualization/hyper-v/best-practices-analyzer/the-hyper-v-virtual-machine-management-service-must-be-running"
+  ]
+ },
+ {
+  "id": "curated-rd-gateway-udp",
+  "name": "PROC-WIN-RD-GATEWAY-UDP-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 17,
+    "port": 3391,
+    "process_name": "svchost.exe"
+   }
+  ],
+  "description": "RD Gateway UDP transport 3391 (TSGateway in svchost.exe).",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/remote/ports-used-by-rds",
+   "https://techcommunity.microsoft.com/blog/askperf/ws2008-terminal-services-architecture/372783"
+  ]
+ },
+ {
+  "id": "curated-rds-broker",
+  "name": "PROC-WIN-RDS-BROKER-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 49152,
+    "to_port": 65535,
+    "process_name": "tssdis.exe"
+   }
+  ],
+  "description": "RD Connection Broker (tssdis.exe) RPC on dynamic ports.",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+   "https://techcommunity.microsoft.com/blog/askperf/ws2008-terminal-services-architecture/372783"
+  ]
+ },
+ {
+  "id": "curated-rds-licensing",
+  "name": "PROC-WIN-RDS-LICENSING-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 49152,
+    "to_port": 65535,
+    "process_name": "svchost.exe",
+    "service_name": "TermServLicensing"
+   }
+  ],
+  "description": "RD Licensing (TermServLicensing in svchost.exe) RPC on dynamic ports; service name per Microsoft, not lab-verified.",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/remote/remote-desktop-licensing-service-not-star"
+  ]
+ },
+ {
+  "id": "curated-wds",
+  "name": "PROC-WIN-WDS-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 17,
+    "port": 69,
+    "process_name": "svchost.exe"
+   },
+   {
+    "proto": 17,
+    "port": 4011,
+    "process_name": "svchost.exe"
+   },
+   {
+    "proto": 6,
+    "port": 5040,
+    "process_name": "svchost.exe"
+   },
+   {
+    "proto": 17,
+    "port": 64001,
+    "to_port": 65000,
+    "process_name": "svchost.exe"
+   }
+  ],
+  "description": "Windows Deployment Services (WDSServer in svchost.exe): TFTP 69, PXE 4011, RPC 5040, multicast 64001-65000.",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/mt670791(v=ws.11)",
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/setup-upgrade-and-drivers/wds-server-may-not-start"
+  ]
+ },
+ {
+  "id": "curated-adws",
+  "name": "PROC-WIN-ADWS-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 9389,
+    "process_name": "Microsoft.ActiveDirectory.WebServices.exe"
+   }
+  ],
+  "description": "Active Directory Web Services (ADWS) TCP 9389, used by the AD PowerShell module and ADAC.",
+  "confidence": "high",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+   "https://learn.microsoft.com/en-us/answers/questions/2080653/active-directory-administrator-center-cannot-conne",
+   "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd391908(v=ws.10)"
+  ]
+ },
+ {
+  "id": "curated-exchange-pop-imap",
+  "name": "PROC-WIN-EXCHANGE-POP-IMAP-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 143,
+    "service_name": "MSExchangeIMAP4"
+   },
+   {
+    "proto": 6,
+    "port": 993,
+    "service_name": "MSExchangeIMAP4"
+   },
+   {
+    "proto": 6,
+    "port": 1993,
+    "service_name": "MSExchangeIMAP4BE"
+   },
+   {
+    "proto": 6,
+    "port": 110,
+    "service_name": "MSExchangePOP3"
+   },
+   {
+    "proto": 6,
+    "port": 995,
+    "service_name": "MSExchangePOP3"
+   },
+   {
+    "proto": 6,
+    "port": 1995,
+    "service_name": "MSExchangePOP3BE"
+   }
+  ],
+  "description": "Exchange IMAP4/POP3 front end and back end services (service names per Microsoft; not lab-verified).",
+  "confidence": "high",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/exchange/plan-and-deploy/deployment-ref/services-overview",
+   "https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/set-imapsettings",
+   "https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/set-popsettings"
+  ]
+ },
+ {
+  "id": "curated-scom-mgmt-server",
+  "name": "PROC-WIN-SCOM-MGMT-SERVER-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 5723,
+    "process_name": "HealthService.exe"
+   },
+   {
+    "proto": 6,
+    "port": 5724,
+    "service_name": "OMSDK"
+   }
+  ],
+  "description": "SCOM management server: agent channel 5723 (HealthService.exe) and SDK 5724 (OMSDK).",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/system-center/scom/plan-security-config-firewall",
+   "https://learn.microsoft.com/en-us/system-center/scom/manage-move-opsdb"
+  ]
+ },
+ {
+  "id": "curated-veeam-installer",
+  "name": "PROC-WIN-VEEAM-INSTALLER-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 6160,
+    "process_name": "VeeamDeploymentSvc.exe"
+   },
+   {
+    "proto": 6,
+    "port": 11731,
+    "process_name": "VeeamDeploymentSvc.exe"
+   }
+  ],
+  "description": "Veeam Installer service (VeeamDeploymentSvc.exe) TCP 6160 and 11731.",
+  "confidence": "high",
+  "lab_verified": false,
+  "sources": [
+   "https://www.veeam.com/kb2065",
+   "https://helpcenter.veeam.com/docs/vbr/userguide/services_and_components.html",
+   "https://helpcenter.veeam.com/docs/vbr/userguide/agents_used_ports.html?ver=13"
+  ]
+ },
+ {
+  "id": "curated-veeam-datamover",
+  "name": "PROC-WIN-VEEAM-DATAMOVER-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 6162,
+    "process_name": "VeeamTransportSvc.exe"
+   },
+   {
+    "proto": 6,
+    "port": 2500,
+    "to_port": 3300,
+    "process_name": "VeeamAgent.exe"
+   }
+  ],
+  "description": "Veeam Data Mover: transport 6162 (VeeamTransportSvc.exe) and data channels 2500-3300 (VeeamAgent.exe).",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://helpcenter.veeam.com/docs/vbr/userguide/used_ports.html",
+   "https://vccbook.io/2.Architecture/2.1-veeam_backup_replication_server.html",
+   "https://forums.veeam.com/viewtopic.php?f=2&start=0&t=81039"
+  ]
+ },
+ {
+  "id": "curated-veeam-backup-server",
+  "name": "PROC-WIN-VEEAM-BACKUP-SERVER-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 9392,
+    "process_name": "Veeam.Backup.Service.exe"
+   }
+  ],
+  "description": "Veeam Backup Service (Veeam.Backup.Service.exe) TCP 9392.",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://helpcenter.veeam.com/docs/vbr/userguide/services_and_components.html",
+   "https://www.veeam.com/veeam_backup_12_user_guide_vsphere_pg.pdf",
+   "https://vccbook.io/2.Architecture/2.1-veeam_backup_replication_server.html"
+  ]
+ },
+ {
+  "id": "curated-iis-ftp",
+  "name": "PROC-WIN-IIS-FTP-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 21,
+    "process_name": "svchost.exe",
+    "service_name": "ftpsvc"
+   }
+  ],
+  "description": "IIS FTP service (ftpsvc in svchost.exe) TCP 21; service name per Microsoft, not lab-verified.",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/iis/publish/using-the-ftp-service/configuring-ftp-firewall-settings-in-iis-7",
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements"
+  ]
+ },
+ {
+  "id": "curated-aspnet-state",
+  "name": "PROC-WIN-ASPNET-STATE-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 42424,
+    "process_name": "aspnet_state.exe"
+   }
+  ],
+  "description": "ASP.NET State Service (aspnet_state.exe) TCP 42424.",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements"
+  ]
+ },
+ {
+  "id": "curated-wins",
+  "name": "PROC-WIN-WINS-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 42,
+    "process_name": "wins.exe"
+   },
+   {
+    "proto": 17,
+    "port": 42,
+    "process_name": "wins.exe"
+   }
+  ],
+  "description": "WINS replication (wins.exe) TCP/UDP 42.",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements"
+  ]
+ },
+ {
+  "id": "curated-dfs-namespace",
+  "name": "PROC-WIN-DFS-NAMESPACE-PROCESS",
+  "direction": "inbound",
+  "windows_services": [
+   {
+    "proto": 6,
+    "port": 49152,
+    "to_port": 65535,
+    "process_name": "dfssvc.exe"
+   }
+  ],
+  "description": "DFS Namespace service (dfssvc.exe) RPC on dynamic ports.",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements"
+  ]
+ },
+ {
+  "id": "curated-out-powershell",
+  "name": "PROC-WIN-OUT-POWERSHELL",
+  "direction": "outbound",
+  "windows_egress_services": [
+   {
+    "process_name": "powershell.exe"
+   }
+  ],
+  "description": "Outbound: Windows PowerShell initiating connections (download cradles, remoting, C2).",
+  "confidence": "high",
+  "lab_verified": false,
+  "sources": [
+   "https://attack.mitre.org/techniques/T1059/001/"
+  ]
+ },
+ {
+  "id": "curated-out-pwsh",
+  "name": "PROC-WIN-OUT-PWSH",
+  "direction": "outbound",
+  "windows_egress_services": [
+   {
+    "process_name": "pwsh.exe"
+   }
+  ],
+  "description": "Outbound: PowerShell 7 initiating connections.",
+  "confidence": "high",
+  "lab_verified": false,
+  "sources": [
+   "https://attack.mitre.org/techniques/T1059/001/"
+  ]
+ },
+ {
+  "id": "curated-out-certutil",
+  "name": "PROC-WIN-OUT-CERTUTIL",
+  "direction": "outbound",
+  "windows_egress_services": [
+   {
+    "process_name": "certutil.exe"
+   }
+  ],
+  "description": "Outbound: certutil.exe network use (LOLBin download, T1105).",
+  "confidence": "high",
+  "lab_verified": false,
+  "sources": [
+   "https://lolbas-project.github.io/lolbas/Binaries/Certutil/",
+   "https://attack.mitre.org/techniques/T1105/"
+  ]
+ },
+ {
+  "id": "curated-out-bitsadmin",
+  "name": "PROC-WIN-OUT-BITSADMIN",
+  "direction": "outbound",
+  "windows_egress_services": [
+   {
+    "process_name": "bitsadmin.exe"
+   }
+  ],
+  "description": "Outbound: bitsadmin.exe transfers (LOLBin download/persistence, T1197).",
+  "confidence": "high",
+  "lab_verified": false,
+  "sources": [
+   "https://lolbas-project.github.io/lolbas/Binaries/Bitsadmin/",
+   "https://attack.mitre.org/techniques/T1197/"
+  ]
+ },
+ {
+  "id": "curated-out-mshta",
+  "name": "PROC-WIN-OUT-MSHTA",
+  "direction": "outbound",
+  "windows_egress_services": [
+   {
+    "process_name": "mshta.exe"
+   }
+  ],
+  "description": "Outbound: mshta.exe network use (LOLBin, T1218.005).",
+  "confidence": "high",
+  "lab_verified": false,
+  "sources": [
+   "https://lolbas-project.github.io/lolbas/Binaries/Mshta/",
+   "https://attack.mitre.org/techniques/T1218/005/"
+  ]
+ },
+ {
+  "id": "curated-out-rundll32",
+  "name": "PROC-WIN-OUT-RUNDLL32",
+  "direction": "outbound",
+  "windows_egress_services": [
+   {
+    "process_name": "rundll32.exe"
+   }
+  ],
+  "description": "Outbound: rundll32.exe initiating connections (LOLBin proxy execution, T1218.011). Lab-verified.",
+  "confidence": "medium",
+  "lab_verified": true,
+  "sources": [
+   "https://lolbas-project.github.io/lolbas/Binaries/Rundll32/",
+   "https://attack.mitre.org/techniques/T1218/011/",
+   "lab test, PCE 26.2.20 (VEN-reported process/service on real flows)"
+  ]
+ },
+ {
+  "id": "curated-out-regsvr32",
+  "name": "PROC-WIN-OUT-REGSVR32",
+  "direction": "outbound",
+  "windows_egress_services": [
+   {
+    "process_name": "regsvr32.exe"
+   }
+  ],
+  "description": "Outbound: regsvr32.exe network use (Squiblydoo, T1218.010).",
+  "confidence": "high",
+  "lab_verified": false,
+  "sources": [
+   "https://lolbas-project.github.io/lolbas/Binaries/Regsvr32/",
+   "https://attack.mitre.org/techniques/T1218/010/"
+  ]
+ },
+ {
+  "id": "curated-out-msiexec",
+  "name": "PROC-WIN-OUT-MSIEXEC",
+  "direction": "outbound",
+  "windows_egress_services": [
+   {
+    "process_name": "msiexec.exe"
+   }
+  ],
+  "description": "Outbound: msiexec.exe remote package installs (T1218.007).",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://lolbas-project.github.io/lolbas/Binaries/Msiexec/",
+   "https://attack.mitre.org/techniques/T1218/007/"
+  ]
+ },
+ {
+  "id": "curated-out-curl",
+  "name": "PROC-WIN-OUT-CURL",
+  "direction": "outbound",
+  "windows_egress_services": [
+   {
+    "process_name": "curl.exe"
+   }
+  ],
+  "description": "Outbound: Built-in curl.exe initiating connections.",
+  "confidence": "medium",
+  "lab_verified": false,
+  "sources": [
+   "https://attack.mitre.org/techniques/T1105/"
+  ]
+ },
+ {
+  "id": "curated-out-mstsc",
+  "name": "PROC-WIN-OUT-MSTSC",
+  "direction": "outbound",
+  "windows_egress_services": [
+   {
+    "process_name": "mstsc.exe"
+   }
+  ],
+  "description": "Outbound: Remote Desktop client: outbound RDP from this host (lateral movement view). Lab-verified.",
+  "confidence": "medium",
+  "lab_verified": true,
+  "sources": [
+   "https://attack.mitre.org/techniques/T1021/001/",
+   "lab test, PCE 26.2.20 (VEN-reported process/service on real flows)"
+  ]
+ },
+ {
+  "id": "curated-out-msedge",
+  "name": "PROC-WIN-OUT-MSEDGE",
+  "direction": "outbound",
+  "windows_egress_services": [
+   {
+    "process_name": "msedge.exe"
+   }
+  ],
+  "description": "Outbound: Microsoft Edge browser traffic. Lab-verified.",
+  "confidence": "medium",
+  "lab_verified": true,
+  "sources": [
+   "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-security-browse-safer",
+   "lab test, PCE 26.2.20 (VEN-reported process/service on real flows)"
+  ]
+ },
+ {
+  "id": "curated-out-chrome",
+  "name": "PROC-WIN-OUT-CHROME",
+  "direction": "outbound",
+  "windows_egress_services": [
+   {
+    "process_name": "chrome.exe"
+   }
+  ],
+  "description": "Outbound: Google Chrome browser traffic (seen on LAB; labels the source side). Lab-verified.",
+  "confidence": "high",
+  "lab_verified": true,
+  "sources": [
+   "lab test, PCE 26.2.20 (VEN-reported process/service on real flows)"
+  ]
+ },
+ {
+  "id": "curated-out-defender",
+  "name": "PROC-WIN-OUT-DEFENDER",
+  "direction": "outbound",
+  "windows_egress_services": [
+   {
+    "process_name": "MsMpEng.exe"
+   }
+  ],
+  "description": "Outbound: Microsoft Defender engine (signature/cloud updates). Lab-verified.",
+  "confidence": "medium",
+  "lab_verified": true,
+  "sources": [
+   "https://learn.microsoft.com/en-us/defender-endpoint/configure-network-connections-microsoft-defender-antivirus",
+   "lab test, PCE 26.2.20 (VEN-reported process/service on real flows)"
+  ]
+ }
+]

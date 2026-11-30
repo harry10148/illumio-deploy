@@ -1,0 +1,3969 @@
+[
+ {
+  "id": "teamviewer",
+  "product": "TeamViewer",
+  "function": "Remote control client/host outbound to TeamViewer master/router servers",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5938
+   },
+   {
+    "proto": "udp",
+    "port": 5938
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 80
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "TeamViewer connects outbound on TCP/UDP 5938 first, falling back to TCP 443 and finally TCP 80; no inbound ports are required.",
+  "source_url": "https://www.teamviewer.com/en-us/global/support/knowledge-base/teamviewer-remote/troubleshooting/ports-used-by-teamviewer",
+  "confidence": "high",
+  "notes": "Destinations resolve to *.teamviewer.com (dynamic IPs). 443/80 fallback means port-only blocking of 5938 does not stop TeamViewer; pair with FQDN/IP-list controls. TeamViewer 13 dropped the 443 fallback. Frequently abused for unauthorized access (RMM abuse, see CISA AA23-025A); a 5938 flow from a server workload is a good alert."
+ },
+ {
+  "id": "anydesk-relay",
+  "product": "AnyDesk",
+  "function": "Client connection to AnyDesk network (relay/signalling)",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 80
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 6568
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "AnyDesk needs outbound access to at least one of TCP 80, 443 or 6568 to *.net.anydesk.com to create remote connections.",
+  "source_url": "https://support.anydesk.com/docs/firewall",
+  "confidence": "high",
+  "notes": "6568 is the AnyDesk-specific port and the most distinctive signal; 80/443 overlap with web traffic. Heavily abused by ransomware operators and tech-support scammers (CISA AA23-025A)."
+ },
+ {
+  "id": "anydesk-direct",
+  "product": "AnyDesk",
+  "function": "Direct (peer-to-peer) connection listening port",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 7070
+   }
+  ],
+  "default_or_convention": "configurable",
+  "description_en": "With 'Allow direct connections' enabled, AnyDesk listens on TCP 7070 by default for direct client-to-client sessions.",
+  "source_url": "https://support.anydesk.com/docs/settings",
+  "confidence": "high",
+  "notes": "Local port is configurable (ad.anynet.listen_port). Inbound 7070 between workstations is unusual east-west traffic worth alerting on."
+ },
+ {
+  "id": "anydesk-discovery",
+  "product": "AnyDesk",
+  "function": "LAN Discovery (multicast 239.255.102.18)",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 50001,
+    "to_port": 50003
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "AnyDesk Discovery uses UDP 50001-50003 to multicast address 239.255.102.18 to find other AnyDesk clients on the local network.",
+  "source_url": "https://support.anydesk.com/docs/firewall",
+  "confidence": "high",
+  "notes": "Multicast port/range configurable via ad.discovery.multicast_port / port_range. Only needed if Discovery is used."
+ },
+ {
+  "id": "vnc-rfb",
+  "product": "VNC (RFB protocol) / RealVNC Server direct connections",
+  "function": "Remote framebuffer viewer-to-server",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5900
+   },
+   {
+    "proto": "udp",
+    "port": 5900
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "VNC servers listen on TCP 5900 (IANA-registered for RFB) for direct connections, with display :N conventionally on 5900+N.",
+  "source_url": "https://help.realvnc.com/hc/en-us/articles/360002249797-All-About-Direct-Connections",
+  "confidence": "high",
+  "notes": "RealVNC documents 5900 TCP/UDP; generic RFB only needs TCP. Other displays use 5901, 5902...; consider a 5900-5910 range object. RfbPort is configurable. Exposed/unauthenticated VNC is a common intrusion vector; deny from untrusted zones."
+ },
+ {
+  "id": "vnc-http-and-listen",
+  "product": "VNC (legacy web viewer / reverse connection)",
+  "function": "Java/web viewer HTTP port and viewer listen-mode port",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5800
+   },
+   {
+    "proto": "tcp",
+    "port": 5500
+   }
+  ],
+  "default_or_convention": "convention",
+  "description_en": "Some VNC servers serve a web viewer on TCP 5800(+N), and viewers in listen mode accept reverse connections on TCP 5500.",
+  "source_url": "https://vnc.com/vnc-port/",
+  "confidence": "medium",
+  "notes": "Historical/implementation-specific (TightVNC still has a 5800 web access port; vncviewer -listen defaults to 5500). Reverse 5500 connections outbound from a server are a plausible attacker pattern."
+ },
+ {
+  "id": "realvnc-connect-cloud",
+  "product": "RealVNC Connect",
+  "function": "Cloud brokered/relayed connections",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "udp",
+    "port": 3478
+   },
+   {
+    "proto": "udp",
+    "port": 11000,
+    "to_port": 20000
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "RealVNC Connect cloud connections need outbound TCP 443 to *.services.vnc.com, plus UDP 3478 and 11000-20000 for high-speed streaming and audio.",
+  "source_url": "https://help.realvnc.com/hc/en-us/articles/360002253158-Network-Access-Requirements",
+  "confidence": "high",
+  "notes": "Vendor publishes fixed IPs (212.119.29.128/28, 165.254.239.128/28, 165.254.191.192/28 for connectivity services) usable for an IP list."
+ },
+ {
+  "id": "splashtop-cloud",
+  "product": "Splashtop (Business/Enterprise cloud)",
+  "function": "Control channel/relay and QUIC end-to-end",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "udp",
+    "port": 3479
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Splashtop cloud traffic is outbound only on TCP 443 to *.api.splashtop.com/*.relay.splashtop.com, with optional outbound UDP 3479 plus dynamic UDP for QUIC.",
+  "source_url": "https://support-splashtopbusiness.splashtop.com/hc/en-us/articles/115001811966-What-Are-the-Firewall-Exceptions-and-IP-addresses-of-Splashtop-Servers-Services",
+  "confidence": "high",
+  "notes": "Port 80 used for CloudFront downloads/auto-update. On-Prem gateway uses a single configurable port (443 default)."
+ },
+ {
+  "id": "splashtop-local",
+  "product": "Splashtop",
+  "function": "LAN direct (peer-to-peer) connection",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 6783
+   },
+   {
+    "proto": "tcp",
+    "port": 8783
+   }
+  ],
+  "default_or_convention": "configurable",
+  "description_en": "Splashtop direct connections on the same network use TCP 6783 (SOS uses TCP 8783), internal only.",
+  "source_url": "https://support-splashtopbusiness.splashtop.com/hc/en-us/articles/115001811966-What-Are-the-Firewall-Exceptions-and-IP-addresses-of-Splashtop-Servers-Services",
+  "confidence": "high",
+  "notes": "Splashtop Personal docs cite TCP 6783-6785 for local connections; 9527-9528 are loopback-only. Disable 'Enable direct connection' for PCI scope."
+ },
+ {
+  "id": "screenconnect-onprem-web",
+  "product": "ConnectWise ScreenConnect (on-premises)",
+  "function": "Web Server service",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8040
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "ScreenConnect on-premises Web Server listens on TCP 8040 by default (Cloud instances use TCP 443).",
+  "source_url": "https://docs.connectwise.com/ScreenConnect_Documentation/Get_started/Required_ports_for_ConnectWise_ScreenConnect",
+  "confidence": "high",
+  "notes": "WebServerListenUri in web.config; often moved to 80/443 in production. Self-hosted ScreenConnect was mass-exploited via CVE-2024-1709 (auth bypass, CISA KEV) - restrict inbound 8040 to admin sources. CISA KEV alert: https://www.cisa.gov/news-events/alerts/2024/02/22/cisa-adds-one-known-exploited-vulnerability-catalog"
+ },
+ {
+  "id": "screenconnect-onprem-relay",
+  "product": "ConnectWise ScreenConnect (on-premises)",
+  "function": "Relay service (host/guest session data)",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8041
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The ScreenConnect Relay service handles all host/guest session traffic on raw TCP 8041 by default.",
+  "source_url": "https://docs.connectwise.com/ScreenConnect_Documentation/On-premises/On-premises_knowledge_base/Server_architecture",
+  "confidence": "high",
+  "notes": "RelayListenUri in web.config; configurable. Outbound 8041 from endpoints to an unknown internet host suggests a rogue/attacker-operated ScreenConnect instance."
+ },
+ {
+  "id": "chrome-remote-desktop",
+  "product": "Chrome Remote Desktop",
+  "function": "Signalling and WebRTC P2P/STUN/TURN",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 3478
+   },
+   {
+    "proto": "udp",
+    "port": 3478
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Chrome Remote Desktop uses TCP 443 to Google services plus TCP/UDP 3478 for STUN/TURN, with the live session on dynamically assigned UDP/TCP ports.",
+  "source_url": "https://support.google.com/chrome/a/answer/16364503",
+  "confidence": "high",
+  "notes": "P2P range can be constrained with the RemoteAccessHostUdpPortRange policy; relay signalling IP 74.125.247.128. Block via Chrome policy / URL blocklist (remotedesktop.google.com) rather than ports, since 443/3478 are shared with many WebRTC apps."
+ },
+ {
+  "id": "rustdesk-hbbs",
+  "product": "RustDesk Server (self-hosted) - hbbs ID/rendezvous",
+  "function": "ID registration, heartbeat, NAT test, hole punching, web client",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 21115
+   },
+   {
+    "proto": "tcp",
+    "port": 21116
+   },
+   {
+    "proto": "udp",
+    "port": 21116
+   },
+   {
+    "proto": "tcp",
+    "port": 21118
+   },
+   {
+    "proto": "tcp",
+    "port": 21114
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "RustDesk hbbs listens on TCP 21115 (NAT test), TCP/UDP 21116 (registration/hole punching), TCP 21118 (WebSocket) and TCP 21114 (Pro web console/API).",
+  "source_url": "https://rustdesk.com/docs/en/self-host",
+  "confidence": "high",
+  "notes": "Minimum working set is TCP 21115-21117 + UDP 21116. Ports derive from PORT (default 21116): PORT-1 and PORT+2. Public RustDesk servers and attacker-run hbbs instances are used for covert remote access; outbound 21115-21117 to unknown hosts is a strong signal."
+ },
+ {
+  "id": "rustdesk-hbbr",
+  "product": "RustDesk Server (self-hosted) - hbbr relay",
+  "function": "Relay and WebSocket relay",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 21117
+   },
+   {
+    "proto": "tcp",
+    "port": 21119
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "RustDesk hbbr relay listens on TCP 21117 and TCP 21119 for WebSocket relay.",
+  "source_url": "https://rustdesk.com/docs/en/self-host",
+  "confidence": "high",
+  "notes": "21119 only needed for web client; docs warn WebSocket ports trust X-Real-IP and should only be reachable from the reverse proxy."
+ },
+ {
+  "id": "nomachine-nx",
+  "product": "NoMachine",
+  "function": "nxd NX protocol service (TCP control + UDP multimedia)",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4000
+   },
+   {
+    "proto": "udp",
+    "port": 4000
+   },
+   {
+    "proto": "udp",
+    "port": 4011,
+    "to_port": 4999
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "NoMachine nxd accepts NX-protocol connections on TCP 4000, with UDP multimedia on port 4000 (v8+) or the UDPPort range 4011-4999.",
+  "source_url": "https://kb.nomachine.com/DT04U00275",
+  "confidence": "high",
+  "notes": "Since v8 UDP defaults to 4000 (https://kb.nomachine.com/AR10T01174); 4011-4999 is the UDPPort key in Workstation v9 guide. Also UDP 5353 mDNS broadcast, 20000-30000 UPnP mapping range. NXTCPPort/NXUDPPort configurable."
+ },
+ {
+  "id": "nomachine-web",
+  "product": "NoMachine",
+  "function": "nxhtd HTTPS web sessions",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "NoMachine nxhtd serves browser-based sessions over HTTPS on TCP 4443 by default.",
+  "source_url": "https://kb.nomachine.com/DT04U00275",
+  "confidence": "high",
+  "notes": "Configurable. SSH-protocol sessions use system sshd on 22 instead."
+ },
+ {
+  "id": "radmin",
+  "product": "Radmin (Famatech) Radmin Server 3",
+  "function": "Remote control server listener",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4899
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Radmin Server listens on TCP 4899 by default for Radmin Viewer connections.",
+  "source_url": "https://helpdesk.radmin.com/kb/faq.php?id=327",
+  "confidence": "high",
+  "notes": "Changeable in Radmin Server Options. Radmin has a long history of abuse as a backdoor/RAT by intruders; 4899 east-west is rarely legitimate outside IT admin hosts."
+ },
+ {
+  "id": "dameware-mrc",
+  "product": "SolarWinds Dameware Mini Remote Control",
+  "function": "MRC agent listener for remote desktop",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 6129
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Dameware MRC client agents listen on TCP 6129 for incoming remote control connections.",
+  "source_url": "https://documentation.solarwinds.com/en/success_center/dameware/content/install-standalone-port-requirements.htm",
+  "confidence": "high",
+  "notes": "Agent push install additionally uses SMB/NetBIOS (135-139, 445); MRC can also drive VNC 5900 and RDP 3389. Port configurable in MRC and agent properties."
+ },
+ {
+  "id": "dameware-central",
+  "product": "SolarWinds Dameware Central Server / Internet Proxy / Mobile Gateway",
+  "function": "Centralized-mode server components",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 6133
+   },
+   {
+    "proto": "tcp",
+    "port": 6132
+   },
+   {
+    "proto": "tcp",
+    "port": 6130
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Dameware centralized deployments use TCP 6133 (Central Server service), 6132 (Internet Session data), 6130 (Mobile Gateway) and 443 (Internet Proxy HTTPS).",
+  "source_url": "https://documentation.solarwinds.com/en/success_center/dameware/content/install-drs-mrc-port-requirements-centralized.htm",
+  "confidence": "high",
+  "notes": "Internet Sessions also need TCP 80; 444 if 443 unavailable. All configurable via Configuration Wizard."
+ },
+ {
+  "id": "kaseya-vsa9-agent",
+  "product": "Kaseya VSA 9.x (on-prem/SaaS)",
+  "function": "Agent check-in to Kaseya Server (Live Connect uses UDP)",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5721
+   },
+   {
+    "proto": "udp",
+    "port": 5721
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Kaseya VSA 9 agents check in outbound to the Kaseya Server on TCP 5721, with UDP 5721 used by Kaseya Live Connect; the web UI is on 443.",
+  "source_url": "https://helpdesk.kaseya.com/hc/en-gb/articles/229026208-What-ports-does-Kaseya-use",
+  "confidence": "high",
+  "notes": "Check-in port configurable. VSA 10 removed 5721 and uses only 443 (https://help.vsa10.kaseya.com/help/Content/0-Home/setup/on-prem.htm). Kaseya VSA on-prem was the vector for the 2021 REvil supply-chain ransomware attack (CVE-2021-30116). CISA alert: https://www.cisa.gov/news-events/alerts/2021/07/02/kaseya-vsa-supply-chain-ransomware-attack"
+ },
+ {
+  "id": "simplehelp-server",
+  "product": "SimpleHelp",
+  "function": "Self-hosted remote support server (all protocols multiplexed)",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 80
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "udp",
+    "port": 80
+   },
+   {
+    "proto": "udp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "configurable",
+  "description_en": "The SimpleHelp server tries ports 80 and 443 on install and needs inbound TCP and UDP on every configured port; any free port may be used.",
+  "source_url": "https://guides.simple-help.com/kb---network-ports-and-routing-requirements-for-the-simplehelp-server",
+  "confidence": "high",
+  "notes": "Falls back to other ports if 80/443 are busy, so attacker-hosted SimpleHelp may appear on arbitrary ports. Unpatched SimpleHelp (CVE-2024-57727 etc.) was exploited by ransomware actors in 2025 per CISA advisory AA25-163A. CISA AA25-163A: https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-163a"
+ },
+ {
+  "id": "meshcentral-server",
+  "product": "MeshCentral",
+  "function": "Self-hosted RMM server: HTTPS/agents, HTTP redirect, Intel AMT MPS, LAN discovery",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 80
+   },
+   {
+    "proto": "tcp",
+    "port": 4433
+   },
+   {
+    "proto": "udp",
+    "port": 16990
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "MeshCentral serves users and MeshAgents on TCP 443, redirects HTTP on TCP 80, accepts Intel AMT CIRA on TCP 4433, and uses UDP 16990 for LAN server discovery.",
+  "source_url": "https://docs.meshcentral.com/install/windows/",
+  "confidence": "high",
+  "notes": "Port/AliasPort/MpsPort configurable (https://docs.meshcentral.com/meshcentral). Open-source MeshAgent is abused by threat actors as a free RMM backdoor; outbound 4433 or 443 to unknown MeshCentral hosts merits review."
+ },
+ {
+  "id": "citrix-ica",
+  "product": "Citrix Virtual Apps and Desktops / DaaS",
+  "function": "ICA/HDX session (Session Reliability off)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 1494
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Client or Gateway to VDA ICA/HDX session traffic when Session Reliability is disabled.",
+  "source_url": "https://community.citrix.com/tech-zone/build/tech-papers/citrix-communication-ports",
+  "confidence": "high",
+  "notes": "Listed as TCP+UDP 1494 to the VDA in the Citrix Tech Paper; UDP side is EDT (see citrix-edt). Citrix security guidance notes 1494/2598 are typically open at firewalls. Linux VDA docs say the ICA port is fixed and not meant to be changed."
+ },
+ {
+  "id": "citrix-cgp",
+  "product": "Citrix Virtual Apps and Desktops / DaaS",
+  "function": "ICA/HDX with Session Reliability (CGP)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2598
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Client or Gateway to VDA ICA/HDX traffic carried over Common Gateway Protocol when Session Reliability is enabled (the default).",
+  "source_url": "https://community.citrix.com/tech-zone/build/tech-papers/citrix-communication-ports",
+  "confidence": "high",
+  "notes": "Session reliability port number policy default is 2598 and is configurable via Citrix policy. Session Reliability is enabled by default, so 2598 is the usual session port."
+ },
+ {
+  "id": "citrix-edt",
+  "product": "Citrix Virtual Apps and Desktops / DaaS",
+  "function": "HDX Adaptive Transport / Enlightened Data Transport (EDT, UDP)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 1494
+   },
+   {
+    "proto": "udp",
+    "port": 2598
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "UDP inbound to the VDA for EDT: 2598 when Session Reliability is enabled, 1494 when it is disabled.",
+  "source_url": "https://docs.citrix.com/us/en/citrix-virtual-apps-desktops/current-release/hdx-transport/adaptive-transport.html",
+  "confidence": "high",
+  "notes": "Adaptive Transport falls back to TCP if UDP is blocked. VDA installer adds Windows Defender Firewall rules; third-party firewalls need them added manually. Through NetScaler Gateway, SNIP->VDA uses UDP 2598 (or 443 with VDA SSL)."
+ },
+ {
+  "id": "citrix-vda-ssl",
+  "product": "Citrix Virtual Apps and Desktops / DaaS",
+  "function": "ICA over TLS/DTLS to VDA (VDA SSL / HDX Direct)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "udp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Client or Gateway to VDA HDX over TLS (TCP 443) or DTLS/EDT (UDP 443) when VDA SSL or HDX Direct is used.",
+  "source_url": "https://docs.citrix.com/us/en/citrix-virtual-apps-desktops/current-release/hdx-transport/adaptive-transport.html",
+  "confidence": "high",
+  "notes": "Only applies when VDA SSL or HDX Direct is configured; otherwise 1494/2598 are used. Shares 443 with HTTPS, so not a discriminating port."
+ },
+ {
+  "id": "citrix-hdx-audio-udp",
+  "product": "Citrix Virtual Apps and Desktops / DaaS",
+  "function": "HDX audio over UDP RTP",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 16500,
+    "to_port": 16509
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "UDP port range for ICA/HDX real-time audio between Workspace app/Gateway and VDA.",
+  "source_url": "https://community.citrix.com/tech-zone/build/tech-papers/citrix-communication-ports",
+  "confidence": "medium",
+  "notes": "Only used when UDP audio is enabled by policy; Tech Paper marks it bidirectional. Not required for basic sessions."
+ },
+ {
+  "id": "citrix-vda-registration",
+  "product": "Citrix Virtual Apps and Desktops / DaaS",
+  "function": "VDA registration / broker agent to Delivery Controller",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 80
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "VDA to Delivery Controller (or Cloud Connector) registration and broker communication over WCF/CXF, Kerberos-authenticated and message-level encrypted.",
+  "source_url": "https://docs.citrix.com/en-us/citrix-virtual-apps-desktops/secure/best-practices.html",
+  "confidence": "high",
+  "notes": "Default port 80 is customizable on Controllers and VDAs (must match). Controller also initiates TCP 80 to the VDA (bidirectional). Technical overview states the Broker Service does not have the option to use 443 for this channel. Tech Paper also lists TCP 445 VDA<->Controller for WorkstationAgent.exe."
+ },
+ {
+  "id": "citrix-storefront-xml",
+  "product": "Citrix Virtual Apps and Desktops / DaaS",
+  "function": "StoreFront to Delivery Controller XML service (enumeration/launch)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 80
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "configurable",
+  "description_en": "StoreFront server to Delivery Controller XML service for application/desktop enumeration and ICA launch requests.",
+  "source_url": "https://community.citrix.com/tech-zone/build/tech-papers/citrix-communication-ports",
+  "confidence": "high",
+  "notes": "HTTP 80 or HTTPS 443 depending on whether XML service TLS is configured; Tech Paper StoreFront table lists TCP 80, 443 to Delivery Controller. Port is configurable on the Controller."
+ },
+ {
+  "id": "citrix-sta",
+  "product": "Citrix Virtual Apps and Desktops / DaaS",
+  "function": "Secure Ticket Authority (STA) for Gateway",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 80
+   },
+   {
+    "proto": "tcp",
+    "port": 8080
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "configurable",
+  "description_en": "NetScaler Gateway to Secure Ticket Authority, which is embedded in the Delivery Controller XML service, to validate ICA tickets.",
+  "source_url": "https://community.citrix.com/tech-zone/build/tech-papers/citrix-communication-ports",
+  "confidence": "medium",
+  "notes": "STA rides on the XML service port, so the actual port matches the XML service binding (commonly 80 or 443); Tech Paper lists 80, 8080, 443."
+ },
+ {
+  "id": "citrix-storefront-client",
+  "product": "Citrix Virtual Apps and Desktops / DaaS",
+  "function": "Workspace app / browser to StoreFront",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 80
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "User device (Citrix Workspace app or browser) to StoreFront store over HTTP/HTTPS.",
+  "source_url": "https://community.citrix.com/tech-zone/build/tech-papers/citrix-communication-ports",
+  "confidence": "high",
+  "notes": "HTTPS 443 is recommended; HTTP 80 typically only for redirect. Generic web ports, not Citrix-specific."
+ },
+ {
+  "id": "citrix-gateway",
+  "product": "NetScaler (Citrix) Gateway",
+  "function": "External HDX access via Gateway (TLS + DTLS for EDT)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "udp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "configurable",
+  "description_en": "User device to NetScaler Gateway VPN virtual server on TCP 443, plus UDP 443 DTLS when EDT is enabled.",
+  "source_url": "https://docs.netscaler.com/us/en/netscaler-gateway/current-release/hdx-enlightened-data-transport-support/configuring-citrix-gateway.html",
+  "confidence": "high",
+  "notes": "UDP port must match the Gateway front-end vserver port (example 443) and be opened in the DMZ for DTLS; DTLS must be enabled on the vserver ('set vpn vserver <name> -DTLS ON'). Gateway Plug-in full VPN also uses UDP 3108/3168/3188 and TCP/UDP 3148/3149/3159 per the Tech Paper."
+ },
+ {
+  "id": "citrix-rendezvous",
+  "product": "Citrix DaaS (Citrix Gateway Service)",
+  "function": "Rendezvous V2 VDA outbound to Citrix Cloud / Gateway Service",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "udp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "VDA outbound to *.xendesktop.net (TCP 443) and *.*.nssvc.net (TCP 443 control/HDX, UDP 443 for EDT) so sessions bypass Cloud Connectors.",
+  "source_url": "https://docs.citrix.com/us/en/citrix-daas/hdx-transport/rendezvous-protocol/rendezvous-v2.html",
+  "confidence": "high",
+  "notes": "Outbound only, FQDN-scoped (*.nssvc.net or *.c.nssvc.net and *.g.nssvc.net). Requires Session Reliability and Rendezvous policy enabled. Port 443 alone does not identify this traffic; scope by FQDN."
+ },
+ {
+  "id": "horizon-connection-server",
+  "product": "Omnissa (VMware) Horizon 8",
+  "function": "Horizon Client / browser login to Connection Server",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Horizon Client login and XML-API traffic to the Connection Server (or Unified Access Gateway) over HTTPS.",
+  "source_url": "https://techzone.omnissa.com/resource/network-ports-horizon-8",
+  "confidence": "high",
+  "notes": "Port 80 HTTP can be used in some cases (HTTP redirection). Browsers to Connection Server use TCP 8443 for HTML Access / Web Client tunnelled sessions (see horizon-blast-gateway)."
+ },
+ {
+  "id": "horizon-blast-agent",
+  "product": "Omnissa (VMware) Horizon 8",
+  "function": "Blast Extreme display protocol to Horizon Agent",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 22443
+   },
+   {
+    "proto": "udp",
+    "port": 22443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Horizon Client (direct) or Connection Server/UAG (tunnelled) to Horizon Agent for Blast Extreme display traffic.",
+  "source_url": "https://docs.omnissa.com/Horizon-Security/TCPandUDPPortsforClientsandAgents",
+  "confidence": "high",
+  "notes": "UDP 22443 is not used on Linux desktops. UAG to agent always uses 22443. Also used by Horizon Web Client (TCP 22443) for direct connections. Omnissa protocol table also lists Blast UDP 443/8443; ports are changeable."
+ },
+ {
+  "id": "horizon-blast-gateway",
+  "product": "Omnissa (VMware) Horizon 8",
+  "function": "Blast via Blast Secure Gateway on UAG / Connection Server",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8443
+   },
+   {
+    "proto": "udp",
+    "port": 8443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Horizon Client or browser to Unified Access Gateway or Connection Server Blast Secure Gateway (TCP 8443 performant channel, UDP 8443 adaptive transport).",
+  "source_url": "https://techzone.omnissa.com/resource/network-ports-horizon-8",
+  "confidence": "high",
+  "notes": "With UAG port sharing, Blast can use TCP 443 instead of 8443 (and UDP 443 optionally). Blast first connects over TCP before trying UDP. Connection Server installer opens 8443 TCP+UDP inbound."
+ },
+ {
+  "id": "horizon-pcoip",
+  "product": "Omnissa (VMware) Horizon 8",
+  "function": "PCoIP display protocol",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4172
+   },
+   {
+    "proto": "udp",
+    "port": 4172
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Horizon Client or PCoIP Secure Gateway (UAG/Connection Server) to Horizon Agent for PCoIP display traffic.",
+  "source_url": "https://docs.omnissa.com/Horizon-Security/TCPandUDPPortsforClientsandAgents",
+  "confidence": "high",
+  "notes": "UDP 4172 must be open in both directions. When PCoIP Secure Gateway is used, the gateway side uses UDP source/destination 55000 with the agent. Omnissa protocol table also lists UDP 50002."
+ },
+ {
+  "id": "horizon-usb-redirection",
+  "product": "Omnissa (VMware) Horizon 8",
+  "function": "USB redirection, time-zone sync and framework channel",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 32111
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Horizon Client or Connection Server/UAG to Horizon Agent for USB redirection and time-zone synchronization; also the Horizon framework channel.",
+  "source_url": "https://docs.omnissa.com/Horizon-Security/TCPandUDPPortsforClientsandAgents",
+  "confidence": "high",
+  "notes": "When using Blast, USB traffic can be side-channelled inside the Blast ports. Connection Server also uses 32111 for framework channel (vdmadmin), replica install and pod (CPA) communication. Optional if USB redirection is disabled."
+ },
+ {
+  "id": "horizon-mmr-cdr",
+  "product": "Omnissa (VMware) Horizon 8",
+  "function": "Multimedia/client drive/printer redirection (MMR/CDR)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9427
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Horizon Client or Connection Server/UAG to Horizon Agent for multimedia redirection, client drive redirection, Teams optimization, HTML5 MMR and printer redirection.",
+  "source_url": "https://docs.omnissa.com/Horizon-Security/TCPandUDPPortsforClientsandAgents",
+  "confidence": "high",
+  "notes": "Not needed for client drive redirection when using Blast (side-channelled in Blast ports by default). Optional; disable if peripheral redirection is not permitted."
+ },
+ {
+  "id": "ms-rdp",
+  "product": "Microsoft Remote Desktop (RDP)",
+  "function": "Remote Desktop Protocol",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 3389
+   },
+   {
+    "proto": "udp",
+    "port": 3389
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Standard RDP listener for Remote Desktop and RD Session Host, over TCP with optional UDP transport.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/remote/ports-used-by-rds",
+  "confidence": "high",
+  "notes": "Listening port is configurable via registry (PortNumber under RDP-Tcp). UDP 3389 is used for RDP UDP transport by default alongside TCP. RDP is also a common lateral-movement path, so it is a typical ringfence/deny-watchlist candidate outside admin jump hosts."
+ },
+ {
+  "id": "ms-rd-gateway",
+  "product": "Microsoft Remote Desktop Gateway",
+  "function": "RD Gateway client ingress (HTTPS + RDP/UDP)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "udp",
+    "port": 3391
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Internet RD clients to RD Gateway over HTTPS (TCP 443, includes RPC over HTTP) and RDP over UDP (UDP 3391).",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/remote/ports-used-by-rds",
+  "confidence": "high",
+  "notes": "Both ports are configurable in RD Gateway Manager. Gateway to internal RD resources uses TCP/UDP 3389. UDP 3391 is optional (TCP-only works)."
+ },
+ {
+  "id": "avd-rdp-shortpath-managed",
+  "product": "Azure Virtual Desktop / Windows 365",
+  "function": "RDP Shortpath for managed networks (direct UDP listener)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 3390
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Direct UDP RDP connection from client to session host over a private network (VPN/ExpressRoute) on the RDP Shortpath listener.",
+  "source_url": "https://learn.microsoft.com/en-us/azure/virtual-desktop/rdp-shortpath",
+  "confidence": "high",
+  "notes": "Default 3390, configurable. Only needed when the Shortpath listener is enabled via Intune/GPO; the ICE/STUN variants need no inbound port. Windows 365 uses the same RDP Shortpath mechanism, but only AVD pages were read for this entry."
+ },
+ {
+  "id": "avd-stun-turn",
+  "product": "Azure Virtual Desktop / Windows 365",
+  "function": "RDP Shortpath STUN/TURN relay",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 3478
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Session hosts and clients outbound UDP 3478 to Microsoft STUN/TURN relays in 51.5.0.0/16 for relayed or NAT-traversed RDP.",
+  "source_url": "https://learn.microsoft.com/en-us/azure/virtual-desktop/rdp-shortpath",
+  "confidence": "high",
+  "notes": "Scope destination to 51.5.0.0/16 (WindowsVirtualDesktop service tag); the older 20.202.0.0/16 range was retired. UDP 3478 is generic STUN and also used by Tailscale and others, so do not treat the port alone as AVD."
+ },
+ {
+  "id": "avd-stun-direct",
+  "product": "Azure Virtual Desktop / Windows 365",
+  "function": "RDP Shortpath STUN direct UDP path",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Session host and client UDP to each other's STUN-discovered public addresses on dynamic ports for direct RDP Shortpath over public networks.",
+  "source_url": "https://learn.microsoft.com/en-us/azure/virtual-desktop/rdp-shortpath",
+  "confidence": "high",
+  "notes": "Default range 49152-65535; Microsoft documents allowed range 1024-65535 and the range can be limited by policy. Destination is any/peer public IP, so this is broad."
+ },
+ {
+  "id": "avd-session-host-outbound",
+  "product": "Azure Virtual Desktop",
+  "function": "Session host outbound service traffic (reverse connect)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Session hosts outbound TCP 443 to *.wvd.microsoft.com, login.microsoftonline.com and other required FQDNs for service and TCP-based RDP reverse-connect traffic.",
+  "source_url": "https://learn.microsoft.com/en-us/azure/virtual-desktop/required-fqdn-endpoint",
+  "confidence": "high",
+  "notes": "All AVD entries are outbound; no inbound ports needed. Also required: TCP 1688 to azkms.core.windows.net (activation), TCP 80 to certificate endpoints, and the Azure fabric IPs 169.254.169.254 and 168.63.129.16. Use the WindowsVirtualDesktop service/FQDN tag rather than raw 443."
+ },
+ {
+  "id": "wireguard",
+  "product": "WireGuard",
+  "function": "WireGuard tunnel listener",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 51820
+   }
+  ],
+  "default_or_convention": "convention",
+  "description_en": "WireGuard UDP listen port; 51820 is the value used in WireGuard's own example configurations.",
+  "source_url": "https://www.wireguard.com/",
+  "confidence": "high",
+  "notes": "Not IANA-assigned (falls in the dynamic range); any UDP port can be set via ListenPort and clients use random ports if unset. Personal/unsanctioned WireGuard is a common egress-bypass path; vendor variants differ (e.g., Tailscale 41641, MikroTik 13231)."
+ },
+ {
+  "id": "openvpn",
+  "product": "OpenVPN",
+  "function": "OpenVPN tunnel",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 1194
+   },
+   {
+    "proto": "tcp",
+    "port": 1194
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "IANA-registered OpenVPN port, UDP by default with TCP mode also registered.",
+  "source_url": "https://www.iana.org/assignments/service-names-port-numbers?search=1194",
+  "confidence": "high",
+  "notes": "Very often run on TCP 443 to evade filtering; OpenVPN Access Server also uses TCP 943 for its web UI (not verified here). Unsanctioned OpenVPN is a common egress-bypass path. openvpn.net manual was not read; IANA registry used."
+ },
+ {
+  "id": "ipsec-ike",
+  "product": "IPsec (IKE/IKEv2)",
+  "function": "Internet Key Exchange",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 500
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "IKE/IKEv2 key exchange for IPsec VPNs on UDP 500.",
+  "source_url": "https://www.ietf.org/rfc/rfc7296.html",
+  "confidence": "high",
+  "notes": "RFC 7296: IKE normally listens and sends on UDP 500 and may also use UDP 4500. Must accept requests from any source port."
+ },
+ {
+  "id": "ipsec-nat-t",
+  "product": "IPsec (IKE/IKEv2)",
+  "function": "NAT traversal (UDP-encapsulated ESP and IKE)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 4500
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "UDP 4500 carries IKE and UDP-encapsulated ESP when NAT is detected between IPsec peers.",
+  "source_url": "https://www.ietf.org/rfc/rfc7296.html",
+  "confidence": "high",
+  "notes": "RFC 7296 section 2.23: port 4500 is reserved for UDP-encapsulated ESP and IKE. RFC 9329 also defines TCP 4500 encapsulation (not included as a port here). RFC 3948 not read directly."
+ },
+ {
+  "id": "ipsec-esp",
+  "product": "IPsec",
+  "function": "Encapsulating Security Payload (IP protocol 50)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "50",
+    "port": null
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "ESP carries encrypted IPsec traffic as IP protocol 50, which has no ports.",
+  "source_url": "https://www.iana.org/assignments/protocol-numbers",
+  "confidence": "high",
+  "notes": "Protocol-only rule; a firewall must allow IP protocol 50 separately from TCP/UDP rules. Behind NAT, ESP is wrapped in UDP 4500 instead."
+ },
+ {
+  "id": "ipsec-ah",
+  "product": "IPsec",
+  "function": "Authentication Header (IP protocol 51)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "51",
+    "port": null
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "AH provides IPsec integrity/authentication without encryption as IP protocol 51, which has no ports.",
+  "source_url": "https://www.iana.org/assignments/protocol-numbers",
+  "confidence": "high",
+  "notes": "Rarely used in modern deployments and incompatible with NAT; not supported by TCP encapsulation (RFC 9329)."
+ },
+ {
+  "id": "l2tp",
+  "product": "L2TP (typically L2TP/IPsec)",
+  "function": "Layer Two Tunneling Protocol",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 1701
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "L2TP control and data over the registered UDP port 1701, usually carried inside IPsec.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc2661.html",
+  "confidence": "high",
+  "notes": "With L2TP/IPsec the firewall normally only sees UDP 500/4500 and ESP; 1701 is inside the tunnel. L2TP alone has no encryption."
+ },
+ {
+  "id": "pptp-control",
+  "product": "PPTP",
+  "function": "PPTP control connection",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 1723
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "PPTP control connection established to TCP port 1723.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc2637",
+  "confidence": "high",
+  "notes": "Pairs with GRE (IP protocol 47) for data. PPTP authentication (MS-CHAPv2) is broken; treat as insecure and a deny-watchlist candidate outside legacy exceptions."
+ },
+ {
+  "id": "pptp-gre",
+  "product": "PPTP / GRE",
+  "function": "Generic Routing Encapsulation (IP protocol 47)",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "47",
+    "port": null
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "GRE (IP protocol 47) carries PPTP data packets and generic GRE tunnels; it has no ports.",
+  "source_url": "https://www.iana.org/assignments/protocol-numbers",
+  "confidence": "high",
+  "notes": "Protocol-only rule. GRE is also used by legitimate site-to-site tunnels (GRE over IPsec, some SD-WAN), so blocking it can break non-PPTP tunnels."
+ },
+ {
+  "id": "sstp",
+  "product": "Microsoft SSTP",
+  "function": "Secure Socket Tunneling Protocol VPN",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "SSTP VPN tunnels PPP over SSL/TLS on TCP 443 to the SSTP server.",
+  "source_url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sstp/70adc1df-c4fe-4b02-8872-f1d8b9ad806a",
+  "confidence": "high",
+  "notes": "Indistinguishable from HTTPS by port alone; scope to the RRAS/VPN server address."
+ },
+ {
+  "id": "cisco-secure-client",
+  "product": "Cisco Secure Client (AnyConnect)",
+  "function": "SSL VPN (TLS + DTLS)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "udp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Cisco Secure Client VPN to ASA/FTD headend over TLS on TCP 443 and DTLS on UDP 443.",
+  "source_url": "https://www.cisco.com/c/en/us/td/docs/security/vpn_client/anyconnect/Cisco-Secure-Client-5/admin/guide/b-cisco-secure-client-admin-guide-5-1/deploy-anyconnect.html",
+  "confidence": "high",
+  "notes": "DTLS UDP 443 is optional but highly recommended; TCP 80 optional for SSL redirection. IPsec/IKEv2 mode uses UDP 500/4500 instead. Headend TLS and DTLS ports are configurable ('port', 'dtls port' in webvpn). Scope to the headend address since 443 is shared with HTTPS."
+ },
+ {
+  "id": "fortigate-ssl-vpn",
+  "product": "Fortinet FortiGate SSL VPN / Agentless VPN",
+  "function": "SSL VPN tunnel/web portal listener",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 10443
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "configurable",
+  "description_en": "FortiGate SSL VPN (web/tunnel mode, now Agentless VPN) listening port, documented as either 10443 or 443 depending on FortiOS release and document.",
+  "source_url": "https://docs.fortinet.com/document/fortigate/7.2.12/cli-reference/114404382/config-vpn-ssl-settings",
+  "confidence": "medium",
+  "notes": "Fortinet docs conflict: FortiOS CLI reference (6.0, 6.4, 7.2.12 'config vpn ssl settings' port) and 7.4.2 SSL VPN best practices state default 10443; FortiGate 6000/7000 guides call 443 the default listener and FortiOS 8.0.1 Agentless VPN best practices says 'default 443' (https://docs.fortinet.com/document/fortigate/8.0.1/administration-guide/947829). Admin GUI also defaults to 443 (port-precedence decides conflicts). FortiOS 7.6.0+ removed SSL VPN on 2GB-RAM models and 7.6.3+ dropped tunnel mode (web mode renamed Agentless VPN) (https://docs.fortinet.com/document/fortigate/7.6.0/best-practices/566002/ssl-vpn-and-agentless-vpn). Always read the actual 'set port' value; FortiGate IPsec dial-up uses UDP 500/4500."
+ },
+ {
+  "id": "globalprotect-portal-gateway",
+  "product": "Palo Alto Networks GlobalProtect",
+  "function": "Portal/gateway HTTPS and SSL tunnel",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "GlobalProtect app to portals and gateways for configuration, HIP checks and SSL tunnel fallback over TCP 443.",
+  "source_url": "https://docs.paloaltonetworks.com/pan-os/11-0/pan-os-admin/firewall-administration/reference-port-number-usage/ports-used-for-globalprotect",
+  "confidence": "high",
+  "notes": "Source page is PAN-OS 11.0 (marked end-of-life; same content in 9.1). Port shared with HTTPS; scope to portal/gateway addresses."
+ },
+ {
+  "id": "globalprotect-ipsec",
+  "product": "Palo Alto Networks GlobalProtect",
+  "function": "IPsec tunnel (UDP-encapsulated ESP)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 4501
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "GlobalProtect app to gateway IPsec tunnel over UDP 4501, preferred over SSL when reachable.",
+  "source_url": "https://docs.paloaltonetworks.com/pan-os/11-0/pan-os-admin/firewall-administration/reference-port-number-usage/ports-used-for-globalprotect",
+  "confidence": "high",
+  "notes": "Source page PAN-OS 11.0 (EoL docs). No IKE negotiation; IPsec parameters are exchanged inside the SSL control session. Falls back to TCP 443 SSL if 4501 is blocked."
+ },
+ {
+  "id": "cloudflared-tunnel",
+  "product": "Cloudflare Tunnel (cloudflared)",
+  "function": "cloudflared outbound tunnel to Cloudflare edge",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 7844
+   },
+   {
+    "proto": "udp",
+    "port": 7844
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "cloudflared connects outbound to Cloudflare's network on port 7844 over UDP (QUIC) or TCP (HTTP/2) to publish internal services.",
+  "source_url": "https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/tunnel-with-firewall",
+  "confidence": "high",
+  "notes": "Destinations region1/region2.v2.argotunnel.com (documented IPs within 198.41.192.0/24 and 198.41.200.0/24; separate US-region and FedRAMP lists). Optional features use TCP 443. Port 7844 is a good discriminator for unsanctioned tunnels exposing internal apps (egress-bypass / shadow ingress)."
+ },
+ {
+  "id": "tailscale-direct",
+  "product": "Tailscale",
+  "function": "Direct WireGuard peer-to-peer UDP",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 41641
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Tailscale direct WireGuard tunnels use UDP with source/listen port 41641 by default.",
+  "source_url": "https://tailscale.com/docs/reference/faq/firewall-ports",
+  "confidence": "high",
+  "notes": "Port is reconfigurable (tailscaled --port / PORT env). Doc frames it as source port 41641 to *:*; inbound 41641 only helps peer-to-peer. Good discriminator for unsanctioned mesh VPN egress bypass."
+ },
+ {
+  "id": "tailscale-derp",
+  "product": "Tailscale",
+  "function": "Coordination server and DERP relay over HTTPS",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 80
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Tailscale clients reach the coordination server and DERP relays over HTTPS TCP 443, with HTTP TCP 80 preferred for coordination and captive-portal checks.",
+  "source_url": "https://tailscale.com/docs/reference/faq/firewall-ports",
+  "confidence": "medium",
+  "notes": "Shared generic web ports: a deny rule on 443/80 alone would block all HTTPS/HTTP. Use FQDN/IP scoping (controlplane/DERP hosts) for any deny. TCP 80 falls back to 443 if unavailable."
+ },
+ {
+  "id": "tailscale-stun",
+  "product": "Tailscale",
+  "function": "STUN NAT discovery to DERP servers",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 3478
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Tailscale sends STUN on UDP 3478 to DERP servers to learn its public address and NAT type.",
+  "source_url": "https://tailscale.com/docs/reference/faq/firewall-ports",
+  "confidence": "medium",
+  "notes": "UDP 3478 is generic STUN/TURN and collides with AVD/Windows 365 TURN (51.5.0.0/16), Teams and WebRTC; do not deny by port alone."
+ },
+ {
+  "id": "zerotier",
+  "product": "ZeroTier",
+  "function": "ZeroTier One peer/root UDP",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 9993
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "ZeroTier One listens on and sends from UDP 9993 by default to reach roots and peers.",
+  "source_url": "https://docs.zerotier.com/corporate-firewalls",
+  "confidence": "high",
+  "notes": "Also listens on a randomized secondary high port and a random port for UPnP/NAT-PMP; peers may be on any UDP port. primaryPort configurable in local.conf. 9993 is a good discriminator for unsanctioned mesh VPN egress bypass."
+ },
+ {
+  "id": "ngrok-agent",
+  "product": "ngrok",
+  "function": "ngrok agent outbound session to ngrok cloud",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The ngrok agent opens long-lived TLS connections to connect.ngrok-agent.com:443 to expose local services publicly.",
+  "source_url": "https://ngrok.com/docs/gateway/agent/connectivity",
+  "confidence": "medium",
+  "notes": "All agent connections use TCP 443, so the port does not identify ngrok; deny/monitor by FQDN (connect.ngrok-agent.com, older tunnel.*.ngrok.com before agent 3.3.0) or the published tunnel.json IP list. Common egress-bypass/shadow-ingress tool."
+ },
+ {
+  "id": "teleport-proxy-web",
+  "product": "Teleport",
+  "function": "Proxy Service HTTPS / Web UI (and TLS routing)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 3080
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Teleport Proxy Service HTTPS listener for tsh login and Web UI; with TLS routing (default) all protocols are multiplexed on 443.",
+  "source_url": "https://goteleport.com/docs/reference/networking",
+  "confidence": "high",
+  "notes": "Default web_listen_addr is 3080 in the config reference; deployments commonly expose 443. TCP 3021 is used for Proxy Peering."
+ },
+ {
+  "id": "teleport-proxy-ssh",
+  "product": "Teleport",
+  "function": "Proxy SSH and reverse tunnel listeners (non-TLS-routing)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 3023
+   },
+   {
+    "proto": "tcp",
+    "port": 3024
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Teleport Proxy SSH listener for clients (3023) and reverse-tunnel listener for agents behind firewalls (3024) when TLS routing is not used.",
+  "source_url": "https://goteleport.com/docs/reference/networking",
+  "confidence": "medium",
+  "notes": "Under config v2+ these listeners are not created by default and traffic is multiplexed on the web port; v1 defaulted to 0.0.0.0:3023/3024."
+ },
+ {
+  "id": "teleport-auth",
+  "product": "Teleport",
+  "function": "Auth Service gRPC API",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 3025
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Teleport Auth Service TLS/gRPC API used by other Teleport services in the cluster.",
+  "source_url": "https://goteleport.com/docs/reference/networking",
+  "confidence": "high",
+  "notes": "Internal cluster port; should not be exposed broadly."
+ },
+ {
+  "id": "teleport-agent-direct",
+  "product": "Teleport",
+  "function": "Agent direct listeners (SSH / Kubernetes / Desktop)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 3022
+   },
+   {
+    "proto": "tcp",
+    "port": 3026
+   },
+   {
+    "proto": "tcp",
+    "port": 3028
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Teleport agent services' own listeners when joined directly to Auth: SSH Service 3022, Kubernetes Service 3026, Windows Desktop Service 3028.",
+  "source_url": "https://goteleport.com/docs/reference/networking",
+  "confidence": "high",
+  "notes": "Only used for direct (non-reverse-tunnel) agent joins in self-hosted clusters; reverse-tunnel agents open no inbound ports."
+ },
+ {
+  "id": "apple-apns-device",
+  "product": "Apple Push Notification service (APNs)",
+  "function": "Device-to-APNs persistent push connection",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5223
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Apple devices keep a persistent TCP 5223 connection to APNs and fall back to TCP 443 when 5223 is unreachable.",
+  "source_url": "https://support.apple.com/en-us/102266",
+  "confidence": "high",
+  "notes": "Apple: 'TCP port 5223 to communicate with APNs'; 443 used at activation and as fallback. Destination is Apple 17.0.0.0/8 (or listed sub-ranges). Enterprise host list https://support.apple.com/en-us/101555 (formerly HT210060) lists *.push.apple.com on TCP 443, 80, 5223, 2197. TCP 443 alone is generic HTTPS; pair with an Apple 17.0.0.0/8 IP list if used as an allow rule."
+ },
+ {
+  "id": "apple-apns-provider",
+  "product": "Apple Push Notification service (APNs)",
+  "function": "Provider/MDM server sending notifications to APNs (HTTP/2 API)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 2197
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Provider and MDM servers send notifications to api.push.apple.com over HTTP/2 on TCP 443, or alternatively TCP 2197.",
+  "source_url": "https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns",
+  "confidence": "high",
+  "notes": "Apple: 'You can also use port 2197 (instead of port 443)... to allow APNs traffic through your firewall but to block other HTTPS traffic.' Also confirmed by support.apple.com/en-us/102266 ('TCP port 443 or 2197 to send notifications to APNs') and Apple TCP/UDP port list support.apple.com/en-us/103229 (2197 tcp APNS). Ports 2195/2196 (legacy binary provider API) are not listed on the Apple pages read, though a Jamf article still mentions them; omitted."
+ },
+ {
+  "id": "google-fcm-device",
+  "product": "Google Firebase Cloud Messaging (FCM)",
+  "function": "Android device push connection to mtalk.google.com",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5228,
+    "to_port": 5230
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Android devices receive FCM pushes over outbound TCP 5228-5230, with TCP 443 also listed for port-based firewall filtering.",
+  "source_url": "https://firebase.google.com/docs/cloud-messaging/network-configuration",
+  "confidence": "high",
+  "notes": "Firebase 'Port based filtering': TCP 5228, 5229, 5230, 443. FCM troubleshooting page says FCM usually uses 5228 and sometimes 5229/5230. Google recommends NAT/SPI timeout of 30 min+ on 5228-5230; FCM cannot be proxied. Server-side sending (fcm.googleapis.com) is plain HTTPS 443."
+ },
+ {
+  "id": "ms-teams-media-relay",
+  "product": "Microsoft Teams",
+  "function": "Real-time media (audio/video/screen share) to Microsoft transport relays",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 3478,
+    "to_port": 3481
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Teams clients send real-time media to Microsoft media relays on UDP 3478-3481 (endpoint set 11, Optimize Required).",
+  "source_url": "https://learn.microsoft.com/en-us/microsoft-365/enterprise/urls-and-ip-address-ranges?view=o365-worldwide",
+  "confidence": "high",
+  "notes": "Endpoint ID 11: 52.112.0.0/14, 52.122.0.0/15, 2603:1063::/38 on UDP 3478-3481. Endpoint ID 12 (signaling) uses TCP 443, 80 and UDP 443 to *.teams.microsoft.com etc. Pair with Microsoft IP list for precise allow rules."
+ },
+ {
+  "id": "ms-teams-media-high-ports",
+  "product": "Microsoft Teams",
+  "function": "Media to Microsoft media processors on high ports (VDI scenarios / Direct Routing)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 49152,
+    "to_port": 53247
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "In some environments such as VDI, Teams clients also send media to destination UDP 49152-53247, which Direct Routing media processors also use.",
+  "source_url": "https://learn.microsoft.com/en-us/microsoftteams/prepare-network",
+  "confidence": "high",
+  "notes": "Prepare-network: 'Teams media prefers UDP ports 3478-3481. In some environments, such as VDI, Teams clients might also send media to UDP ports 49152-53247.' Plan Direct Routing lists media processor ports 3478-3481 and 49152-53247 (52.112.0.0/14, 52.120.0.0/14). Overlaps the IANA dynamic range, so only use with Microsoft destination IP lists."
+ },
+ {
+  "id": "ms-teams-qos-client-ports",
+  "product": "Microsoft Teams",
+  "function": "Recommended client SOURCE port ranges for QoS/DSCP marking",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 50000,
+    "to_port": 50059
+   },
+   {
+    "proto": "tcp",
+    "port": 50000,
+    "to_port": 50059
+   },
+   {
+    "proto": "udp",
+    "port": 50070,
+    "to_port": 50089
+   }
+  ],
+  "default_or_convention": "configurable",
+  "description_en": "Microsoft's recommended Teams client source port ranges are audio 50000-50019, video 50020-50039, sharing 50040-50059 (TCP/UDP), and signaling 50070-50089 (UDP).",
+  "source_url": "https://learn.microsoft.com/en-us/microsoftteams/qos-in-teams",
+  "confidence": "high",
+  "notes": "CORRECTION to brief: Microsoft does not document a 50000-59999 range; the documented defaults are the four sub-ranges above (signaling range not configurable). These are CLIENT SOURCE ports used for DSCP classification, not destination service ports. Microsoft recommends QoS policies on these client source ports with source and destination IP 'any', which catches both incoming and outgoing media on the internal network. Admin center 'Automatically use any available ports' would use 1024-65535. Browser clients use dynamic ports."
+ },
+ {
+  "id": "zoom-meetings",
+  "product": "Zoom Meetings and Webinars",
+  "function": "Zoom client signaling and media to Zoom data centers",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 8801,
+    "to_port": 8802
+   },
+   {
+    "proto": "udp",
+    "port": 3478,
+    "to_port": 3479
+   },
+   {
+    "proto": "udp",
+    "port": 8801,
+    "to_port": 8810
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Zoom clients connect outbound to Zoom meeting ranges on TCP 443, 8801-8802 and UDP 3478-3479, 8801-8810.",
+  "source_url": "https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060548",
+  "confidence": "high",
+  "notes": "CORRECTION to brief: TCP is only 443, 8801, 8802 (not 8801-8810); UDP 8801-8810 is the media range. Also TCP 80/443 and UDP 443 to *.zoom.us/*.zoom.com. Zoom Phone uses different ports (TCP 5091, 390; UDP 3478, 20000-64000) and is not included. Zoom IP ranges change; Zoom publishes txt lists."
+ },
+ {
+  "id": "webex-media",
+  "product": "Cisco Webex App / Meetings",
+  "function": "Encrypted media (SRTP) to Webex media services",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 5004
+   },
+   {
+    "proto": "udp",
+    "port": 9000
+   },
+   {
+    "proto": "tcp",
+    "port": 5004
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Webex apps and Cisco video devices send SRTP media on UDP 5004 and 9000, falling back to TCP 5004 and then TLS 443; signaling is TLS 443.",
+  "source_url": "https://help.webex.com/en-us/article/WBX000028782/Network-Requirements-for-Webex-Services",
+  "confidence": "high",
+  "notes": "Network Requirements for Webex Services table: 443 TLS signaling; 5004 and 9000 SRTP/UDP; 5004 SRTP/TCP fallback; 443 SRTP/TLS last fallback. Video Mesh Node additionally uses UDP 50000-53000. WBX264 (Webex Meetings) lists UDP 9000 primary and TCP 5004/443/80 alternates."
+ },
+ {
+  "id": "sip",
+  "product": "SIP (Session Initiation Protocol)",
+  "function": "VoIP/video call signaling (unencrypted)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 5060
+   },
+   {
+    "proto": "tcp",
+    "port": 5060
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "SIP signaling defaults to port 5060 over UDP and TCP.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc3261.html",
+  "confidence": "high",
+  "notes": "RFC 3261 s18.2.1: 'default SIP ports (5060 for TCP and UDP, 5061 for TLS over TCP)'. IANA service name 'sip' 5060 tcp/udp/sctp (RFC 3263, RFC 4168). Plaintext; heavily scanned for toll fraud when exposed. Media (RTP) is negotiated separately in SDP."
+ },
+ {
+  "id": "sip-tls",
+  "product": "SIP over TLS (SIPS)",
+  "function": "Encrypted VoIP/video call signaling",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5061
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "SIP over TLS (sips:) defaults to TCP 5061.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc3261.html",
+  "confidence": "high",
+  "notes": "RFC 3261 Table 1: 'The default is 5061 for sip: using TLS over TCP and sips: over TCP.' IANA 'sips' 5061 is also listed for udp/sctp but TLS runs over TCP in practice."
+ },
+ {
+  "id": "rtp-avt-profile",
+  "product": "RTP / RTCP (RFC 3551 A/V profile)",
+  "function": "Registered default RTP media / RTCP control ports",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 5004
+   },
+   {
+    "proto": "udp",
+    "port": 5005
+   }
+  ],
+  "default_or_convention": "convention",
+  "description_en": "IANA registers 5004 (avt-profile-1, RTP media) and 5005 (avt-profile-2, RTCP), but most RTP sessions use dynamic ports negotiated in SDP.",
+  "source_url": "https://www.iana.org/assignments/service-names-port-numbers?search=avt-profile",
+  "confidence": "high",
+  "notes": "RTP has no single fixed port; each PBX/SBC/product configures its own UDP range (e.g., Webex 5004/9000, Zoom 8801-8810, Teams 3478-3481). Do not treat this object as covering VoIP media in general; build product-specific RTP ranges instead. Registered also for tcp/dccp."
+ },
+ {
+  "id": "h323-call-signalling",
+  "product": "ITU-T H.323",
+  "function": "H.225.0 call control signalling (Q.931)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 1720
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "H.323 call setup signalling uses TCP 1720 (IANA h323hostcall).",
+  "source_url": "https://www.iana.org/assignments/service-names-port-numbers?search=323",
+  "confidence": "high",
+  "notes": "IANA h323hostcall 1720 tcp/udp/sctp, assignee ITU-T. Cisco 'Understanding H.323 Gatekeepers' confirms TCP 1720 for H.225 call control. H.245 and media use dynamic ports."
+ },
+ {
+  "id": "h323-ras",
+  "product": "ITU-T H.323",
+  "function": "H.225.0 RAS gatekeeper signalling and multicast gatekeeper discovery",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 1719
+   },
+   {
+    "proto": "udp",
+    "port": 1718
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "H.323 RAS between endpoints and gatekeepers uses UDP 1719, with UDP 1718 for multicast gatekeeper discovery.",
+  "source_url": "https://www.iana.org/assignments/service-names-port-numbers?search=323",
+  "confidence": "high",
+  "notes": "IANA h323gatestat 1719 (Unicast Gatekeeper Signaling) and h323gatedisc 1718 (Multicast Gatekeeper Discover), tcp+udp, ITU-T. Cisco gatekeeper doc: 'RAS uses UDP ports 1719 (H.225 RAS messages) and 1718 (multicast gatekeeper discovery).' Drop 1718 if only unicast RAS is needed."
+ },
+ {
+  "id": "xmpp-client",
+  "product": "XMPP (Jabber)",
+  "function": "Client-to-server connections",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5222
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "XMPP clients connect to servers on TCP 5222 (IANA xmpp-client).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc6120",
+  "confidence": "high",
+  "notes": "RFC 6120 s14.7 registers xmpp-client TCP 5222; DNS SRV may point elsewhere. IANA confirms 5222/tcp xmpp-client (5222/udp reserved). Note TCP 5223 (legacy XMPP over TLS) overlaps Apple APNs; not included here."
+ },
+ {
+  "id": "xmpp-server",
+  "product": "XMPP (Jabber)",
+  "function": "Server-to-server federation",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5269
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "XMPP servers federate with each other on TCP 5269 (IANA xmpp-server).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc6120",
+  "confidence": "high",
+  "notes": "RFC 6120 s14.7 registers xmpp-server TCP 5269. Federation is optional per server policy."
+ },
+ {
+  "id": "goto-logmein-pro-central",
+  "product": "GoTo LogMeIn Pro / LogMeIn Central",
+  "function": "Remote access host/client to GoTo cloud",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 80
+   },
+   {
+    "proto": "tcp",
+    "port": 8200
+   },
+   {
+    "proto": "udp",
+    "port": 8200
+   },
+   {
+    "proto": "udp",
+    "port": 1853
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "LogMeIn Pro/Central services communicate on TCP 443 and 80, and GoTo lists TCP 8200, UDP 8200 and UDP 1853 for explicit firewall exceptions.",
+  "source_url": "https://support.logmein.com/pro/help/whitelisting-and-logmein",
+  "confidence": "high",
+  "notes": "GoTo: 'The services themselves communicate using port 443 (HTTPS/SSL) and port 80, so no additional ports need to be opened'; if explicit rules are required, 'outbound TCP ports 8200, 443, and 80 as well as UDP ports 8200 and 1853'. Domains *.logmein.com, *.logmein.eu, *.accounts.logme.in, *.logmeininc.com; IP list goto-ipblocks.live.gtc.goto.com. Central page adds *.hamachi.cc and 212.118.234.0/24, 63.251.34.0/24, 63.251.46.0/23. CISA Guide to Securing Remote Access Software names LogMeIn and GoToMyPC. Port 443/80 are generic, so detection needs domain/process context. CISA AA23-025A (https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a, read via search excerpts) warns legitimate RMM software is abused as a backdoor for persistence and C2; NSA's companion release recommends blocking inbound and outbound connections on common RMM ports. The advisory names no ports."
+ },
+ {
+  "id": "goto-resolve",
+  "product": "GoTo Resolve (LogMeIn Resolve)",
+  "function": "RMM/remote support agent and session traffic",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "udp",
+    "port": 3489
+   },
+   {
+    "proto": "udp",
+    "port": 15000
+   },
+   {
+    "proto": "tcp",
+    "port": 8883
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "GoTo Resolve uses TCP 443 to *.gotoresolve.com, UDP 3489 to its TURN servers, UDP 15000 for WebRTC, and TCP 8883 for the Android unattended app.",
+  "source_url": "https://support.logmein.com/resolve/help/allowlisting-and-goto-resolve",
+  "confidence": "medium",
+  "notes": "Required domains table: *.gotoresolve.com UDP/15000 TCP/443; turn-media.gotoresolve.com UDP/3489 TCP/443; turn.gotoresolve.com UDP/3489; devices-iot.console.gotoresolve.com TCP/8883 (Android unattended). GoToAssist Service Desk page lists STUN/TURN as TCP and UDP 3489. TCP 8883 is also MQTT-over-TLS (shared with Atera), so it is not unique to GoTo. Medium confidence because the page mixes required and feature-specific ports. CISA AA23-025A (https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a, read via search excerpts) warns legitimate RMM software is abused as a backdoor for persistence and C2; NSA's companion release recommends blocking inbound and outbound connections on common RMM ports. The advisory names no ports."
+ },
+ {
+  "id": "ninjaone-agent",
+  "product": "NinjaOne (NinjaRMM) agent",
+  "function": "Agent check-in and always-on WebSocket to NinjaOne cloud",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The NinjaOne agent talks to its cloud outbound over TCP 443 and keeps an always-on WebSocket (WAMP) connection.",
+  "source_url": "https://www.ninjaone.com/docs/remote-and-quick-connect/getting-started-with-remote-access",
+  "confidence": "medium",
+  "notes": "NinjaOne docs: 'NinjaOne Remote operates with the NinjaOne RMM agent ... over port 443'; Agent FAQ (ninjaone.com/docs/.../ninjaone-agent-help-frequently-asked-questions-faq) describes an always-on WAMP connection. The vendor Global Allowlist article (ninjarmm.zendesk.com/hc/articles/211406886) could not be read (region-selector page); MSP-hosted copies say 443, with port 80 only for redirects and third-party patch downloads. Domains *.ninjarmm.com, *.ninjarmm.net, *.rmmservice.com. Port 443 alone is generic; detection needs domain/process context. CISA AA23-025A (https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a, read via search excerpts) warns legitimate RMM software is abused as a backdoor for persistence and C2; NSA's companion release recommends blocking inbound and outbound connections on common RMM ports. The advisory names no ports."
+ },
+ {
+  "id": "ninjaone-remote",
+  "product": "NinjaOne Remote",
+  "function": "Remote control session relay (player/streamer to NinjaOne relays)",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 7075
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "NinjaOne Remote uses TCP 443 primarily and falls back to TCP 7075 when 443 does not respond.",
+  "source_url": "https://www.ninjaone.com/docs/remote-and-quick-connect/getting-started-with-remote-access",
+  "confidence": "high",
+  "notes": "NinjaOne: 'primarily uses port 443 ... will use TCP port 7075 as a backup if port 443 does not respond'. Outbound only; no inbound rules needed. Relays nc-N-<region>.ninjarmm.net. TCP 7075 is the distinctive port for watchlisting. CISA AA23-025A (https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a, read via search excerpts) warns legitimate RMM software is abused as a backdoor for persistence and C2; NSA's companion release recommends blocking inbound and outbound connections on common RMM ports. The advisory names no ports."
+ },
+ {
+  "id": "atera-agent",
+  "product": "Atera agent",
+  "function": "Agent communication to Atera backend (HTTPS and MQTT/IoT channel)",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 8883
+   },
+   {
+    "proto": "udp",
+    "port": 8883
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The Atera agent needs outbound TCP 443 and TCP/UDP 8883 to Atera, AWS IoT and PubNub endpoints.",
+  "source_url": "https://support.atera.com/hc/en-us/articles/360015461139-Firewall-settings-for-Atera-s-integrations",
+  "confidence": "high",
+  "notes": "Atera: 'Allow outbound traffic over port 443 (TCP) and 8883 (TCP/UDP)'. Domains *.atera.com, a32dl55qcodech-ats.iot.eu-west-1.amazonaws.com, ps.pndsn.com, pubsub.pubnub.com, atera.pubnubapi.com, atera-agent-heartbeat*.servicebus.windows.net; whitelisting must be by name, not IP. 8883 is the standard MQTT-over-TLS port, shared with other IoT software. Atera is named in CISA's Guide to Securing Remote Access Software and Proofpoint detections cited by CIS; CISA AA23-025A (https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a, read via search excerpts) warns legitimate RMM software is abused as a backdoor for persistence and C2; NSA's companion release recommends blocking inbound and outbound connections on common RMM ports. The advisory names no ports."
+ },
+ {
+  "id": "ammyy-admin",
+  "product": "Ammyy Admin",
+  "function": "Direct TCP (by IP) remote desktop connection",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5931
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Ammyy Admin's direct IP connections use TCP 5931, while ID-based connections go through Ammyy routers on TCP 80, 443 or 8080.",
+  "source_url": "https://www.ammyy.com/en/admin_manual.html",
+  "confidence": "medium",
+  "notes": "Vendor manual example connection info: 'Transport: Direct TCP with 192.168.1.5:5931'. Vendor security page (ammyy.com/en/admin_security.html) says router connections are outbound TCP 80, 443 or 8080; those are generic and left out of this object. LOLRMM (lolrmm.io/tools/ammyy-admin) lists network ports 5931, 80, 443, 8080 and router IPs 136.243.104.235/.242, 136.243.18.122:443. IANA registry CSV (downloaded this session) shows 5915-5962 as Unassigned, so 5931 is not IANA-registered despite some third-party lists calling it 'Official'. 'default' rests on a single example line in the vendor manual plus LOLRMM; no CISA or port-specific threat-intel source was found. Heavily abused (tech-support scams; ASEC 2025 MS-SQL intrusions; FlawedAmmyy RAT lineage); consider deny-watchlist unless it is sanctioned. CISA AA23-025A (https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a, read via search excerpts) warns legitimate RMM software is abused as a backdoor for persistence and C2; NSA's companion release recommends blocking inbound and outbound connections on common RMM ports. The advisory names no ports."
+ },
+ {
+  "id": "connectwise-automate-agent",
+  "product": "ConnectWise Automate (LabTech) agent",
+  "function": "Agent to Automate server: web, heartbeat, redirector/tunnel",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 80
+   },
+   {
+    "proto": "tcp",
+    "port": 70
+   },
+   {
+    "proto": "udp",
+    "port": 70,
+    "to_port": 75
+   },
+   {
+    "proto": "udp",
+    "port": 40000,
+    "to_port": 41000
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Automate agents connect outbound to the server on TCP 443 (80 if not HTTPS), UDP 70-75 and 40000-41000 for STUN/redirectors, and TCP 70 for basic-mode redirector.",
+  "source_url": "https://docs.connectwise.com/ConnectWise_Automate_Documentation/070/260",
+  "confidence": "high",
+  "notes": "docs.connectwise.com 'Security in ConnectWise Automate' Ports section. ConnectWise Comprehensive Security Best Practice Guide (university.connectwise.com, Feb 2024) recommends only UDP 75 (Enhanced Heartbeat), TCP 443, TCP 8484 (Solution Center) open on the server and closing TCP 70, UDP 70-74, TCP/UDP 8002 (mediator.labtechsoftware.com), 40000+ ranges. Agent also uses UDP 42000 locally for wake-up and tray. Minimal modern object: tcp 443 + udp 75. CISA AA23-025A (https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a, read via search excerpts) warns legitimate RMM software is abused as a backdoor for persistence and C2; NSA's companion release recommends blocking inbound and outbound connections on common RMM ports. The advisory names no ports."
+ },
+ {
+  "id": "nable-ncentral-agent",
+  "product": "N-able N-central agent/probe",
+  "function": "Agent/probe check-in, XMPP signaling and Modern Agent features to N-central server",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 5280
+   },
+   {
+    "proto": "tcp",
+    "port": 8088
+   },
+   {
+    "proto": "tcp",
+    "port": 8443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "N-central agents and probes check in over outbound TCP 443, use TCP 5280 for persistent XMPP signaling, Modern Agents also use TCP 8088, and TCP 8443 serves the UI and sis.n-able.com downloads.",
+  "source_url": "https://documentation.n-able.com/N-central/userguide/Content/ReleaseDocs/Install_Config/PortAccessRequirements.htm",
+  "confidence": "high",
+  "notes": "Port Access Requirements: TCP 443 agent check-in/command channel (also XMPP failover); 5280 XMPP (recommended, not required); 8088 Modern Agent/Ecoverse; Modern Agent table also lists TCP 5228/5280 XMPP conditional. TCP 8443 is the N-central web UI default port, and the Firewall Requirements page (documentation.n-able.com/.../FirewallRequirements.htm) also lists sis.n-able.com (server and agents fetch download/patch XML) on HTTP 80, HTTPS 443 and TCP 8443, so 8443 is included. LAN-only: 10004 probe cache, 15000 patch download. N-Able named in CISA Guide to Securing Remote Access Software; CISA AA23-025A (https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a, read via search excerpts) warns legitimate RMM software is abused as a backdoor for persistence and C2; NSA's companion release recommends blocking inbound and outbound connections on common RMM ports. The advisory names no ports."
+ },
+ {
+  "id": "beyondtrust-remote-support",
+  "product": "BeyondTrust Remote Support (formerly Bomgar)",
+  "function": "Rep console, customer client and Jump Client connections to the B Series appliance or cloud site",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "All BeyondTrust Remote Support clients connect outbound to the site on TCP 443; cloud deployments need nothing else.",
+  "source_url": "https://docs.beyondtrust.com/rs/docs/remote-support-getting-started",
+  "confidence": "high",
+  "notes": "BeyondTrust: 'Every client makes an outbound connection to the site, so TCP 443 is required in all deployments. On-premises deployments also need ... STUN and TURN: UDP and TCP 3478 and 5349, plus UDP 49152-65535.' Port 443 is generic; detection needs appliance FQDN/IP context. Bomgar/BeyondTrust named in CISA Guide to Securing Remote Access Software; CISA AA23-025A (https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a, read via search excerpts) warns legitimate RMM software is abused as a backdoor for persistence and C2; NSA's companion release recommends blocking inbound and outbound connections on common RMM ports. The advisory names no ports."
+ },
+ {
+  "id": "tenable-nessus-ui-api",
+  "product": "Tenable Nessus (scanner / Nessus Manager / Professional)",
+  "function": "Web UI, REST API, and Tenable Security Center-to-scanner channel",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8834
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Nessus listens on TCP 8834 for its web interface, its API, and connections from Tenable Security Center.",
+  "source_url": "https://docs.tenable.com/nessus/Content/PortRequirements.htm",
+  "confidence": "high",
+  "notes": "Inbound to the Nessus host. Nessus outbound: TCP 443 to sensor.cloud.tenable.com / plugins.nessus.org, TCP 25 SMTP, UDP 53 DNS."
+ },
+ {
+  "id": "tenable-agent-to-nessus-manager",
+  "product": "Tenable Agent (Nessus Agent)",
+  "function": "Agent link to on-prem Tenable Nessus Manager",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8834
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Tenable Agents connect outbound to Tenable Nessus Manager on TCP 8834 by default.",
+  "source_url": "https://docs.tenable.com/nessus/Content/PortRequirements.htm",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. Tenable states the Nessus Manager port defaults to 8834 but is configurable. Agent-initiated (agent -> manager). Agents also need UDP 53 for DNS."
+ },
+ {
+  "id": "tenable-agent-to-cloud",
+  "product": "Tenable Agent (Nessus Agent)",
+  "function": "Agent link to Tenable One / Tenable Vulnerability Management cloud",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Tenable Agents linked to Tenable Vulnerability Management connect outbound on TCP 443 to sensor.cloud.tenable.com.",
+  "source_url": "https://docs.tenable.com/nessus/Content/PortRequirements.htm",
+  "confidence": "high",
+  "notes": "Outbound to cloud (or to a Sensor Proxy on 443). Generic 443; scope by destination IP list / FQDN."
+ },
+ {
+  "id": "tenable-security-center-ui",
+  "product": "Tenable Security Center (Tenable.sc)",
+  "function": "Web UI, API, Director and repository-sync key push",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Tenable Security Center serves its web interface and API on TCP 443 inbound.",
+  "source_url": "https://docs.tenable.com/security-center/Content/PortRequirements.htm",
+  "confidence": "high",
+  "notes": "Other SC inbound: TCP 22 (remote repository sync), TCP 8837 (linked scans). SC outbound: TCP 8834 to Nessus, TCP 8835 to Tenable Network Monitor, 389/636 LDAP, 25/465/587 SMTP. Reserved local service ports 8840/8841."
+ },
+ {
+  "id": "tenable-security-center-linked-scans",
+  "product": "Tenable Security Center (Tenable.sc)",
+  "function": "Linked scans communication",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8837
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Tenable Security Center accepts inbound TCP 8837 for linked-scan communication.",
+  "source_url": "https://docs.tenable.com/security-center/Content/PortRequirements.htm",
+  "confidence": "high",
+  "notes": "Listed in the Security Center inbound table; only needed if linked scans are used."
+ },
+ {
+  "id": "tenable-network-monitor",
+  "product": "Tenable Network Monitor (formerly NNM/PVS)",
+  "function": "Tenable Security Center to Network Monitor",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8835
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Tenable Security Center connects to Tenable Network Monitor on TCP 8835.",
+  "source_url": "https://docs.tenable.com/security-center/Content/PortRequirements.htm",
+  "confidence": "high",
+  "notes": "From the Security Center outbound table (SC -> Network Monitor)."
+ },
+ {
+  "id": "qualys-cloud-agent",
+  "product": "Qualys Cloud Agent",
+  "function": "Agent to Qualys Enterprise TruRisk Platform",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Qualys Cloud Agent hosts must reach the Qualys platform over outbound HTTPS TCP 443.",
+  "source_url": "https://docs.qualys.com/en/ca/getting-started-guide/get_started/ca_requirements.htm",
+  "confidence": "high",
+  "notes": "Outbound only; platform URL per subscription (Help > About). No inbound listener required. Generic 443 - scope by Qualys platform IP ranges."
+ },
+ {
+  "id": "qualys-scanner-appliance",
+  "product": "Qualys Scanner Appliance (physical / virtual)",
+  "function": "Scanner management channel to Qualys Cloud Platform",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Qualys scanner appliances initiate all management traffic outbound to the Qualys Cloud Platform on HTTPS TCP 443 and have no listening TCP ports.",
+  "source_url": "https://docs.qualys.com/en/scanner/management/scanner_appliance/communication.htm",
+  "confidence": "high",
+  "notes": "Also needs DNS 53 and (recommended) NTP 123/udp per Qualys troubleshooting docs; FAQ (https://docs.qualys.com/en/scanner/management/scanner_appliance/faqs.htm) says no inbound ports, optional DHCP only. Scanning traffic itself goes to arbitrary target ports."
+ },
+ {
+  "id": "rapid7-insightvm-console-ui",
+  "product": "Rapid7 InsightVM / Nexpose Security Console",
+  "function": "Web interface",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 3780
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The InsightVM/Nexpose Security Console web interface listens on HTTPS TCP 3780.",
+  "source_url": "https://docs.rapid7.com/insightvm/insightvm-quick-start-guide",
+  "confidence": "high",
+  "notes": "Inbound to console from administrators. Console also needs outbound 443 to updates.rapid7.com and the Insight Platform."
+ },
+ {
+  "id": "rapid7-scan-engine-standard",
+  "product": "Rapid7 InsightVM / Nexpose Scan Engine",
+  "function": "Console-to-engine (standard pairing)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 40814
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "In standard pairing the Security Console connects to the Scan Engine on TCP 40814.",
+  "source_url": "https://docs.rapid7.com/insightvm/scan-engine-communication-methods/",
+  "confidence": "high",
+  "notes": "Verified 40814 vs 40815: 40814 = console -> engine (engine listens); 40815 = engine -> console (reverse pairing, console listens). Default, changeable at deployment."
+ },
+ {
+  "id": "rapid7-scan-engine-reverse",
+  "product": "Rapid7 InsightVM / Nexpose Security Console",
+  "function": "Engine-to-console (reverse pairing)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 40815
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "In reverse (engine-to-console) pairing the Scan Engine connects to the Security Console on TCP 40815.",
+  "source_url": "https://docs.rapid7.com/insightvm/scan-engine-communication-methods/",
+  "confidence": "high",
+  "notes": "Only needed when engines are reverse-paired; console must allow inbound 40815."
+ },
+ {
+  "id": "rapid7-scan-assistant",
+  "product": "Rapid7 Scan Assistant",
+  "function": "Scan Engine to Scan Assistant on target host",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 21047
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The Rapid7 Scan Assistant on a target host listens on TCP 21047 for the Scan Engine.",
+  "source_url": "https://docs.rapid7.com/insightgovcloud/vm-fedramp-deployment/",
+  "confidence": "high",
+  "notes": "Listed in the InsightGovCloud internal-ports table; same component in commercial deployments. Only needed if Scan Assistant is deployed."
+ },
+ {
+  "id": "rapid7-agent-listening",
+  "product": "Rapid7 Insight Agent",
+  "function": "Scan Engine to agent listening port on target host",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 31400
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The Scan Engine reaches the Insight Agent listening port on target hosts over UDP 31400.",
+  "source_url": "https://docs.rapid7.com/insightgovcloud/vm-fedramp-deployment/",
+  "confidence": "medium",
+  "notes": "Source is the InsightGovCloud deployment page; not confirmed on a commercial-region page in this session."
+ },
+ {
+  "id": "rapid7-insight-agent-cloud",
+  "product": "Rapid7 Insight Agent",
+  "function": "Agent to Insight (Command) Platform",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Rapid7 Insight Agents send beacons, messages and file uploads to regional Insight Platform endpoints over outbound TCP 443.",
+  "source_url": "https://docs.rapid7.com/insight-agent/network-traffic-and-connectivity-requirements",
+  "confidence": "high",
+  "notes": "Outbound only; SSL decryption must be excluded. Optional Collector path uses TCP 443, TCP 6608 and TCP/UDP 8037 (https://docs.rapid7.com/cloud-risk-complete/considerations)."
+ },
+ {
+  "id": "crowdstrike-falcon-sensor",
+  "product": "CrowdStrike Falcon sensor",
+  "function": "Sensor to CrowdStrike cloud",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The Falcon sensor keeps a persistent outbound TLS 1.2 connection to the CrowdStrike cloud on TCP 443 and needs no inbound ports.",
+  "source_url": "https://www.dell.com/support/kbdoc/en-us/000177899/crowdstrike-falcon-sensor-system-requirements",
+  "confidence": "medium",
+  "notes": "CrowdStrike's own docs require login; source is a Dell (reseller/OEM) KB. Destinations are cloud-specific (e.g. ts01-b.cloudsink.net for US-1). Certificate pinning: no TLS inspection."
+ },
+ {
+  "id": "ms-defender-endpoint",
+  "product": "Microsoft Defender for Endpoint",
+  "function": "Sensor / AV cloud connectivity",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Defender for Endpoint devices connect outbound over TCP 443 to Microsoft service URLs such as *.endpoint.security.microsoft.com.",
+  "source_url": "https://learn.microsoft.com/en-us/defender-endpoint/configure-environment",
+  "confidence": "high",
+  "notes": "Outbound only, device-initiated; HTTPS inspection must be bypassed. Static IP ranges / Azure service tags exist for IP-based rules."
+ },
+ {
+  "id": "trend-ds-manager-console",
+  "product": "Trend Micro Deep Security Manager (on-prem)",
+  "function": "Manager web GUI and API; relays/agents download software",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4119
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Deep Security Manager serves its web console and API on HTTPS TCP 4119.",
+  "source_url": "https://help.deepsecurity.trendmicro.com/20_0/on-premise/communication-ports-urls-ip.html",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. AWS AMI / Azure VM manager editions use 443 instead of 4119. Relays and deployment scripts also reach the manager on 4119."
+ },
+ {
+  "id": "trend-ds-heartbeat",
+  "product": "Trend Micro Deep Security Manager (on-prem)",
+  "function": "Agent-to-manager heartbeat and activation",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4120
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Deep Security Agents send heartbeats to the manager on HTTPS TCP 4120.",
+  "source_url": "https://help.deepsecurity.trendmicro.com/20_0/on-premise/communication-ports-urls-ip.html",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. Required for bidirectional (default) or agent-initiated communication; close if manager-initiated only."
+ },
+ {
+  "id": "trend-ds-agent",
+  "product": "Trend Micro Deep Security Agent / Virtual Appliance",
+  "function": "Agent listening port (manager-to-agent)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4118
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The Deep Security Agent listens on HTTPS TCP 4118 for manager-initiated communication.",
+  "source_url": "https://help.deepsecurity.trendmicro.com/20_0/on-premise/communication-ports-urls-ip.html",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. Only needed for bidirectional (default) or manager-initiated mode; can be closed for agent-initiated. KA-0002600: https://success.trendmicro.com/en-US/solution/KA-0002600"
+ },
+ {
+  "id": "trend-ds-relay",
+  "product": "Trend Micro Deep Security Relay",
+  "function": "Relay listening port (updates/software distribution)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4122
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Deep Security Relays listen on HTTPS TCP 4122 for agents and other relays retrieving updates.",
+  "source_url": "https://help.deepsecurity.trendmicro.com/20_0/on-premise/communication-ports-urls-ip.html",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. Port 4123 is internal agent-to-local-relay only and must not be opened to other hosts."
+ },
+ {
+  "id": "trend-workload-security-agent-cloud",
+  "product": "Trend Micro Cloud One Workload Security",
+  "function": "Agent to Workload Security SaaS manager",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Workload Security agents and relays reach the SaaS manager over outbound HTTPS TCP 443.",
+  "source_url": "https://docs.trendmicro.com/en-US/documentation/article/trend-micro-cloud-one-workload-security-communication-ports-urls-ip",
+  "confidence": "high",
+  "notes": "Relays still use 4122; 4118 inbound only if bidirectional/manager-initiated mode is enabled."
+ },
+ {
+  "id": "trend-apexone-server-web",
+  "product": "Trend Micro Apex One server (on-prem)",
+  "function": "Web console and agent-to-server (IIS virtual website)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8080
+   },
+   {
+    "proto": "tcp",
+    "port": 4343
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "With the IIS virtual website, the Apex One server uses TCP 8080 (HTTP) and TCP 4343 (HTTPS) for the web console and agent connections.",
+  "source_url": "https://success.trendmicro.com/en-US/solution/KA-0002016",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. If the IIS default website is used instead, ports are 80/443. Integrated Smart Protection Server shares these ports. Values in ofcscan.ini Master_DomainPort / Master_SSLPort."
+ },
+ {
+  "id": "sepm-client-comm",
+  "product": "Symantec Endpoint Protection Manager (SEPM)",
+  "function": "SEP client to SEPM policy/content communication",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8014
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "SEP clients connect to the SEPM Apache server on TCP 8014 (HTTP) or TCP 443 (HTTPS).",
+  "source_url": "https://techdocs.broadcom.com/us/en/symantec-security-software/endpoint-security-and-management/endpoint-protection/all/getting-up-and-running-on-for-the-first-time-v45150512-d43e1033/communication-ports-for-symantec-endpoint-protecti-v7054802-d23e797.html",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. Client-initiated; HTTPS on 443 is default for new SEPM 14 installs. Ports configurable."
+ },
+ {
+  "id": "sepm-console",
+  "product": "Symantec Endpoint Protection Manager (SEPM)",
+  "function": "Remote console logon/admin (8443) and initial web console (9090); replication",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8443
+   },
+   {
+    "proto": "tcp",
+    "port": 9090
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "SEPM listens on TCP 8443 for all console logon and administrative traffic and replication, and on TCP 9090 for initial remote-console HTTP.",
+  "source_url": "https://techdocs.broadcom.com/us/en/symantec-security-software/endpoint-security-and-management/endpoint-protection/all/getting-up-and-running-on-for-the-first-time-v45150512-d43e1033/communication-ports-for-symantec-endpoint-protecti-v7054802-d23e797.html",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. Marked both: the SEPM console controls every managed endpoint, so it should be reachable only from admin jump hosts. No CISA KEV or vendor advisory for SEPM was read in this session; the restriction is a precaution, not a cited exploit."
+ },
+ {
+  "id": "sepm-reporting",
+  "product": "Symantec Endpoint Protection Manager (SEPM)",
+  "function": "Remote reporting console",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8445
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "SEPM's Apache reporting server listens on HTTPS TCP 8445.",
+  "source_url": "https://techdocs.broadcom.com/us/en/symantec-security-software/endpoint-security-and-management/endpoint-protection/all/getting-up-and-running-on-for-the-first-time-v45150512-d43e1033/communication-ports-for-symantec-endpoint-protecti-v7054802-d23e797.html",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. Initiated by the reporting console."
+ },
+ {
+  "id": "sepm-web-services",
+  "product": "Symantec Endpoint Protection Manager (SEPM)",
+  "function": "REST web services (RMM, EDR, Java remote console)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8446
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "SEPM exposes its web services API over HTTPS on TCP 8446.",
+  "source_url": "https://techdocs.broadcom.com/us/en/symantec-security-software/endpoint-security-and-management/endpoint-protection/all/getting-up-and-running-on-for-the-first-time-v45150512-d43e1033/communication-ports-for-symantec-endpoint-protecti-v7054802-d23e797.html",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. 8447 is a localhost-only process launcher; 8765 Tomcat shutdown and 1100/8100 RMI are local/console-internal."
+ },
+ {
+  "id": "sepm-database",
+  "product": "Symantec Endpoint Protection Manager (SEPM)",
+  "function": "SEPM to its database",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2638
+   },
+   {
+    "proto": "tcp",
+    "port": 1433
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "SEPM connects to its automatically installed database on TCP 2638 or to a remote Microsoft SQL Server on TCP 1433.",
+  "source_url": "https://techdocs.broadcom.com/us/en/symantec-security-software/endpoint-security-and-management/endpoint-protection/all/getting-up-and-running-on-for-the-first-time-v45150512-d43e1033/communication-ports-for-symantec-endpoint-protecti-v7054802-d23e797.html",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. 2638 = embedded DB (14.3 MP1 and earlier) / SQL Server Express (14.3 RU1+). 1433 only for remote SQL."
+ },
+ {
+  "id": "sep-gup",
+  "product": "Symantec Endpoint Protection client (Group Update Provider)",
+  "function": "GUP web-caching proxy",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2967
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "A SEP client acting as Group Update Provider listens on TCP 2967 for other clients.",
+  "source_url": "https://techdocs.broadcom.com/us/en/symantec-security-software/endpoint-security-and-management/endpoint-protection/all/getting-up-and-running-on-for-the-first-time-v45150512-d43e1033/communication-ports-for-symantec-endpoint-protecti-v7054802-d23e797.html",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. Client-to-GUP; 2968 is used for Web and Cloud Access Protection client authentication (14.2+)."
+ },
+ {
+  "id": "sophos-central-endpoint",
+  "product": "Sophos Central (Endpoint / EDR / XDR / MDR)",
+  "function": "Endpoint to Sophos Central and Sophos services",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Sophos Central-managed endpoints need outbound HTTPS TCP 443 to Sophos domains.",
+  "source_url": "https://docs.sophos.com/central/customer/help/en-us/PeopleAndDevices/ProtectDevices/DomainsPorts/",
+  "confidence": "high",
+  "notes": "Outbound only; Sophos recommends domain (wildcard) allowlisting rather than IPs because services run on AWS."
+ },
+ {
+  "id": "sophos-central-update-cache-relay",
+  "product": "Sophos Central Update Cache / Message Relay",
+  "function": "Local update cache (8191) and management message relay (8190)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8191
+   },
+   {
+    "proto": "tcp",
+    "port": 8190
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Sophos Central Update Caches serve updates on TCP 8191 and Message Relays relay management traffic on TCP 8190.",
+  "source_url": "https://support.sophos.com/support/s/article/KBA-000001685",
+  "confidence": "high",
+  "notes": "Endpoint -> server hosting the cache/relay. Only needed when these roles are deployed."
+ },
+ {
+  "id": "sophos-enterprise-console-legacy",
+  "product": "Sophos Enterprise Console (legacy, on-prem)",
+  "function": "Remote Management System / CORBA discovery between console server and endpoints",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8192,
+    "to_port": 8194
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Sophos Enterprise Console uses TCP 8192 (management server discovery) plus 8193 and 8194 (Remote Management System) between the management server and managed computers.",
+  "source_url": "http://downloads.sophos.com/readmes/readec.txt",
+  "confidence": "medium",
+  "notes": "Source is an old SEC 2.0 release note on downloads.sophos.com; later SEC 4.x/5.x notes (downloads.sophos.com/readmes/sec_51_rneng.html) list 8192 and 8194 only. SEC is end-of-life."
+ },
+ {
+  "id": "eset-protect-agent",
+  "product": "ESET PROTECT On-Prem",
+  "function": "ESET Management Agent to ESET PROTECT Server (replication)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2222
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "ESET Management Agents connect to the ESET PROTECT Server on TCP 2222.",
+  "source_url": "https://help.eset.com/protect_admin/13.1/en-US/admin_server_settings.html",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. Default 2222, changeable in Server settings. Agent-initiated. Full port table in the ESET PROTECT 13.0 install guide (mirror: https://www.hart4technology.nl/userdata/file/4588_20260503101344_ug_eset_protect_on-prem_13.0_install_enu.pdf)."
+ },
+ {
+  "id": "eset-protect-console-server",
+  "product": "ESET PROTECT On-Prem",
+  "function": "Web Console (Tomcat) to ESET PROTECT Server; assisted installation",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2223
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The ESET PROTECT Web Console connects to the ESET PROTECT Server on TCP 2223, which is also used for server-assisted agent installation.",
+  "source_url": "https://help.eset.com/protect_admin/13.1/en-US/admin_server_settings.html",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. An ESET forum moderator notes 2223 also exposes the server API, so do not open it beyond the console host and installers."
+ },
+ {
+  "id": "eset-protect-web-console",
+  "product": "ESET PROTECT On-Prem",
+  "function": "Browser access to the Web Console",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 80
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Tomcat serves the ESET PROTECT Web Console to browsers on TCP 443 (or 80).",
+  "source_url": "https://www.hart4technology.nl/userdata/file/4588_20260503101344_ug_eset_protect_on-prem_13.0_install_enu.pdf",
+  "confidence": "medium",
+  "notes": "Taken from a third-party mirror of the official ESET PROTECT On-Prem 13.0 install guide PDF; the help.eset.com ports page collapses its tables, so the text could not be read there."
+ },
+ {
+  "id": "eset-epns-push",
+  "product": "ESET Push Notification Service (EPNS)",
+  "function": "Wake-up calls between server/agents and epns.eset.com",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8883
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "ESET agents and the server hold an MQTT-over-TLS connection to epns.eset.com on TCP 8883, with TCP 443 as fallback.",
+  "source_url": "https://help.eset.com/protect_admin/13.1/en-US/epns.html",
+  "confidence": "high",
+  "notes": "Outbound to Internet (epns.eset.com). Only wake-up calls fail if blocked."
+ },
+ {
+  "id": "ksc-agent-tls",
+  "product": "Kaspersky Security Center Administration Server",
+  "function": "Network Agent and secondary-server connections (TLS)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 13000
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The KSC Administration Server receives TLS connections from Network Agents and secondary Administration Servers on TCP 13000.",
+  "source_url": "https://support.kaspersky.com/ksc/15.1/158830",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. Recommended agent port (TLS)."
+ },
+ {
+  "id": "ksc-agent-shutdown-udp",
+  "product": "Kaspersky Security Center Administration Server",
+  "function": "Device shutdown notifications from Network Agents",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 13000
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Network Agents report device shutdown to the Administration Server over UDP 13000.",
+  "source_url": "https://support.kaspersky.com/ksc/15.1/158830",
+  "confidence": "high",
+  "notes": "Vendor default; configurable."
+ },
+ {
+  "id": "ksc-agent-legacy",
+  "product": "Kaspersky Security Center Administration Server",
+  "function": "Network Agent connections without TLS (legacy)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 14000
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "KSC optionally accepts non-TLS Network Agent connections on TCP 14000.",
+  "source_url": "https://support.kaspersky.com/ksc/15.1/158830",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. Kaspersky recommends 13000 instead for security; closed by default on KSC Linux."
+ },
+ {
+  "id": "ksc-admin-console",
+  "product": "Kaspersky Security Center Administration Server",
+  "function": "MMC Administration Console (Windows) / klakaut utility (Linux)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 13291
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The KSC Administration Server accepts TLS connections from the MMC Administration Console on TCP 13291.",
+  "source_url": "https://support.kaspersky.com/ksc/15.1/158830",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. On KSC Linux 13291 is closed by default and used only for the klakaut utility."
+ },
+ {
+  "id": "ksc-web-console-api",
+  "product": "Kaspersky Security Center Administration Server",
+  "function": "Web Console Server and OpenAPI to Administration Server",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 13299
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The KSC Administration Server accepts Web Console and OpenAPI connections over TLS on TCP 13299.",
+  "source_url": "https://support.kaspersky.com/ksc/15.1/158830",
+  "confidence": "high",
+  "notes": "Vendor default; configurable."
+ },
+ {
+  "id": "ksc-web-console",
+  "product": "Kaspersky Security Center Web Console Server",
+  "function": "Browser to Web Console",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8080
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The KSC Web Console Server (Node.js) listens for browser connections on TLS TCP 8080 by default.",
+  "source_url": "https://img.kaspersky.com/oh/KSCLinux/15.3/en-US/KSCLinux-15.3-en-US.pdf",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. Changeable at install; on ALT Linux a different port is required."
+ },
+ {
+  "id": "ksc-network-agent-udp",
+  "product": "Kaspersky Network Agent",
+  "function": "Management signals from Administration Server / distribution point; broadcast discovery",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 15000
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Kaspersky Network Agents listen on UDP 15000 for management signals and broadcast-domain discovery.",
+  "source_url": "https://support.kaspersky.com/ksc/15.1/158830",
+  "confidence": "high",
+  "notes": "Vendor default; configurable."
+ },
+ {
+  "id": "ksc-package-web-server",
+  "product": "Kaspersky Security Center Administration Server",
+  "function": "Publishing installation packages",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8061
+   },
+   {
+    "proto": "tcp",
+    "port": 8060
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "KSC publishes installation packages on TCP 8061 (TLS) and optionally TCP 8060 (plain HTTP).",
+  "source_url": "https://support.kaspersky.com/ksc/15.1/158830",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. Kaspersky recommends 8061 over 8060."
+ },
+ {
+  "id": "ksc-ksn-proxy",
+  "product": "Kaspersky Security Center KSN proxy",
+  "function": "Managed devices to KSN proxy on the Administration Server",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 13111
+   },
+   {
+    "proto": "udp",
+    "port": 15111
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "When the KSN proxy runs, managed devices query it on TCP 13111 and UDP 15111.",
+  "source_url": "https://support.kaspersky.com/ksc/14/en-us/158830.htm",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. Only when the KSN proxy service is enabled. Activation proxy uses TCP 17000 (https://support.kaspersky.com/ksc/14/en-us/183040.htm)."
+ },
+ {
+  "id": "trellix-epo-console",
+  "product": "Trellix (McAfee) ePolicy Orchestrator On-prem",
+  "function": "Console-to-application server (browser UI)",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The ePO Application Server serves the browser console on HTTPS TCP 8443.",
+  "source_url": "https://support.trellix.com/s/article/KB66797",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. Marked both: ePO pushes software and policy to every managed endpoint, so console access should be limited to admin hosts. No CISA KEV entry for ePO was read in this session; the restriction is a precaution. Port can be changed only at install."
+ },
+ {
+  "id": "trellix-epo-agent-server",
+  "product": "Trellix (McAfee) ePolicy Orchestrator On-prem",
+  "function": "Agent-to-server / Agent Handler communication",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 80
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Trellix Agents connect to the ePO server or Agent Handler on TCP 443 (SSL, default for 5.x) and TCP 80.",
+  "source_url": "https://support.trellix.com/s/article/KB66797",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. 80 used by Agent 4.x and as repository; also used between ePO and remote Agent Handlers."
+ },
+ {
+  "id": "trellix-epo-client-server-auth",
+  "product": "Trellix (McAfee) ePolicy Orchestrator On-prem",
+  "function": "Client-to-server authenticated (remote Agent Handler to ePO)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8444
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Remote Agent Handlers connect to the ePO server on TCP 8444 to obtain information such as LDAP server details.",
+  "source_url": "https://support.trellix.com/s/article/KB66797",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. Agent Handler -> ePO server only."
+ },
+ {
+  "id": "trellix-agent-wakeup",
+  "product": "Trellix (McAfee) Agent",
+  "function": "Agent wake-up and SuperAgent repository",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8081
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Trellix Agents listen on TCP 8081 for wake-up calls from ePO/Agent Handler, and SuperAgent repositories serve content on it.",
+  "source_url": "https://support.trellix.com/s/article/KB66797",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. Inbound to endpoints from ePO/Agent Handler (and from peers for SuperAgent repository / peer-to-peer)."
+ },
+ {
+  "id": "trellix-agent-broadcast",
+  "product": "Trellix (McAfee) Agent",
+  "function": "SuperAgent broadcast wake-up; peer-to-peer and RelayServer discovery",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 8082
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "SuperAgents forward ePO messages to other agents over UDP 8082.",
+  "source_url": "https://support.trellix.com/s/article/KB66797",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. UDP 8083 is RelayServer discovery for older agents when RelayServer is enabled (https://docs.trellix.com/docs/network-ports-and-url-allow-list)."
+ },
+ {
+  "id": "forescout-console-em-appliance",
+  "product": "Forescout eyeSight / Forescout Platform (CounterACT)",
+  "function": "Console to appliance; Enterprise Manager to appliances",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 13000
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Forescout uses TCP 13000 over TLS for Console-to-Appliance and Enterprise Manager-to-Appliance communication.",
+  "source_url": "https://docs.forescout.com/eyesight/eyesight-admin-8-5-x/eyesight-install-9-1-x/system-reqs.htm",
+  "confidence": "high",
+  "notes": "EM-initiated toward appliances per https://docs.forescout.com/bundle/em-app-8-1-4_8-2-1-tn/page/c-enterprise-managerappliance-comm-d1e106.html"
+ },
+ {
+  "id": "forescout-secureconnector-windows",
+  "product": "Forescout SecureConnector (Windows)",
+  "function": "Endpoint agent to appliance",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 10003
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "SecureConnector for Windows opens a TLS connection to the Forescout appliance on TCP 10003.",
+  "source_url": "https://docs.forescout.com/eyesight/eyesight-admin-8-5-x/eyesight-install-9-1-x/system-reqs.htm",
+  "confidence": "high",
+  "notes": "Open to all appliances and the Enterprise Manager so endpoints can be redirected."
+ },
+ {
+  "id": "forescout-secureconnector-macos",
+  "product": "Forescout SecureConnector (macOS)",
+  "function": "Endpoint agent to appliance",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 10005
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "SecureConnector for macOS opens a TLS connection to the Forescout appliance on TCP 10005.",
+  "source_url": "https://docs.forescout.com/eyesight/eyesight-admin-8-5-x/eyesight-install-9-1-x/system-reqs.htm",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "forescout-secureconnector-linux",
+  "product": "Forescout SecureConnector (Linux)",
+  "function": "Endpoint agent to appliance",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 10006
+   },
+   {
+    "proto": "tcp",
+    "port": 2200
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Current SecureConnector for Linux uses TLS on TCP 10006; older CounterACT 7/8.0 Linux SecureConnector used SSH on TCP 2200.",
+  "source_url": "https://docs.forescout.com/eyesight/eyesight-admin-8-5-x/eyesight-install-9-1-x/system-reqs.htm",
+  "confidence": "medium",
+  "notes": "10006 from current eyeSight docs (high); 2200 from the legacy CounterACT 8.0 install guide (https://www.forescout.com/wp-content/uploads/2018/04/CounterACT_Installation_Guide_8.0-2.pdf) and may not apply to current releases."
+ },
+ {
+  "id": "forescout-ha-ssh",
+  "product": "Forescout appliance (High Availability)",
+  "function": "SSH to physical appliances in an HA pair",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2222
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Forescout HA pairs expose SSH to each physical appliance on TCP 2222.",
+  "source_url": "https://docs.forescout.com/eyesight/eyesight-admin-8-5-x/eyesight-install-9-1-x/system-reqs.htm",
+  "confidence": "high",
+  "notes": "Shared virtual IP uses TCP 22."
+ },
+ {
+  "id": "cisco-ise-admin",
+  "product": "Cisco Identity Services Engine (ISE)",
+  "function": "Admin GUI, ERS/OpenAPI REST",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Cisco ISE serves its administration GUI and ERS/OpenAPI REST APIs on HTTPS TCP 443 via Gigabit Ethernet 0.",
+  "source_url": "https://www.cisco.com/c/en/us/td/docs/security/ise/3-4/install_guide/b_ise_installationGuide34/b_ise_InstallationGuide_chapter_7.html",
+  "confidence": "high",
+  "notes": "Marked both as an identity/NAC control plane; restrict to admin hosts (no KEV read for ISE in this session). ERS also on legacy 9060."
+ },
+ {
+  "id": "cisco-ise-portals",
+  "product": "Cisco Identity Services Engine (ISE)",
+  "function": "Guest, sponsor, My Devices, client/cert provisioning portals",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8443
+   },
+   {
+    "proto": "tcp",
+    "port": 8445
+   },
+   {
+    "proto": "tcp",
+    "port": 8444
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Cisco ISE web portals default to TCP 8443 (guest/provisioning/My Devices), 8445 (sponsor) and 8444 (blocked-list), configurable within 8000-8999.",
+  "source_url": "https://www.cisco.com/c/en/us/td/docs/security/ise/3-4/install_guide/b_ise_installationGuide34/b_ise_InstallationGuide_chapter_7.html",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. Configurable range TCP 8000-8999; bidirectional posture default 8449."
+ },
+ {
+  "id": "cisco-ise-posture",
+  "product": "Cisco Identity Services Engine (ISE)",
+  "function": "Posture discovery/assessment and supplicant provisioning",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8905
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Cisco Secure Client posture discovery and assessment reach ISE PSNs on HTTPS TCP 8905.",
+  "source_url": "https://www.cisco.com/c/en/us/td/docs/security/ise/3-4/install_guide/b_ise_installationGuide34/b_ise_InstallationGuide_chapter_7.html",
+  "confidence": "high",
+  "notes": "Disabled by default on non-PSNs since ISE 3.1."
+ },
+ {
+  "id": "cisco-ise-radius",
+  "product": "Cisco Identity Services Engine (ISE)",
+  "function": "RADIUS authentication and accounting (RFC 2865/2866 ports)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 1812
+   },
+   {
+    "proto": "udp",
+    "port": 1813
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Cisco ISE accepts RADIUS authentication on UDP 1812 and accounting on UDP 1813.",
+  "source_url": "https://www.cisco.com/c/en/us/td/docs/security/ise/3-4/install_guide/b_ise_installationGuide34/b_ise_InstallationGuide_chapter_7.html",
+  "confidence": "high",
+  "notes": "RADIUS DTLS on UDP 2083. CoA: ISE sends on UDP 1700, listens/relays on UDP 1700 and 3799."
+ },
+ {
+  "id": "cisco-ise-radius-legacy",
+  "product": "Cisco Identity Services Engine (ISE)",
+  "function": "RADIUS authentication and accounting (legacy ports)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 1645
+   },
+   {
+    "proto": "udp",
+    "port": 1646
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Cisco ISE also accepts RADIUS authentication on legacy UDP 1645 and accounting on UDP 1646.",
+  "source_url": "https://www.cisco.com/c/en/us/td/docs/security/ise/3-4/install_guide/b_ise_installationGuide34/b_ise_InstallationGuide_chapter_7.html",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "cisco-ise-radius-coa",
+  "product": "Cisco Identity Services Engine (ISE)",
+  "function": "RADIUS Change of Authorization",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 1700
+   },
+   {
+    "proto": "udp",
+    "port": 3799
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Cisco ISE uses UDP 1700 and UDP 3799 for RADIUS Change of Authorization.",
+  "source_url": "https://www.cisco.com/c/en/us/td/docs/security/ise/3-4/install_guide/b_ise_installationGuide34/b_ise_InstallationGuide_chapter_7.html",
+  "confidence": "high",
+  "notes": "3799 is not configurable."
+ },
+ {
+  "id": "cisco-ise-tacacs",
+  "product": "Cisco Identity Services Engine (ISE)",
+  "function": "TACACS+ device administration",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 49
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Cisco ISE provides TACACS+ device administration on TCP 49.",
+  "source_url": "https://www.cisco.com/c/en/us/td/docs/security/ise/3-4/install_guide/b_ise_installationGuide34/b_ise_InstallationGuide_chapter_7.html",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "cisco-ise-pxgrid",
+  "product": "Cisco ISE pxGrid",
+  "function": "pxGrid 2.0 subscribers and inter-node",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8910
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Cisco pxGrid 2.0 subscribers and pxGrid inter-node traffic use TCP 8910.",
+  "source_url": "https://www.cisco.com/c/en/us/td/docs/security/ise/3-4/install_guide/b_ise_installationGuide34/b_ise_InstallationGuide_chapter_7.html",
+  "confidence": "high",
+  "notes": "pxGrid 1.0 (XMPP) is no longer supported from ISE 3.1."
+ },
+ {
+  "id": "fortinet-fgfm",
+  "product": "Fortinet FortiManager / FortiGate (FGFM)",
+  "function": "FortiGate to FortiManager central management tunnel",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 541
+   },
+   {
+    "proto": "tcp",
+    "port": 542
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "FGFM, the FortiGate-to-FortiManager management protocol, uses TCP 541 (IPv4) and TCP 542 (IPv6).",
+  "source_url": "https://fortinetweb.s3.amazonaws.com/docs.fortinet.com/v2/attachments/e4e22661-3842-11f1-b31d-02356ffb40d9/FortiManager-8.0-Ports.pdf",
+  "confidence": "high",
+  "notes": "Direction depends on NAT topology (either side may initiate). Marked both: CVE-2024-47575 'FortiJump' (missing auth in fgfmd, FG-IR-24-423 https://fortiguard.fortinet.com/psirt/FG-IR-24-423) is exploited in the wild and listed in CISA KEV (https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2024-47575). JPCERT recommends hunting 541/tcp from attacker IPs. Expose 541 only to known FortiGates; use fgfm-deny-unknown. FortiGate Cloud also uses 541."
+ },
+ {
+  "id": "fortinet-oftp-faz",
+  "product": "Fortinet FortiAnalyzer",
+  "function": "OFTP log/report/registration from FortiGate and other Fabric devices",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 514
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "FortiGate and other Fortinet devices send logs, quarantine and registration traffic to FortiAnalyzer over OFTP on TCP 514.",
+  "source_url": "https://fortinetweb.s3.amazonaws.com/docs.fortinet.com/v2/attachments/e6ce75c9-32f6-11f1-b31d-02356ffb40d9/FortiAnalyzer-8.0-Ports.pdf",
+  "confidence": "high",
+  "notes": "TCP/514 is OFTP (encrypted), not plain syslog; also used between FAZ instances for log fetch/aggregation. FortiGate outbound table: https://docs.fortinet.com/document/fortigate/6.4.0/hardening-your-fortigate/529217/fortios-ports-and-protocols"
+ },
+ {
+  "id": "fortinet-syslog-faz",
+  "product": "Fortinet FortiAnalyzer / FortiManager",
+  "function": "Syslog from Fortinet and non-Fortinet devices",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 514
+   },
+   {
+    "proto": "tcp",
+    "port": 514
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "FortiAnalyzer and FortiManager receive syslog on UDP 514, and on TCP 514 when reliable logging is enabled.",
+  "source_url": "https://fortinetweb.s3.amazonaws.com/docs.fortinet.com/v2/attachments/e6ce75c9-32f6-11f1-b31d-02356ffb40d9/FortiAnalyzer-8.0-Ports.pdf",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "fortinet-fortiguard-queries",
+  "product": "Fortinet FortiGuard (or FortiManager as FortiGuard override server)",
+  "function": "Web filter / antispam / app rating queries",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 53
+   },
+   {
+    "proto": "udp",
+    "port": 8888
+   },
+   {
+    "proto": "tcp",
+    "port": 53
+   },
+   {
+    "proto": "tcp",
+    "port": 8888
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "FortiGate sends FortiGuard rating queries on UDP 53/8888 and TCP 53/8888/443.",
+  "source_url": "https://fortinetweb.s3.amazonaws.com/docs.fortinet.com/v2/attachments/1b1d5e51-aad9-11ec-9fd1-fa163e15d75b/FortiOS-7.2-Ports.pdf",
+  "confidence": "high",
+  "notes": "Outbound to FortiGuard anycast or to a FortiManager acting as override server (which listens on UDP 53/8888, TCP 80/8888; antispam 8889). AV/IPS updates use TCP 443/8890; FortiManager AV/IPS push to FortiGate UDP 9443."
+ },
+ {
+  "id": "fortinet-fmg-ha",
+  "product": "Fortinet FortiManager / FortiAnalyzer",
+  "function": "HA heartbeat and configuration sync",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5199
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "FortiManager and FortiAnalyzer HA peers synchronize on TCP 5199.",
+  "source_url": "https://fortinetweb.s3.amazonaws.com/docs.fortinet.com/v2/attachments/e4e22661-3842-11f1-b31d-02356ffb40d9/FortiManager-8.0-Ports.pdf",
+  "confidence": "high",
+  "notes": "Only the acting primary FortiAnalyzer listens."
+ },
+ {
+  "id": "panorama-device-mgmt",
+  "product": "Palo Alto Networks Panorama",
+  "function": "Firewall/Log Collector management, config push and log forwarding",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 3978
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Managed firewalls and Log Collectors open a bidirectional TCP 3978 connection to Panorama for config push and log forwarding.",
+  "source_url": "https://docs.paloaltonetworks.com/panorama/11-1/panorama-admin/troubleshooting/troubleshoot-log-storage-and-connection-issues/verify-panorama-port-usage",
+  "confidence": "high",
+  "notes": "Initiated by the firewall/Log Collector. Also used by firewalls toward Strata Logging Service (Panorama itself uses 444 there)."
+ },
+ {
+  "id": "panorama-content-updates",
+  "product": "Palo Alto Networks Panorama",
+  "function": "Managed devices retrieve software/content updates",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 28443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Devices running PAN-OS 8.x+ retrieve software and content update files from Panorama on TCP 28443.",
+  "source_url": "https://docs.paloaltonetworks.com/panorama/11-1/panorama-admin/troubleshooting/troubleshoot-log-storage-and-connection-issues/verify-panorama-port-usage",
+  "confidence": "high",
+  "notes": "PAN-OS 7.x and earlier receive pushes over 3978 instead."
+ },
+ {
+  "id": "panorama-ha",
+  "product": "Palo Alto Networks Panorama",
+  "function": "Panorama HA connectivity and sync",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 28
+   },
+   {
+    "proto": "tcp",
+    "port": 28260
+   },
+   {
+    "proto": "tcp",
+    "port": 28769
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Panorama HA peers use TCP 28 when encryption is enabled, otherwise TCP 28260 and 28769.",
+  "source_url": "https://docs.paloaltonetworks.com/panorama/11-1/panorama-admin/troubleshooting/troubleshoot-log-storage-and-connection-issues/verify-panorama-port-usage",
+  "confidence": "high",
+  "notes": "Each peer initiates its own connection. TCP 28 also used between Log Collectors in a group (11.1+, with 9300-9302 per KB)."
+ },
+ {
+  "id": "panorama-log-collector-group",
+  "product": "Palo Alto Networks Panorama Log Collector",
+  "function": "Log Collector to Log Collector within a Collector Group",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 28270
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Log Collectors in a Collector Group distribute log blocks and binary data to each other over TCP 28270.",
+  "source_url": "https://docs.paloaltonetworks.com/panorama/11-1/panorama-admin/troubleshooting/troubleshoot-log-storage-and-connection-issues/verify-panorama-port-usage",
+  "confidence": "high",
+  "notes": "Panorama 5.x used 49190."
+ },
+ {
+  "id": "panorama-mgmt-web",
+  "product": "Palo Alto Networks Panorama (and PAN-OS management)",
+  "function": "Management web interface and XML/REST API",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Panorama serves its management web interface on HTTPS TCP 443.",
+  "source_url": "https://docs.paloaltonetworks.com/pan-os/9-1/pan-os-admin/firewall-administration/reference-port-number-usage/ports-used-for-panorama",
+  "confidence": "high",
+  "notes": "Marked both: CVE-2024-0012 management web interface auth bypass affects Panorama and is in CISA KEV with ransomware use 'Known' (https://security.paloaltonetworks.com/CVE-2024-0012, https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2024-0012). CISA says management interfaces must not be exposed to untrusted networks. SSH CLI on TCP 22."
+ },
+ {
+  "id": "wazuh-agent-connection",
+  "product": "Wazuh server (manager)",
+  "function": "Agent connection service (remoted)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 1514
+   },
+   {
+    "proto": "udp",
+    "port": 1514
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Wazuh 4.x agents send AES-encrypted events to the Wazuh server on TCP 1514 by default, with UDP 1514 as an optional mode.",
+  "source_url": "https://documentation.wazuh.com/current/getting-started/architecture.html",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. UDP disabled by default. Wazuh 5.0 (beta docs https://documentation.wazuh.com/5.0-beta/getting-started/architecture.html) moves 5.x agents to HTTPS on TCP 1517 for both enrollment and events; 1514/1515 kept for 4.x agents."
+ },
+ {
+  "id": "wazuh-agent-enrollment",
+  "product": "Wazuh server (manager)",
+  "function": "Agent enrollment service (authd)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 1515
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Wazuh agents enroll with the Wazuh server over TLS on TCP 1515.",
+  "source_url": "https://documentation.wazuh.com/current/getting-started/architecture.html",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. Agents can alternatively enroll via the API on 55000."
+ },
+ {
+  "id": "wazuh-5-agent-https",
+  "product": "Wazuh server (manager) 5.x",
+  "function": "Wazuh 5.x agent enrollment and connection over HTTPS",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 1517
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Wazuh 5.x agents use a single HTTPS channel on TCP 1517 for enrollment and event reporting.",
+  "source_url": "https://documentation.wazuh.com/5.0-beta/getting-started/architecture.html",
+  "confidence": "low",
+  "notes": "Vendor default; configurable. From 5.0-beta documentation; confirm against GA release. Only seen in Wazuh 5.0 beta docs; treat as provisional."
+ },
+ {
+  "id": "wazuh-cluster",
+  "product": "Wazuh server (manager)",
+  "function": "Manager cluster daemon",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 1516
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Wazuh manager nodes communicate within a cluster on TCP 1516.",
+  "source_url": "https://documentation.wazuh.com/current/getting-started/architecture.html",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. Manager-to-manager only."
+ },
+ {
+  "id": "wazuh-api",
+  "product": "Wazuh server (manager)",
+  "function": "Wazuh server RESTful API",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 55000
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The Wazuh server RESTful API, used by the dashboard and API-based enrollment, listens on TCP 55000.",
+  "source_url": "https://documentation.wazuh.com/current/getting-started/architecture.html",
+  "confidence": "high",
+  "notes": "Vendor default; configurable."
+ },
+ {
+  "id": "wazuh-indexer-api",
+  "product": "Wazuh indexer",
+  "function": "Indexer REST API (Filebeat/indexer connector, dashboard)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9200
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The Wazuh indexer REST API listens on TCP 9200 for the server's Filebeat/connector and the dashboard.",
+  "source_url": "https://documentation.wazuh.com/current/getting-started/architecture.html",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. Indexer cluster transport uses TCP 9300-9400."
+ },
+ {
+  "id": "wazuh-indexer-cluster",
+  "product": "Wazuh indexer",
+  "function": "Indexer cluster communication",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9300,
+    "to_port": 9400
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Wazuh indexer nodes communicate within the cluster on TCP 9300-9400.",
+  "source_url": "https://documentation.wazuh.com/current/getting-started/architecture.html",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. Indexer-to-indexer only."
+ },
+ {
+  "id": "wazuh-dashboard",
+  "product": "Wazuh dashboard",
+  "function": "Web user interface",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The Wazuh dashboard web interface is served on HTTPS TCP 443.",
+  "source_url": "https://documentation.wazuh.com/current/getting-started/architecture.html",
+  "confidence": "high",
+  "notes": "Vendor default; configurable."
+ },
+ {
+  "id": "wazuh-syslog",
+  "product": "Wazuh server (manager)",
+  "function": "Syslog collector",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 514
+   },
+   {
+    "proto": "tcp",
+    "port": 514
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The Wazuh server can collect syslog on UDP 514 (default) or TCP 514, disabled by default.",
+  "source_url": "https://documentation.wazuh.com/current/getting-started/architecture.html",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. Disabled by default."
+ },
+ {
+  "id": "ossec-remoted",
+  "product": "OSSEC server (ossec-remoted)",
+  "function": "Agent to server secure communication",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 1514
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "OSSEC agents talk to the OSSEC server on UDP 1514 in secure mode.",
+  "source_url": "https://www.ossec.net/docs/docs/manual/agent/communication.html",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. Syslog mode on ossec-remoted uses 514 (UDP and TCP). Configurable in the <remote> section of ossec.conf."
+ },
+ {
+  "id": "ossec-authd",
+  "product": "OSSEC server (ossec-authd)",
+  "function": "Agent key enrollment (agent-auth)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 1515
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "ossec-authd listens on TCP 1515 by default to enroll agents and issue keys.",
+  "source_url": "https://www.ossec.net/docs/docs/programs/ossec-authd.html",
+  "confidence": "high",
+  "notes": "Vendor default; configurable. No authentication by default; OSSEC recommends running authd only while adding agents."
+ },
+ {
+  "id": "metasploit-handler-4444",
+  "product": "Metasploit Framework",
+  "function": "Default LPORT for reverse/bind payload handlers (meterpreter, shell)",
+  "use": "deny-watchlist",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4444
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Metasploit payload handlers register LPORT with a default of 4444, so un-customised reverse/bind shells call back or listen on TCP 4444.",
+  "source_url": "https://raw.githubusercontent.com/rapid7/metasploit-framework/master/lib/msf/core/handler/reverse.rb",
+  "confidence": "high",
+  "notes": "Source code: Msf::Handler::Reverse and Msf::Handler::BindTcp both call Opt::LPORT(4444) (bind_tcp.rb: https://raw.githubusercontent.com/rapid7/metasploit-framework/master/lib/msf/core/handler/bind_tcp.rb). Docs example uses 'set lport 4444' (https://docs.metasploit.com/docs/using-metasploit/basics/how-to-use-a-reverse-shell-in-metasploit.html). MITRE T1571 Non-Standard Port lists DarkVishnya shellcode C2 on 4444/4445/31337 and TEMP.Veles (C0032) on 4444 (https://attack.mitre.org/techniques/T1571/). False positives: 4444 is also a conventional mining-pool Stratum port (see cryptominer-stratum-ports) and is used by some legitimate apps; operators trivially change LPORT. Alert/detect rather than rely on it as the only control."
+ },
+ {
+  "id": "metasploit-pro-ui-3790",
+  "product": "Metasploit Pro (Rapid7)",
+  "function": "HTTPS web UI / Metasploit service",
+  "use": "deny-watchlist",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 3790
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Metasploit Pro's web interface and service listen on HTTPS TCP 3790 by default.",
+  "source_url": "https://docs.rapid7.com/metasploit/installing-metasploit-pro",
+  "confidence": "high",
+  "notes": "Installer: 'By default, the server uses port 3790 for HTTPS' (port changeable at install). Also https://docs.rapid7.com/metasploit/metasploit-web-interface-overview (localhost:3790). Legitimate pentest teams run it; allow only from sanctioned red-team hosts. A reachable 3790 elsewhere suggests an unsanctioned attack console."
+ },
+ {
+  "id": "cobalt-strike-teamserver-50050",
+  "product": "Cobalt Strike (Fortra)",
+  "function": "Team server operator/client controller port",
+  "use": "deny-watchlist",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 50050
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The Cobalt Strike client connects to the team server on its default port TCP 50050.",
+  "source_url": "https://hstechdocs.helpsystems.com/manuals/cobaltstrike/current/userguide/content/topics/welcome_starting-cs-client.htm",
+  "confidence": "high",
+  "notes": "Fortra user guide: 'Displays the default Port for the Team Server (50050). This is rarely change[d].' Google/Mandiant: 'By default, it accepts client connections on TCP port 50050' (https://cloud.google.com/blog/topics/threat-intelligence/defining-cobalt-strike-components). Cobalt Strike's own population study used open 50050 to find team servers and advises changing it or firewalling it (https://www.cobaltstrike.com/blog/cobalt-strike-team-server-population-study); Recorded Future tied 50050 + default cert to FIN6/Ryuk infrastructure (https://www.recordedfuture.com/research/cobalt-strike-servers). Beacon C2 itself usually rides 80/443/DNS, so 50050 detects operator infrastructure, not implant traffic. Rarely used legitimately; safe to deny outside sanctioned red-team ranges."
+ },
+ {
+  "id": "cobalt-strike-rest-api-50443",
+  "product": "Cobalt Strike (Fortra)",
+  "function": "REST API server (csrestapi)",
+  "use": "deny-watchlist",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 50443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The Cobalt Strike REST API server exposes its API on TCP 50443 by default.",
+  "source_url": "https://hstechdocs.helpsystems.com/manuals/cobaltstrike/current/cobalt_cobalt-strike_userguide.pdf",
+  "confidence": "high",
+  "notes": "User guide (Starting the REST API Server): 'When the REST API server starts, it exposes the REST API on port 50443 by default'; it connects to the team server on 50050. Newer feature (requires --experimental-db), so prevalence is low; configurable via application.properties."
+ },
+ {
+  "id": "sliver-mtls-8888",
+  "product": "Sliver C2 (Bishop Fox)",
+  "function": "Implant mTLS C2 listener",
+  "use": "deny-watchlist",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8888
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Starting a Sliver mTLS listener without arguments binds TCP 8888, the port implants call back to.",
+  "source_url": "https://sliver.sh/docs/?name=Getting+Started",
+  "confidence": "high",
+  "notes": "Docs: bare 'mtls' command then 'jobs' shows 'mTLS tcp 8888'; beacon endpoint shown as mtls://...:8888. GitHub issue #138 calls it 'the default mtls 8888 port' (https://github.com/BishopFox/sliver/issues/138). Overridable with --lport. FALSE POSITIVES: 8888 is a very common dev/app port (Jupyter, proxies, alt-HTTP) and is in Falco's miner port list; detect/alert, do not hard-block broadly."
+ },
+ {
+  "id": "sliver-wireguard-53-udp",
+  "product": "Sliver C2 (Bishop Fox)",
+  "function": "Implant WireGuard C2 listener",
+  "use": "deny-watchlist",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 53
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Sliver's WireGuard C2 listener exposes a UDP listener on port 53 by default, blending with DNS.",
+  "source_url": "https://sliver.sh/docs/?name=Wireguard%20C2",
+  "confidence": "high",
+  "notes": "DO NOT HARD-BLOCK: 53/udp is DNS. Use only as a detection hint (WireGuard handshake payloads on 53/udp, or 53/udp to non-resolver destinations). Docs: defaults from server/rpc/rpc-jobs.go are WireGuard UDP 53, in-tunnel C2 TCP 8888, in-tunnel key exchange TCP 1337 (the in-tunnel ports are not visible on the wire). MITRE T1071 notes Sliver can use WireGuard for C2 (https://attack.mitre.org/techniques/T1071/)."
+ },
+ {
+  "id": "sliver-multiplayer-31337",
+  "product": "Sliver C2 (Bishop Fox)",
+  "function": "Operator multiplayer gRPC/mTLS listener",
+  "use": "deny-watchlist",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 31337
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Sliver's multiplayer and daemon mode expose the operator gRPC/mTLS listener on TCP 31337 by default.",
+  "source_url": "https://sliver.sh/docs/?name=Multi-player%20Mode",
+  "confidence": "high",
+  "notes": "Docs: 'multiplayer exposes the authenticated gRPC/mTLS listener directly over TCP on --lport (default 31337)'; with --enable-wg the outer listener becomes UDP/31337. Daemon mode and server.yaml default port 31337 (https://sliver.sh/docs/?name=Daemon%20Mode). Port collisions: 31337/tcp is also Ncat's default listen port and historic Back Orifice variants (SANS ISC https://isc.sans.edu/diary/7273); 31337/udp is Back Orifice."
+ },
+ {
+  "id": "empire-rest-api-1337",
+  "product": "PowerShell Empire / Starkiller (BC Security)",
+  "function": "Empire server REST API and Starkiller web UI",
+  "use": "deny-watchlist",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 1337
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The Empire server starts its RESTful API, which also serves the Starkiller UI, on TCP 1337 by default.",
+  "source_url": "https://bc-security.gitbook.io/empire-wiki/restful-api",
+  "confidence": "high",
+  "notes": "Docs: 'By default, the RESTful API is started on port 1337, over HTTP without a certificate'; config.yaml api.port: 1337 binds 'the API and Starkiller' (https://bc-security.gitbook.io/empire-wiki/quickstart/server). Default creds empireadmin/password123. Legacy EmpireProject 1.x also used 1337 (HTTPS). The HTTP listener (agent C2) defaults to 80 (HTTP) / 443 (HTTPS) per https://bc-security.gitbook.io/empire-wiki/listeners/http; those are intentionally NOT in ports because they are ordinary web ports and must not be blocked. 1337 is a generic 'leet' port also used by other tools (e.g. Sliver in-tunnel key exchange), so treat as watchlist."
+ },
+ {
+  "id": "covenant-ui-7443",
+  "product": "Covenant C2 (cobbr)",
+  "function": "Web UI / API for operators",
+  "use": "deny-watchlist",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 7443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Covenant's operator web interface listens on HTTPS TCP 7443 after startup.",
+  "source_url": "https://github.com/cobbr/Covenant/wiki/Installation-And-Startup",
+  "confidence": "high",
+  "notes": "Wiki: 'Covenant has started! Navigate to https://127.0.0.1:7443'; Docker run 'must expose port 7443' (listeners commonly 80/443). MITRE S1155 Covenant: listeners/controllers can be configured to use non-standard ports (https://attack.mitre.org/techniques/T1571/). Collision: 7443 is also Mythic's default UI port and is used by some legitimate products as alt-HTTPS; detect rather than blanket-block."
+ },
+ {
+  "id": "mythic-ui-7443",
+  "product": "Mythic C2",
+  "function": "Nginx reverse proxy / operator web UI",
+  "use": "deny-watchlist",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 7443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Mythic binds its operator web UI on 0.0.0.0 TCP 7443 with a self-signed certificate by default.",
+  "source_url": "https://docs.mythic-c2.net/installation/connecting",
+  "confidence": "high",
+  "notes": "Docs: 'By default, the server will bind to 0.0.0.0 on port 7443'; .env NGINX_PORT=\"7443\", MYTHIC_SERVER_PORT 17443, dynamic ports 7000-7010,1080 (https://docs.mythic-c2.net/installation). FAQ: HTTP C2 profile defaults to port 80. Odin Research saw both confirmed Mythic listeners on 7443 (https://brandefense.io/odin-research/what-is/mythic). MITRE S0699 Mythic (SOCKS tunneling under T1572). Same port as Covenant; alt-HTTPS collisions possible."
+ },
+ {
+  "id": "chisel-server-8080",
+  "product": "chisel (jpillora)",
+  "function": "TCP/UDP-over-HTTP tunnel server",
+  "use": "deny-watchlist",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8080
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The chisel tunnel server listens for HTTP/WebSocket clients on TCP 8080 unless --port or PORT is set.",
+  "source_url": "https://github.com/jpillora/chisel",
+  "confidence": "high",
+  "notes": "README: '--port, -p ... (defaults to the environment variable PORT and falls back to port 8080)'. SOCKS remotes default to 127.0.0.1:1080 and R:socks listens on the server's default socks port 1080. Abuse: CISA AA20-259A lists Chisel among Iran-based actor tooling, found at /var/nstmp/chisel (https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-259a). No MITRE software page for chisel was found this session. FALSE POSITIVES: 8080 is one of the most common legitimate alt-HTTP/proxy ports; never hard-block on port alone, attackers also run it on 443."
+ },
+ {
+  "id": "ngrok-agent-443",
+  "product": "ngrok",
+  "function": "Reverse-proxy tunnel agent outbound to ngrok edge",
+  "use": "deny-watchlist",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "convention",
+  "description_en": "The ngrok agent tunnels internal services out over outbound HTTPS TCP 443 to ngrok-hosted domains, which threat actors abuse to bypass firewalls.",
+  "source_url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-320a",
+  "confidence": "medium",
+  "notes": "DO NOT BLOCK BY PORT: 443 is all HTTPS. Detect by destination (tunnel.us.ngrok[.]com, *.ngrok[.]io, *.ngrok[.]com, korgn.*.lennut[.]com per CISA) or by process. CISA AA22-320A: Iranian APT proxied RDP via ngrok, 'only observable on the local network as outgoing HTTPS port 443 connections'; CISA AA20-259A: ngrok 'may appear as TCP port 443 connections to external cloud-based infrastructure'. MITRE S0508 ngrok (T1572/T1090/T1567; used by OilRig, Fox Kitten, Scattered Spider, Ember Bear) https://attack.mitre.org/software/S0508/. Port taken from CISA observation, not ngrok vendor docs (not read), hence convention/medium."
+ },
+ {
+  "id": "tor-relay-orport-dirport",
+  "product": "Tor (relay)",
+  "function": "Relay OR (onion routing) port and directory port",
+  "use": "deny-watchlist",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9001
+   },
+   {
+    "proto": "tcp",
+    "port": 9030
+   }
+  ],
+  "default_or_convention": "convention",
+  "description_en": "Tor relays conventionally advertise ORPort 9001 and DirPort 9030, so outbound client connections to the Tor network often target these ports.",
+  "source_url": "https://gitlab.torproject.org/tpo/core/tor/-/blob/HEAD/src/config/torrc.sample.in",
+  "confidence": "high",
+  "notes": "Sample torrc: '#ORPort 9001' and '#DirPort 9030 # what port to advertise for directory connections'. The tor manual says ORPort and DirPort default to 0 (off) (https://man.archlinux.org/man/tor.1.en), so these are convention, not defaults. Many relays also use 443/80; since 0.4.6.1 non-authority relays no longer publish DirPort. Prefer blocking by Tor relay IP list (MITRE T1090 mitigation: block known anonymity networks) over port. Akamai notes some Monero nodes double as Tor exit nodes."
+ },
+ {
+  "id": "tor-socks-9050-9150",
+  "product": "Tor daemon / Tor Browser",
+  "function": "Local SOCKS proxy listener",
+  "use": "deny-watchlist",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9050
+   },
+   {
+    "proto": "tcp",
+    "port": 9150
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The Tor daemon's SOCKS listener defaults to TCP 9050 and Tor Browser's to TCP 9150.",
+  "source_url": "https://2019.www.torproject.org/docs/faq.html.en",
+  "confidence": "high",
+  "notes": "Tor FAQ: 'Typically Tor listens for SOCKS connections on port 9050. Tor Browser listens on port 9150.' Manual: SocksPort '(Default: 9050)' (https://2019.www.torproject.org/docs/tor-manual.html.en); support logs show 'Opening Socks listener on 127.0.0.1:9150'. These are loopback-bound by default, so they rarely appear in network flows; seeing them cross the network means a host is exposing a Tor SOCKS proxy to others (open-proxy risk the manual warns about). ControlPort 9051/9151 per Tor forum (secondary, not included)."
+ },
+ {
+  "id": "cryptominer-stratum-ports",
+  "product": "Cryptocurrency mining pools (XMRig / Stratum)",
+  "function": "Miner-to-pool Stratum connections",
+  "use": "deny-watchlist",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 3333
+   },
+   {
+    "proto": "tcp",
+    "port": 4444
+   },
+   {
+    "proto": "tcp",
+    "port": 5555
+   },
+   {
+    "proto": "tcp",
+    "port": 7777
+   },
+   {
+    "proto": "tcp",
+    "port": 14444
+   },
+   {
+    "proto": "tcp",
+    "port": 45700
+   }
+  ],
+  "default_or_convention": "convention",
+  "description_en": "Public mining pools conventionally expose Stratum on ports such as 3333, 4444, 5555, 7777, 14444 and 45700, which cryptojacking malware connects to outbound.",
+  "source_url": "https://falco.org/blog/falco-detect-cryptomining",
+  "confidence": "medium",
+  "notes": "Falco default rules miner_ports list includes 3333, 4444, 5555, 7777, 14444, 45700 among others (25, 3334-3336, 3357, 5556, 5588, 5730, 6099, 6666, 7778, 8000, 8001, 8008, 8080, 8118, 8333, 8888, 8899, 9332, 9999, 14433, 45560); Sysdig and SpecterOps reuse it (https://www.sysdig.com/blog/detecting-cryptomining-attacks-in-the-wild). Unit42 WatchDog: xmr-eu2.nanopool[.]org:14444 (https://unit42.paloaltonetworks.com/watchdog-cryptojacking). Akamai: miners use distinct ports such as 3333 or 7777. Caveats: ReliaQuest and CCS'23 measurement show pools increasingly use 443/80/25, so port alone is low-fidelity; 4444 overlaps Metasploit. Falco itself combines port with pool domain. Alert on outbound to these ports from servers, especially with Stratum JSON-RPC payloads."
+ },
+ {
+  "id": "back-orifice-31337-udp",
+  "product": "Back Orifice (cDc) trojan",
+  "function": "Remote-admin backdoor server (historic)",
+  "use": "deny-watchlist",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 31337
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The historic Back Orifice backdoor server binds UDP 31337 by default for encrypted client commands.",
+  "source_url": "https://www.giac.org/paper/gcih/306/tracking-orifice-trojan-university-network/101743",
+  "confidence": "high",
+  "notes": "SANS GIAC GCIH paper: 'The server normally binds to UDP port 31337, but it may be configured to use another port.' SANS ISC services list: 'BackOrifice 31337 udp cDc Back Orifice remote admin tool' (https://isc.sans.edu/services.html); ISC diary notes 31337 is not IANA-assigned (https://isc.sans.edu/diary/7273). Historic (1998); low modern prevalence but near-zero legitimate use, so safe to deny. 31337/tcp collides with Sliver multiplayer and Ncat defaults (separate entry)."
+ },
+ {
+  "id": "irc-6667",
+  "product": "Internet Relay Chat (IRC)",
+  "function": "IRC client-to-server plaintext; historic botnet C2",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 6667
+   }
+  ],
+  "default_or_convention": "convention",
+  "description_en": "TCP 6667 is the customary plaintext IRC server port and a long-standing botnet command-and-control channel.",
+  "source_url": "https://isc.sans.edu/services.html",
+  "confidence": "high",
+  "notes": "SANS ISC services list maps 6667/tcp to 'irc Internet Relay Chat' plus many trojans (SubSeven, Trinity, Kaitex, etc.). MITRE T1071 Application Layer Protocol: TeamTNT, Hildegard, Siloscape and Magic Hound used IRC for C2 (https://attack.mitre.org/techniques/T1071/). Academic study found ~36% of IRC botnet C&C on 6667 (https://d-nb.info/1189431769/34), so many bots use other ports. IANA row for 6667 was not confirmed this session. TLS IRC is usually 6697. Most enterprises have no IRC need: deny outbound from servers, allow only sanctioned chat hosts."
+ },
+ {
+  "id": "socks-1080",
+  "product": "SOCKS proxy",
+  "function": "SOCKS4/5 proxy service",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 1080
+   },
+   {
+    "proto": "udp",
+    "port": 1080
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "IANA registers port 1080 TCP/UDP for SOCKS, a proxy protocol attackers use to pivot and relay C2 traffic.",
+  "source_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.txt",
+  "confidence": "high",
+  "notes": "IANA: 'socks 1080 tcp Socks' and 'socks 1080 udp Socks'. MITRE T1090 Proxy: e.g. BADHATCH, Aria-body use SOCKS proxies/reverse SOCKS (https://attack.mitre.org/techniques/T1090/). chisel socks remotes default to 1080; Mythic dynamic ports include 1080. Legit corporate SOCKS proxies exist: allow only to sanctioned proxies, alert on new 1080 listeners on servers/workstations (reverse SOCKS pivot)."
+ },
+ {
+  "id": "telnet-23",
+  "product": "Telnet",
+  "function": "Cleartext remote terminal; IoT botnet brute-force target",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 23
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Telnet on TCP 23 is scanned and brute-forced with default credentials by Mirai-family IoT botnets.",
+  "source_url": "https://www.cisa.gov/news-events/alerts/2016/10/14/heightened-ddos-threat-posed-mirai-and-other-botnets",
+  "confidence": "high",
+  "notes": "CISA/US-CERT TA16-288A: 'Monitor ... port 2323/TCP and port 23/TCP for attempts to gain unauthorized control over IoT devices using ... Telnet'. JPCERT TSUBAME 2025 Q2: Telnet 23/TCP the most-scanned service in Japan, much of it Mirai (http://www.jpcert.or.jp/english/tsubame/report/report202504-06.html). CISA ransomware misconfiguration list flags cleartext Telnet. Legacy network gear may still require it internally; deny from internet and restrict to management segments."
+ },
+ {
+  "id": "telnet-alt-2323",
+  "product": "Telnet (alternate port)",
+  "function": "Alternate telnet port targeted by Mirai",
+  "use": "deny-watchlist",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2323
+   }
+  ],
+  "default_or_convention": "convention",
+  "description_en": "Mirai-family bots also scan TCP 2323, an alternate telnet port common on IoT devices.",
+  "source_url": "https://www.cisa.gov/news-events/alerts/2016/10/14/heightened-ddos-threat-posed-mirai-and-other-botnets",
+  "confidence": "high",
+  "notes": "CISA TA16-288A names 2323/TCP alongside 23/TCP. SANS ISC uses 2323 scanning as a Mirai indicator (https://isc.sans.edu/diary/22786). Mirai source scans 2323 about 1 in 10 probes vs 23 (Extreme Networks analysis of scanner.c, https://www.extremenetworks.com/resources/blogs/detecting-mirai-botnet-scans). Little legitimate use; inbound 2323 or outbound scanning of 2323 indicates infected IoT."
+ },
+ {
+  "id": "docker-api-2375",
+  "product": "Docker Engine API (plaintext)",
+  "function": "Unencrypted, unauthenticated remote Docker daemon API",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2375
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "When remote access is enabled without TLS, the Docker daemon listens on TCP 2375, which cryptojacking groups scan for to run root containers.",
+  "source_url": "https://docs.docker.com/engine/daemon/remote-access",
+  "confidence": "high",
+  "notes": "Docker docs: 'The default port is 2376 if you're using TLS encrypted transport, or 2375 otherwise'; dockerd reference calls 2375 'conventional' for unencrypted (https://docs.docker.com/reference/cli/dockerd). The daemon opens no TCP listener at all unless configured (Unix socket by default), so 'default' here means default when TCP is enabled. IANA: 'docker 2375 tcp Docker REST API (plain text)'. Abuse: Aqua on Kinsing exploiting open Docker API ports (https://www.aquasec.com/blog/threat-alert-kinsing-malware-container-vulnerability/); honeypot study found TeamTNT (43%), Kinsing, Cetus all hit 2375 not 2376 (https://dl.acm.org/doi/fullHtml/10.1145/3607199.3607205); CSA Singapore CARBONATO advisory 2026. Unauthenticated access equals root on host: deny except from orchestration hosts."
+ },
+ {
+  "id": "docker-api-tls-2376",
+  "product": "Docker Engine API (TLS)",
+  "function": "TLS-protected remote Docker daemon API",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2376
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Docker documents TCP 2376 as the port for the TLS-protected remote daemon API.",
+  "source_url": "https://docs.docker.com/engine/security/protect-access",
+  "confidence": "high",
+  "notes": "Docs: 'Docker over TLS should run on TCP port 2376.' TLS alone (--tls without --tlsverify) accepts any client, so 2376 is not automatically safe. Honeypot data shows attackers mostly target 2375, so 2376 is lower-risk but still a root-equivalent API: allow only from authorised management hosts."
+ },
+ {
+  "id": "redis-6379",
+  "product": "Redis",
+  "function": "Key-value database protocol",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 6379
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Redis listens on TCP 6379 by default, and exposed unauthenticated instances are mass-exploited for cron-job injection and cryptomining.",
+  "source_url": "https://www.trendmicro.com/en_us/research/20/d/more-than-8-000-unsecured-redis-instances-found-in-the-cloud.html",
+  "confidence": "high",
+  "notes": "Trend Micro: 'By default, Redis listens in on the Transmission Control Protocol (TCP) port 6379'. IANA: 'redis 6379 tcp' (https://www.iana.org/assignments/service-names-port-numbers?search=6379). redis.io security: do not expose to the internet; firewall the port (https://redis.io/docs/latest/operate/oss_and_stack/management/security). Abuse: Datadog RedisRaider scans 6379 and writes cron jobs to drop XMRig (https://securitylabs.datadoghq.com/articles/redisraider-weaponizing-misconfigured-redis); Unit42 P2PInfect worm targets Redis 6379 (https://unit42.paloaltonetworks.com/peer-to-peer-worm-p2pinfect). Allow only app-tier to cache-tier."
+ },
+ {
+  "id": "memcached-11211-udp",
+  "product": "Memcached",
+  "function": "Memcached UDP interface (DDoS amplification reflector)",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 11211
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Exposed memcached servers answering on UDP 11211 are abused as DDoS reflectors with amplification up to about 51,000x.",
+  "source_url": "https://blog.cloudflare.com/memcrashed-major-amplification-attacks-from-port-11211",
+  "confidence": "high",
+  "notes": "Cloudflare 'Memcrashed': 260 Gbps attacks from UDP 11211, 15-byte request -> 750 kB response (51,200x). CISA TA14-017A lists Memcached BAF 10,000 to 51,000 (https://www.cisa.gov/ncas/alerts/ta14-017a). IANA registers memcache 11211 tcp and udp. UDP is disabled by default since memcached 1.5.6 (https://docs.memcached.org/advisories/ddos), so modern installs mainly expose 11211/tcp (data exposure risk, not amplification). Block 11211/udp at the edge; allow 11211/tcp only app-to-cache."
+ },
+ {
+  "id": "smb-445",
+  "product": "Microsoft SMB / NetBIOS",
+  "function": "File and printer sharing; WannaCry/EternalBlue propagation vector",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 445
+   },
+   {
+    "proto": "tcp",
+    "port": 139
+   },
+   {
+    "proto": "udp",
+    "port": 137,
+    "to_port": 138
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "CISA advises blocking SMB on TCP 445 with related NetBIOS ports 137-139 at the boundary because WannaCry spread over SMBv1.",
+  "source_url": "https://www.cisa.gov/uscert/ncas/alerts/TA17-132A",
+  "confidence": "high",
+  "notes": "TA17-132A: 'Apply the patch (MS17-010) ... blocking all versions of SMB at the network boundary by blocking TCP port 445 with related protocols on UDP ports 137-138 and TCP port 139'. #StopRansomware Guide: block 445 inbound/outbound at perimeter and limit internal workstation-to-workstation SMB (https://www.cisa.gov/stopransomware/ransomware-guide). MITRE T1021.002 SMB/Windows Admin Shares. Required internally for AD/file servers: allow client->DC/file-server, deny workstation<->workstation and internet."
+ },
+ {
+  "id": "rdp-3389",
+  "product": "Microsoft Remote Desktop Protocol",
+  "function": "Remote desktop; ransomware initial access and lateral movement",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 3389
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "RDP on TCP 3389 is a top ransomware initial-access and lateral-movement path through weak or stolen credentials.",
+  "source_url": "https://www.cisa.gov/stopransomware/misconfigurations-and-weaknesses-known-be-used-ransomware-campaigns",
+  "confidence": "high",
+  "notes": "CISA list: 'RDP can be used in a ransomware attack typically by port 3389 by attackers who gain unauthorized access ... through weak or compromised RDP credentials.' CISA CM0025: 'By default, RDP communicates over port 3389' (https://www.cisa.gov/eviction-strategies-tool/info-countermeasures/CM0025). MITRE T1021.001 (https://attack.mitre.org/techniques/T1021/001); Akira and Rhysida advisories cite RDP. Attackers also move RDP to non-standard ports (T1571) or tunnel it via ngrok/FRP on 443. Allow only from jump hosts/RD Gateway; deny from internet and workstation-to-workstation."
+ },
+ {
+  "id": "winrm-5985-5986",
+  "product": "Windows Remote Management (WinRM)",
+  "function": "WS-Management remote shell / PowerShell remoting",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5985
+   },
+   {
+    "proto": "tcp",
+    "port": 5986
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "WinRM 2.0 listeners default to TCP 5985 for HTTP and TCP 5986 for HTTPS, a common lateral-movement channel.",
+  "source_url": "https://learn.microsoft.com/en-us/windows/win32/winrm/installation-and-configuration-for-windows-remote-management",
+  "confidence": "high",
+  "notes": "Microsoft: 'Starting in WinRM 2.0, the default listener ports configured by Winrm quickconfig are port 5985 for HTTP transport, and port 5986 for HTTPS.' Pre-Windows 7 used 80/443. MITRE T1021.006 Windows Remote Management (listed under T1021 sub-techniques). Legit admin tooling (PowerShell remoting, Ansible, SCCM) depends on it: allow from admin hosts only, alert on workstation-to-workstation."
+ },
+ {
+  "id": "vnc-5900",
+  "product": "VNC / Remote Framebuffer (RFB)",
+  "function": "Remote desktop protocol used by VNC",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5900
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "VNC (RFB) servers listen on TCP 5900 for display 0, and exposed VNC is abused for remote access and persistence.",
+  "source_url": "https://www.rfc-editor.org/info/rfc6143",
+  "confidence": "high",
+  "notes": "RFC 6143: 'An RFB client contacts the server on TCP port 5900'; server N typically listens on 5900+N; IANA allocated only 5900 (https://www.iana.org/assignments/service-names-port-numbers?search=5900). Abuse: CISA Akira advisory (Nov 2025 update) notes abuse of remote services such as VNC (https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-109a); MITRE T1021.005 VNC. Additional displays use 5901+, web viewer 5800, reverse connections 5500 (not included). Allow only from admin hosts."
+ }
+]

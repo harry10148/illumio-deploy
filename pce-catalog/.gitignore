@@ -1,0 +1,17 @@
+# 公開 repo：預設全部忽略，只放行交付用的檔案。
+# LAB 實測紀錄、探測腳本、快照、報告都留在本機，不進版本控制。
+/*
+!/.gitignore
+!/README.md
+!/APPLY-GUIDE.md
+!/bin/
+/bin/*
+!/bin/apply.py
+!/bin/pce_csv.py
+!/bin/build_catalog.py
+!/bin/validate_catalog.py
+!/bin/ops-catalog.ini.example
+!/research/
+!/build/
+__pycache__/
+*.pyc

@@ -1,0 +1,11 @@
+; OPS 服務目錄套用工具設定檔。複製成 ops-catalog.ini，填好後執行：chmod 600 ops-catalog.ini
+; 任何一項留空或刪掉，執行時都會改成互動詢問（api_secret 輸入時不顯示）。
+[pce]
+url = https://pce.example.com:8443
+org = 1
+api_key =
+api_secret =
+; 驗證 PCE 憑證用的 CA 檔（自簽憑證時填）
+ca_file =
+; 只限測試環境：true 會跳過憑證驗證
+insecure = false

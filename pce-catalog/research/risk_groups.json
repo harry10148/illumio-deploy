@@ -1,0 +1,459 @@
+{
+ "_comment": "Ransomware risk metadata and risk bundles (API path). 'ransomware_risk' copies Illumio's built-in risk_details (LAB 26.2.20 S-* services, 2026-11-30) onto the catalog objects that own the same ports; 'vendor_gaps' are vendor ports no catalog object owns. 'groups' are bundle services: ports are the union of the member objects (never hand-typed) and carry no risk_details, so the dashboard does not count a port twice.",
+ "ransomware_risk": {
+  "SVC-FTP-CONTROL": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "medium",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "vendor": [
+    "S-FTP-CONTROL"
+   ]
+  },
+  "SVC-HTTP": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "medium",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "vendor": [
+    "S-HTTP"
+   ]
+  },
+  "SVC-LLMNR": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "medium",
+    "os_platforms": [
+     "windows"
+    ]
+   },
+   "vendor": [
+    "S-LLMNR"
+   ]
+  },
+  "SVC-MDNS": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "medium",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "vendor": [
+    "S-MDNS"
+   ]
+  },
+  "SVC-MS-RPC-EPM": {
+   "ransomware": {
+    "category": "admin",
+    "severity": "critical",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "vendor": [
+    "S-RPC"
+   ]
+  },
+  "SVC-NETBIOS-DGM": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "high",
+    "os_platforms": [
+     "windows"
+    ]
+   },
+   "vendor": [
+    "S-NETBIOS"
+   ]
+  },
+  "SVC-NETBIOS-NS": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "high",
+    "os_platforms": [
+     "windows"
+    ]
+   },
+   "vendor": [
+    "S-NETBIOS"
+   ]
+  },
+  "SVC-NETBIOS-SSN": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "high",
+    "os_platforms": [
+     "windows"
+    ]
+   },
+   "vendor": [
+    "S-NETBIOS"
+   ]
+  },
+  "SVC-NFS": {
+   "ransomware": {
+    "category": "admin",
+    "severity": "medium",
+    "os_platforms": [
+     "linux"
+    ]
+   },
+   "vendor": [
+    "S-NFS"
+   ]
+  },
+  "SVC-POP3": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "low",
+    "os_platforms": [
+     "linux",
+     "windows"
+    ]
+   },
+   "vendor": [
+    "S-POPV3"
+   ]
+  },
+  "SVC-PPTP": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "low",
+    "os_platforms": [
+     "linux",
+     "windows"
+    ]
+   },
+   "vendor": [
+    "S-PPTP"
+   ]
+  },
+  "SVC-RDP": {
+   "ransomware": {
+    "category": "admin",
+    "severity": "critical",
+    "os_platforms": [
+     "windows"
+    ]
+   },
+   "vendor": [
+    "S-RDP"
+   ]
+  },
+  "SVC-RPCBIND": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "low",
+    "os_platforms": [
+     "linux"
+    ]
+   },
+   "vendor": [
+    "S-SUNRPC"
+   ]
+  },
+  "SVC-SMB": {
+   "ransomware": {
+    "category": "admin",
+    "severity": "critical",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "vendor": [
+    "S-SMB"
+   ]
+  },
+  "SVC-SSDP": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "medium",
+    "os_platforms": [
+     "windows"
+    ]
+   },
+   "vendor": [
+    "S-SSDP"
+   ]
+  },
+  "SVC-SSH": {
+   "ransomware": {
+    "category": "admin",
+    "severity": "medium",
+    "os_platforms": [
+     "linux"
+    ]
+   },
+   "vendor": [
+    "S-SSH"
+   ]
+  },
+  "SVC-TCP-4444-SHARED": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "low",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "vendor": [
+    "S-METASPLOIT"
+   ]
+  },
+  "SVC-TEAMVIEWER": {
+   "ransomware": {
+    "category": "admin",
+    "severity": "high",
+    "os_platforms": [
+     "linux",
+     "windows"
+    ]
+   },
+   "vendor": [
+    "S-TEAMVIEWER"
+   ]
+  },
+  "SVC-TELNET": {
+   "ransomware": {
+    "category": "admin",
+    "severity": "medium",
+    "os_platforms": [
+     "linux",
+     "windows"
+    ]
+   },
+   "vendor": [
+    "S-TELNET"
+   ]
+  },
+  "SVC-VNC-5900": {
+   "ransomware": {
+    "category": "admin",
+    "severity": "high",
+    "os_platforms": [
+     "linux",
+     "windows"
+    ]
+   },
+   "vendor": [
+    "S-VNC"
+   ]
+  },
+  "SVC-VNC-RFB": {
+   "ransomware": {
+    "category": "admin",
+    "severity": "high",
+    "os_platforms": [
+     "linux",
+     "windows"
+    ]
+   },
+   "vendor": [
+    "S-VNC"
+   ]
+  },
+  "SVC-WINRM": {
+   "ransomware": {
+    "category": "admin",
+    "severity": "critical",
+    "os_platforms": [
+     "windows"
+    ]
+   },
+   "vendor": [
+    "S-WINRM",
+    "S-WINRM-SECURE"
+   ]
+  },
+  "SVC-WS-DISCOVERY": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "medium",
+    "os_platforms": [
+     "windows"
+    ]
+   },
+   "vendor": [
+    "S-WSD"
+   ]
+  }
+ },
+ "vendor_gaps": [
+  {
+   "vendor": "S-TELNET",
+   "port": "23/udp"
+  },
+  {
+   "vendor": "S-SMB",
+   "port": "445/udp"
+  },
+  {
+   "vendor": "S-NETBIOS",
+   "port": "137/tcp"
+  },
+  {
+   "vendor": "S-SSH",
+   "port": "22/udp"
+  },
+  {
+   "vendor": "S-FTP-DATA",
+   "port": "20/tcp",
+   "note": "FTP active data; catalog marks it do-not-import (source-side port, not a destination service)"
+  },
+  {
+   "vendor": "S-PPTP",
+   "port": "1723/udp"
+  },
+  {
+   "vendor": "S-WSD",
+   "port": "3702/tcp"
+  },
+  {
+   "vendor": "S-METASPLOIT",
+   "port": "4444/udp"
+  }
+ ],
+ "groups": [
+  {
+   "name": "SVC-GRP-RANSOMWARE-CRITICAL",
+   "members": [
+    "SVC-RDP",
+    "SVC-SMB",
+    "SVC-MS-RPC-EPM",
+    "SVC-WINRM"
+   ],
+   "description": "Bundle: Illumio ransomware-risky services rated Critical (RDP, SMB, MS-RPC EPM, WinRM). Deny cuts AD/file-server 445/135 and admin RDP; add allow exceptions first. [ops-catalog v1]",
+   "sources": [
+    "Illumio Visualization Guide 26.1, Ransomware-Risky Services Table"
+   ]
+  },
+  {
+   "name": "SVC-GRP-RANSOMWARE-HIGH",
+   "members": [
+    "SVC-NETBIOS-NS",
+    "SVC-NETBIOS-DGM",
+    "SVC-NETBIOS-SSN",
+    "SVC-TEAMVIEWER",
+    "SVC-VNC-5900",
+    "SVC-VNC-RFB"
+   ],
+   "description": "Bundle: Illumio ransomware-risky services rated High (NetBIOS 137-139, TeamViewer, VNC). Deny cuts legacy Windows name/file sharing and remote support tools. [ops-catalog v1]",
+   "sources": [
+    "Illumio Visualization Guide 26.1, Ransomware-Risky Services Table"
+   ]
+  },
+  {
+   "name": "SVC-GRP-LATERAL-WINDOWS",
+   "members": [
+    "SVC-RDP",
+    "SVC-SMB",
+    "SVC-NETBIOS-SSN",
+    "SVC-MS-RPC-EPM",
+    "SVC-WINRM"
+   ],
+   "description": "Bundle: Windows lateral movement (ATT&CK T1021 RDP/SMB/DCOM/WinRM, T1047 WMI, PsExec). RPC dynamic 49152-65535 not included. Deny cuts AD, file shares and admin access. [ops-catalog v1]",
+   "sources": [
+    "https://attack.mitre.org/techniques/T1021/",
+    "https://attack.mitre.org/techniques/T1047/",
+    "https://attack.mitre.org/techniques/T1570/"
+   ]
+  },
+  {
+   "name": "SVC-GRP-LATERAL-REMOTE-SHELL",
+   "members": [
+    "SVC-SSH",
+    "SVC-TELNET",
+    "SVC-REXEC",
+    "SVC-RLOGIN",
+    "SVC-VNC-5900",
+    "SVC-VNC-RFB"
+   ],
+   "description": "Bundle: remote shell / console lateral movement (ATT&CK T1021.004 SSH, T1021.005 VNC; telnet, rexec, rlogin). Deny cuts admin SSH; allow jump hosts first. [ops-catalog v1]",
+   "sources": [
+    "https://attack.mitre.org/techniques/T1021/004/",
+    "https://attack.mitre.org/techniques/T1021/005/"
+   ]
+  },
+  {
+   "name": "SVC-GRP-REMOTE-ACCESS-TOOLS",
+   "members": [
+    "SVC-TEAMVIEWER",
+    "SVC-ANYDESK-DIRECT",
+    "SVC-ANYDESK-RELAY",
+    "SVC-ANYDESK-DISCOVERY",
+    "SVC-SCREENCONNECT-ONPREM-WEB",
+    "SVC-SCREENCONNECT-ONPREM-RELAY",
+    "SVC-SPLASHTOP-LOCAL",
+    "SVC-RUSTDESK-HBBS",
+    "SVC-RUSTDESK-HBBR",
+    "SVC-RADMIN",
+    "SVC-DAMEWARE-MRC",
+    "SVC-DAMEWARE-CENTRAL",
+    "SVC-AMMYY-ADMIN",
+    "SVC-NINJAONE-REMOTE",
+    "SVC-KASEYA-VSA9-AGENT",
+    "SVC-VNC-5900",
+    "SVC-VNC-RFB",
+    "SVC-VNC-HTTP"
+   ],
+   "description": "Bundle: remote access / RMM tools abused by ransomware (ATT&CK T1219, CISA AA23-025A), direct-connection ports only; cloud-relayed sessions use 443 and are not covered. [ops-catalog v1]",
+   "sources": [
+    "https://attack.mitre.org/techniques/T1219/",
+    "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a"
+   ]
+  },
+  {
+   "name": "SVC-GRP-LEGACY-INSECURE",
+   "members": [
+    "SVC-NETBIOS-NS",
+    "SVC-NETBIOS-DGM",
+    "SVC-NETBIOS-SSN",
+    "SVC-LLMNR",
+    "SVC-MDNS",
+    "SVC-SSDP",
+    "SVC-WS-DISCOVERY",
+    "SVC-TELNET",
+    "SVC-FTP-CONTROL",
+    "SVC-POP3",
+    "SVC-PPTP",
+    "SVC-RPCBIND"
+   ],
+   "description": "Bundle: legacy / cleartext protocols on Illumio's risky list plus name-poisoning targets (ATT&CK T1557.001 LLMNR/NBT-NS/mDNS). HTTP 80 not included. [ops-catalog v1]",
+   "sources": [
+    "Illumio Visualization Guide 26.1, Ransomware-Risky Services Table",
+    "https://attack.mitre.org/techniques/T1557/001/"
+   ]
+  },
+  {
+   "name": "SVC-GRP-ATTACK-TOOLS",
+   "members": [
+    "SVC-RISK-BACK-ORIFICE-31337-UDP",
+    "SVC-RISK-COBALT-STRIKE-REST-API-50443",
+    "SVC-RISK-CRYPTOMINER-STRATUM-PORTS",
+    "SVC-RISK-EMPIRE-REST-API-1337",
+    "SVC-RISK-METASPLOIT-PRO-UI-3790",
+    "SVC-RISK-SLIVER-MULTIPLAYER-31337",
+    "SVC-RISK-TELNET-ALT-2323",
+    "SVC-RISK-TOR-RELAY-ORPORT-DIRPORT",
+    "SVC-RISK-TOR-SOCKS-9050-9150"
+   ],
+   "description": "Bundle: all SVC-RISK-* attack-tool / C2 / Tor / miner watchlist ports. No legitimate business use expected; suited to a deny rule. [ops-catalog v1]",
+   "sources": [
+    "https://attack.mitre.org/techniques/T1571/"
+   ]
+  }
+ ]
+}

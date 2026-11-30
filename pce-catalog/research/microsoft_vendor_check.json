@@ -1,0 +1,92 @@
+[
+ {
+  "claim": "SCCM Remote Control tcp/2701-2702 (CmRcService.exe)",
+  "verdict": "partly",
+  "evidence": "Current-branch ports page lists only 'Remote Control (control) TCP 2701' (console -> client); the client firewall page says inbound TCP 2701 only. The ConfigMgr 2012 docs state 'Only TCP port 2701 is required for remote control packets; ports TCP 2702 and TCP 135 are no longer used.' 2701-2704 TCP/UDP were the SMS 2.0 remote control ports. Service short name is CmRcService (client health checks); the .exe name is not documented on the pages read.",
+  "source_url": "https://learn.microsoft.com/en-us/intune/configmgr/core/plan-design/hierarchy/ports"
+ },
+ {
+  "claim": "SCCM multicast udp/63000-65000",
+  "verdict": "wrong",
+  "evidence": "Current ports page: 'Multicast protocol UDP 63000-64000' plus SMB TCP 445 from client to multicast-enabled DP. 64001-65000 is not documented.",
+  "source_url": "https://learn.microsoft.com/en-us/intune/configmgr/core/plan-design/hierarchy/ports"
+ },
+ {
+  "claim": "SharePoint tcp/32843-32844",
+  "verdict": "correct",
+  "evidence": "Service application bindings: HTTP TCP 32843 (default), HTTPS TCP 32844; plus net.tcp 32845 only for third-party service apps and User Code Service 32846 (sandbox). Applies to 2013/2016/2019/SE.",
+  "source_url": "https://learn.microsoft.com/en-us/sharepoint/security-for-sharepoint-server/security-hardening"
+ },
+ {
+  "claim": "SharePoint Central Administration on tcp/8888",
+  "verdict": "unverifiable",
+  "evidence": "Microsoft's hardening page gives no fixed Central Administration port; it only says 'Block external access to the port that is used for the Central Administration site.' The CA port is chosen at farm creation (a site-specific value), so 8888 cannot be a catalog default.",
+  "source_url": "https://learn.microsoft.com/en-us/sharepoint/security-for-sharepoint-server/security-hardening"
+ },
+ {
+  "claim": "Exchange tcp/444",
+  "verdict": "correct",
+  "evidence": "Setup binds the self-signed 'Microsoft Exchange' certificate to the 'Exchange Back End' website on port 444; the Default Web Site (front end) proxies to it. Internal Exchange-to-Exchange traffic must be unrestricted anyway.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/exchange/client-connectivity/owa-ecp-ems-cannot-connect-after-self-signed-certificate-removed"
+ },
+ {
+  "claim": "Exchange tcp/808",
+  "verdict": "unverifiable",
+  "evidence": "No Exchange network-ports page read lists TCP 808. Exchange services MSExchangeADTopology, MSExchangeMailboxReplication and MSExchangeDagMgmt depend on the Net.TCP Port Sharing Service (whose WCF default is 808; the SharePoint hardening page lists 'Windows Communication Foundation communication - TCP 808'). Regardless, Microsoft does not support restricting traffic between internal Exchange servers, so an explicit 808 object is unnecessary.",
+  "source_url": "https://learn.microsoft.com/en-us/exchange/plan-and-deploy/deployment-ref/services-overview"
+ },
+ {
+  "claim": "WSUS tcp/8530 and 8531",
+  "verdict": "correct",
+  "evidence": "Since Windows Server 2012 WSUS defaults to 8530 (HTTP) and 8531 (HTTPS); if installed on the default web site it uses 80/443. HTTPS port must be HTTP+1 when not 80/443.",
+  "source_url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-server-update-services/deploy/2-configure-wsus"
+ },
+ {
+  "claim": "LSASS tcp/49152-65535",
+  "verdict": "partly",
+  "evidence": "49152-65535 is the OS-wide RPC dynamic range used by every RPC server, not an LSASS-specific range. Scoping it to lsass.exe is valid for AD RPC (NTDS replication, Netlogon, LSA, SAM all run in lsass per the service overview), and it can be narrowed to two ports with NTDS 'TCP/IP Port' and Netlogon 'DCTcpipPort'. TCP 135 is served by RpcSs (svchost), not lsass, so a process-scoped lsass rule must exclude 135.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/restrict-ad-rpc-traffic-to-specific-port"
+ },
+ {
+  "claim": "Global Catalog tcp/3268-3269",
+  "verdict": "correct",
+  "evidence": "GC LDAP TCP 3268 and GC LDAP over TLS TCP 3269 (TCP only). MS-ADTS: LDAPS on TCP 636 and 3269; StartTLS on 389/3268.",
+  "source_url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/8e73932f-70cf-46d6-88b1-8d9f86235e81"
+ },
+ {
+  "claim": "Kerberos only tcp/88 (udp/88 not needed)",
+  "verdict": "wrong",
+  "evidence": "Both the service overview (kdc: Kerberos TCP 88 and UDP 88) and the AD domains/trusts KB (88/TCP/UDP) require UDP 88 as well. Kerberos password change TCP/UDP 464 is also required. Conflict: the RDS ports KB (RD Gateway -> AD) and the MECM 'Ports used by Windows Server' table list only TCP 88; the authoritative AD tables list both, so include UDP 88.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/config-firewall-for-ad-domains-and-trusts"
+ },
+ {
+  "claim": "LDAP and LDAPS over UDP (udp/389 and udp/636)",
+  "verdict": "partly",
+  "evidence": "UDP 389 is real: AD supports LDAP over UDP only for rootDSE searches (LDAP ping / DC locator, CLDAP) and only search/abandon operations. UDP 636 is not real: MS-ADTS defines LDAPS as TCP 636 and 3269. A few Microsoft tables (service overview summary table, MECM ports page, Entra Connect ports page) list '636 UDP', but the authoritative per-service table and MS-ADTS list TCP only.",
+  "source_url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/3fad0ec9-414c-432a-ba0b-837c74091dd6"
+ },
+ {
+  "claim": "NetBIOS name service on tcp/137",
+  "verdict": "wrong",
+  "evidence": "Every Microsoft table (service overview: Computer Browser, Server, Netlogon, WINS, Spooler, RDSL; SCOM; MDI) lists NetBIOS Name Resolution as UDP 137 only; TCP 139 is the session service and UDP 138 the datagram service. Windows does not listen on TCP 137 (IANA registers tcp/137 but it is unused).",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements"
+ },
+ {
+  "claim": "SMB over udp/445",
+  "verdict": "wrong",
+  "evidence": "SMB is TCP 445 in all Microsoft tables; no UDP 445. The UDP SMB transport is SMB over QUIC on UDP 443 (alternative port configurable), available on Windows Server 2022 Datacenter: Azure Edition and all Windows Server 2025 editions, opt-in only.",
+  "source_url": "https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-over-quic"
+ },
+ {
+  "claim": "Failover Cluster udp/3343 (is tcp/3343 needed?)",
+  "verdict": "partly",
+  "evidence": "UDP 3343 (with DTLS 1.0/1.2) is correct, but TCP 3343 is also listed ('required during a node join operation'), plus TCP 445, ICMP, RPC 135 + 49152-65535, UDP 137 and TCP 5985 for cloud witness.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements"
+ },
+ {
+  "claim": "RPC dynamic range 1025-5000 (legacy) vs 49152-65535",
+  "verdict": "correct",
+  "evidence": "Windows Server 2008+ default dynamic range is 49152-65535; 1025-5000 applies only to pre-2008 systems; mixed environments need both.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/default-dynamic-port-range-tcpip-chang"
+ }
+]

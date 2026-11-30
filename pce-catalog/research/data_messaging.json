@@ -1,0 +1,3189 @@
+[
+  {
+    "id": "oracle-db-listener",
+    "product": "Oracle Database",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 1521
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Oracle Net Services listener for client SQL*Net connections.",
+    "source_url": "https://docs.oracle.com/en/database/oracle/oracle-database/26/rilin/port-numbers-and-protocols-of-oracle-components.html",
+    "confidence": "high",
+    "notes": "Installer moves to the next free port if 1521 is taken. Also carries Data Guard redo transport (see oracle-dataguard-redo) and RAC SCAN/local listeners by default."
+  },
+  {
+    "id": "oracle-db-listener-tcps",
+    "product": "Oracle Database",
+    "function": "client-tls",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 2484
+      }
+    ],
+    "default_or_convention": "convention",
+    "description_en": "Oracle Net listener over TLS (PROTOCOL=TCPS).",
+    "source_url": "https://docs.oracle.com/en/database/oracle/oracle-database/26/netrf/protocol-address-configuration.html",
+    "confidence": "high",
+    "notes": "Not configured by the installer. Oracle Net Reference: 2484 is the officially registered port for TCP/IP with TLS (2483 is the registered plaintext alternative to 1521)."
+  },
+  {
+    "id": "oracle-em-express",
+    "product": "Oracle Database",
+    "function": "admin-ui",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 5500
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Enterprise Manager Database Express HTTPS console served by XML DB through the listener.",
+    "source_url": "https://docs.oracle.com/en/database/oracle/oracle-database/tutorial-configure-em",
+    "confidence": "medium",
+    "notes": "Default 5500 (HTTPS); additional CDB/PDB consoles get manually chosen ports (e.g. 5501, 5502) via DBMS_XDB_CONFIG.SETHTTPSPORT. Source is an Oracle-by-Example tutorial for 18c/19c; availability in later releases not verified here."
+  },
+  {
+    "id": "oracle-dataguard-redo",
+    "product": "Oracle Database",
+    "function": "replication",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 1521
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Oracle Data Guard redo transport between primary and standby, sharing the Oracle Net listener port.",
+    "source_url": "https://docs.oracle.com/en/database/oracle/oracle-database/26/rilin/port-numbers-and-protocols-of-oracle-components.html",
+    "confidence": "high",
+    "notes": "Doc: 'Shares the Oracle Net Listener port ... 1521 (same value as the listener)'. Segment by source/destination (primary<->standby) rather than by a distinct port."
+  },
+  {
+    "id": "oracle-connection-manager",
+    "product": "Oracle Database",
+    "function": "proxy",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 1630
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Oracle Connection Manager (CMAN) client listening port.",
+    "source_url": "https://docs.oracle.com/en/database/oracle/oracle-database/19/axdbi/oracle-database-component-port-numbers-and-protocols.html",
+    "confidence": "medium",
+    "notes": "Not configured during install (cman.ora). Conflict: the Oracle Net Reference lists 1521 as the registered CMAN client port and 1830 as the CMAN admin port; the installation guides list 1630."
+  },
+  {
+    "id": "oracle-asm-listener",
+    "product": "Oracle Grid Infrastructure",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 1525
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Oracle ASM listener in Grid Infrastructure deployments.",
+    "source_url": "https://docs.oracle.com/en/database/oracle/oracle-database/26/rilin/port-numbers-and-protocols-of-oracle-components.html",
+    "confidence": "medium",
+    "notes": "Installer picks next free port if taken."
+  },
+  {
+    "id": "oracle-rac-interconnect",
+    "product": "Oracle RAC / Clusterware",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "udp",
+        "port": 42424
+      },
+      {
+        "proto": "tcp",
+        "port": 42424
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Clusterware private-interconnect traffic (OHASD/GIPCD/CSSD fixed port 42424) between RAC nodes.",
+    "source_url": "https://docs.oracle.com/en/database/oracle/oracle-database/26/rilin/port-numbers-and-protocols-of-oracle-components.html",
+    "confidence": "medium",
+    "notes": "Most interconnect ports (EVM, GIPCHA, cache fusion) are DYNAMIC UDP/TCP ports marked 'Used Only On Interconnect'. A port-based service cannot describe them: allow all traffic between private-interconnect IPs instead. 42424 is listed as UDP for OHASD/GIPCD and TCP for CSSD in the 19c Windows table. GNS uses 53/udp."
+  },
+  {
+    "id": "oracle-rac-ons",
+    "product": "Oracle RAC / Clusterware",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 6200
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Oracle Notification Service (FAN events) remote port between cluster nodes and clients.",
+    "source_url": "https://docs.oracle.com/en/database/oracle/oracle-database/19/riwin/port-numbers-and-protocols-of-oracle-components.html",
+    "confidence": "medium",
+    "notes": "ONS local port 6100 is node-local; 6200 is the remote port. Modify with srvctl."
+  },
+  {
+    "id": "mssql-db-engine",
+    "product": "Microsoft SQL Server",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 1433
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "SQL Server Database Engine default instance TDS listener.",
+    "source_url": "https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access?view=sql-server-ver17",
+    "confidence": "high",
+    "notes": "Named instances use a dynamic port unless fixed by the admin; SQL Server Express also defaults to dynamic ports."
+  },
+  {
+    "id": "mssql-browser",
+    "product": "Microsoft SQL Server",
+    "function": "discovery",
+    "ports": [
+      {
+        "proto": "udp",
+        "port": 1434
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "SQL Server Browser service that resolves named instances to their TCP port.",
+    "source_url": "https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access?view=sql-server-ver17",
+    "confidence": "high",
+    "notes": "Only needed when clients connect to named instances without a port. Microsoft recommends leaving Browser stopped and connecting by port."
+  },
+  {
+    "id": "mssql-dac",
+    "product": "Microsoft SQL Server",
+    "function": "admin",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 1434
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Dedicated Administrator Connection for the default instance.",
+    "source_url": "https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access?view=sql-server-ver17",
+    "confidence": "high",
+    "notes": "Remote DAC is disabled by default. Named instances use other ports (see error log)."
+  },
+  {
+    "id": "mssql-ag-endpoint",
+    "product": "Microsoft SQL Server Always On AG / Database Mirroring",
+    "function": "replication",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 5022
+      }
+    ],
+    "default_or_convention": "configurable-no-default",
+    "description_en": "Database mirroring endpoint used by Always On availability group replicas and database mirroring.",
+    "source_url": "https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access?view=sql-server-ver17",
+    "confidence": "high",
+    "notes": "Firewall doc: 'There's no default port for database mirroring however Books Online examples use TCP port 5022 or 7022.' CREATE ENDPOINT: 'By convention, 5022 is used'. The Linux AG guide uses 5022. Verify with sys.tcp_endpoints WHERE type_desc='DATABASE_MIRRORING'."
+  },
+  {
+    "id": "mssql-service-broker",
+    "product": "Microsoft SQL Server",
+    "function": "messaging",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 4022
+      }
+    ],
+    "default_or_convention": "configurable-no-default",
+    "description_en": "SQL Server Service Broker endpoint for inter-instance messaging.",
+    "source_url": "https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access?view=sql-server-ver17",
+    "confidence": "high",
+    "notes": "Doc: 'There's no default port for SQL Server Service Broker, Books Online examples use the conventional configuration' (4022)."
+  },
+  {
+    "id": "mssql-ssas",
+    "product": "Microsoft SQL Server Analysis Services",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 2383
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "SSAS default instance listener.",
+    "source_url": "https://learn.microsoft.com/en-us/analysis-services/instances/configure-the-windows-firewall-to-allow-analysis-services-access?view=asallproducts-allversions",
+    "confidence": "high",
+    "notes": "TCP only; SSAS does not use UDP."
+  },
+  {
+    "id": "mssql-ssas-browser",
+    "product": "Microsoft SQL Server Analysis Services",
+    "function": "discovery",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 2382
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "SQL Server Browser redirector for named SSAS instances.",
+    "source_url": "https://learn.microsoft.com/en-us/analysis-services/instances/configure-the-windows-firewall-to-allow-analysis-services-access?view=asallproducts-allversions",
+    "confidence": "high",
+    "notes": "Needed only for named SSAS instances (dynamic ports) and Power Pivot for SharePoint."
+  },
+  {
+    "id": "mssql-ssrs",
+    "product": "Microsoft SQL Server Reporting Services",
+    "function": "web",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 80
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "SSRS report server web service and portal over HTTP.",
+    "source_url": "https://learn.microsoft.com/en-us/sql/reporting-services/report-server/configure-a-firewall-for-report-server-access?view=sql-server-ver16",
+    "confidence": "high",
+    "notes": "Report server listens on 80 by default; URL reservations can change it. The report server also needs 1433/1434 to an external report server database."
+  },
+  {
+    "id": "mssql-ssrs-https",
+    "product": "Microsoft SQL Server Reporting Services",
+    "function": "web-tls",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 443
+      }
+    ],
+    "default_or_convention": "convention",
+    "description_en": "SSRS report server over HTTPS when a TLS URL reservation is configured.",
+    "source_url": "https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access?view=sql-server-ver17",
+    "confidence": "medium",
+    "notes": "HTTPS is not configured by default; 443 is the usual choice when it is (SQL firewall doc lists 443 for HTTPS endpoints)."
+  },
+  {
+    "id": "mysql-classic",
+    "product": "MySQL / MariaDB",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 3306
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Classic MySQL protocol for clients, connectors and replica-to-source replication.",
+    "source_url": "https://dev.mysql.com/doc/mysql-port-reference/en/mysql-port-reference-tables.html",
+    "confidence": "high",
+    "notes": "Same port carries asynchronous replication (replica -> source) and Galera mysqldump SST. MariaDB uses the same default."
+  },
+  {
+    "id": "mysql-x-protocol",
+    "product": "MySQL",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 33060
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "MySQL X Protocol (mysqlx_port) for MySQL Shell, Connectors and Router.",
+    "source_url": "https://dev.mysql.com/doc/mysql-port-reference/en/mysql-port-reference-tables.html",
+    "confidence": "high",
+    "notes": "Computed as port x 10."
+  },
+  {
+    "id": "mysql-admin-port",
+    "product": "MySQL",
+    "function": "admin",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 33062
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Dedicated administrative connection port (admin_port, MySQL 8.0.14+).",
+    "source_url": "https://dev.mysql.com/doc/mysql-port-reference/en/mysql-port-reference-tables.html",
+    "confidence": "high",
+    "notes": "Only listens when admin_address is configured."
+  },
+  {
+    "id": "mysql-group-replication",
+    "product": "MySQL Group Replication / InnoDB Cluster",
+    "function": "replication",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 33061
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Group Replication XCom internal communication between group members.",
+    "source_url": "https://dev.mysql.com/doc/mysql-port-reference/en/mysql-port-reference-tables.html",
+    "confidence": "high",
+    "notes": "Calculated as port x 10 + 1 by MySQL Shell (localAddress). With the MYSQL communication stack no extra port is used (traffic goes over 3306). Not for clients."
+  },
+  {
+    "id": "mysql-router",
+    "product": "MySQL Router",
+    "function": "proxy",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 6446
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "MySQL Router classic-protocol read-write client port.",
+    "source_url": "https://dev.mysql.com/doc/mysql-port-reference/en/mysql-port-reference-tables.html",
+    "confidence": "medium",
+    "notes": "Only 6446 was visible in the port-reference excerpt read; the read-only (commonly 6447) and X Protocol Router ports are listed there but were NOT confirmed in this session. Router -> server uses 3306/33060."
+  },
+  {
+    "id": "mysql-ndb-mgmt",
+    "product": "MySQL NDB Cluster",
+    "function": "cluster-mgmt",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 1186
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "NDB Cluster management server (ndb_mgmd) port used by data, SQL and API nodes.",
+    "source_url": "https://dev.mysql.com/doc/refman/9.7/en/mysql-cluster-connection-strings.html",
+    "confidence": "high",
+    "notes": "Connection-string docs describe it as a TCP/IP port; no UDP use is documented. Data-node transporter ports are dynamic unless ServerPort is set."
+  },
+  {
+    "id": "galera-replication",
+    "product": "MariaDB Galera Cluster",
+    "function": "replication",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 4567
+      },
+      {
+        "proto": "udp",
+        "port": 4567
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Galera group communication / write-set replication between nodes.",
+    "source_url": "https://mariadb.com/docs/galera-cluster/galera-management/configuration/configuring-mariadb-galera-cluster",
+    "confidence": "high",
+    "notes": "UDP is needed only for multicast replication; unicast clusters use TCP only."
+  },
+  {
+    "id": "galera-ist",
+    "product": "MariaDB Galera Cluster",
+    "function": "replication",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 4568
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Galera Incremental State Transfer.",
+    "source_url": "https://mariadb.com/docs/galera-cluster/galera-management/configuration/configuring-mariadb-galera-cluster",
+    "confidence": "high",
+    "notes": "ist.recv_addr."
+  },
+  {
+    "id": "galera-sst",
+    "product": "MariaDB Galera Cluster",
+    "function": "replication",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 4444
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Galera State Snapshot Transfer (rsync / mariadb-backup methods).",
+    "source_url": "https://mariadb.com/docs/galera-cluster/galera-management/configuration/configuring-mariadb-galera-cluster",
+    "confidence": "high",
+    "notes": "mysqldump SST uses 3306 instead."
+  },
+  {
+    "id": "postgresql",
+    "product": "PostgreSQL",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 5432
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "PostgreSQL server for client connections and streaming replication.",
+    "source_url": "https://www.postgresql.org/docs/current/runtime-config-connection.html",
+    "confidence": "high",
+    "notes": "Doc: 'The TCP port the server listens on; 5432 by default.' Streaming/logical replication connects to the same port. No UDP."
+  },
+  {
+    "id": "pgbouncer",
+    "product": "PgBouncer",
+    "function": "proxy",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 6432
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "PgBouncer connection pooler listener.",
+    "source_url": "https://www.pgbouncer.org/config.html",
+    "confidence": "high",
+    "notes": "listen_addr is unset by default (Unix socket only) so TCP must be enabled explicitly."
+  },
+  {
+    "id": "patroni-rest",
+    "product": "Patroni",
+    "function": "cluster-mgmt",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8008
+      }
+    ],
+    "default_or_convention": "convention",
+    "description_en": "Patroni REST API used for leader race, HAProxy health checks and patronictl.",
+    "source_url": "https://patroni.readthedocs.io/en/latest/patroni_configuration.html",
+    "confidence": "medium",
+    "notes": "restapi.listen must be set; 8008 is the 'standard' port used by the generated config. Must be reachable from all cluster members and load balancers."
+  },
+  {
+    "id": "mongodb",
+    "product": "MongoDB",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 27017
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "mongod / mongos default port for clients and replica-set members.",
+    "source_url": "https://www.mongodb.com/docs/manual/reference/default-mongodb-port/",
+    "confidence": "high",
+    "notes": "Replica-set members replicate over the same port."
+  },
+  {
+    "id": "mongodb-shardsvr",
+    "product": "MongoDB",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 27018
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "mongod started with --shardsvr (shard replica set).",
+    "source_url": "https://www.mongodb.com/docs/manual/reference/default-mongodb-port/",
+    "confidence": "high",
+    "notes": "Reached by mongos and other shard members."
+  },
+  {
+    "id": "mongodb-configsvr",
+    "product": "MongoDB",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 27019
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "mongod started with --configsvr (config server replica set).",
+    "source_url": "https://www.mongodb.com/docs/manual/reference/default-mongodb-port/",
+    "confidence": "high",
+    "notes": "Reached by mongos and shard members."
+  },
+  {
+    "id": "mongodb-mongocryptd",
+    "product": "MongoDB Enterprise",
+    "function": "local",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 27020
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "mongocryptd helper for client-side automatic encryption.",
+    "source_url": "https://www.mongodb.com/docs/manual/reference/default-mongodb-port/",
+    "confidence": "medium",
+    "notes": "Runs on the application host; normally loopback only, no network rule needed."
+  },
+  {
+    "id": "mongodb-http-legacy",
+    "product": "MongoDB (<=3.4)",
+    "function": "admin-ui",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 28017
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Legacy HTTP status interface / REST API (mongod port + 1000).",
+    "source_url": "https://www.mongodb.com/docs/v4.4/release-notes/3.6-compatibility",
+    "confidence": "high",
+    "notes": "OBSOLETE: REMOVED in 3.6 (net.http.* options gone, per the cited 3.6 compatibility page). Port = mongod port + 1000 (28017), disabled by default since 2.6 and deprecated in 3.2 per the 3.2 manual (mirror: https://docs.huihoo.com/mongodb/3.2/core/security-mongodb-configuration.html). Do not include in modern MongoDB services."
+  },
+  {
+    "id": "redis",
+    "product": "Redis",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 6379
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Redis server client port.",
+    "source_url": "https://redis.io/docs/latest/operate/oss_and_stack/management/scaling",
+    "confidence": "high",
+    "notes": "Also used by replicas to replicate from a primary and by cluster nodes for key migration."
+  },
+  {
+    "id": "redis-sentinel",
+    "product": "Redis Sentinel",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 26379
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Redis Sentinel monitoring/failover port, queried by clients and other Sentinels.",
+    "source_url": "https://redis.io/docs/latest/operate/oss_and_stack/management/sentinel",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "redis-cluster-bus",
+    "product": "Redis Cluster",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 16379
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Redis Cluster node-to-node bus (gossip, failover).",
+    "source_url": "https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec",
+    "confidence": "high",
+    "notes": "Derived as data port + 10000 (6379 -> 16379) unless cluster-port is set. Clients never use it."
+  },
+  {
+    "id": "memcached-tcp",
+    "product": "Memcached",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 11211
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Memcached text/binary protocol over TCP.",
+    "source_url": "https://docs.memcached.org/serverguide/configuring",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "memcached-udp",
+    "product": "Memcached",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "udp",
+        "port": 11211
+      }
+    ],
+    "default_or_convention": "configurable-no-default",
+    "description_en": "Memcached UDP protocol (legacy).",
+    "source_url": "https://docs.memcached.org/releasenotes/releasenotes156",
+    "confidence": "high",
+    "notes": "UDP is OFF by default since 1.5.6 (Feb 2018) after amplification attacks; re-enable only with -U 11211. Do not open udp/11211."
+  },
+  {
+    "id": "cassandra-cql",
+    "product": "Apache Cassandra",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9042
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "CQL native transport for clients and drivers.",
+    "source_url": "https://cassandra.apache.org/doc/4.0/cassandra/faq/",
+    "confidence": "high",
+    "notes": "Optional separate TLS client port native_transport_port_ssl (commonly 9142) when encrypted and plaintext clients must be split."
+  },
+  {
+    "id": "cassandra-internode",
+    "product": "Apache Cassandra",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 7000
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Inter-node gossip and data (storage_port).",
+    "source_url": "https://github.com/apache/cassandra/blob/trunk/conf/cassandra.yaml",
+    "confidence": "high",
+    "notes": "Since 4.0 both encrypted and unencrypted internode traffic can use 7000."
+  },
+  {
+    "id": "cassandra-internode-ssl-legacy",
+    "product": "Apache Cassandra",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 7001
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Legacy encrypted inter-node port (ssl_storage_port).",
+    "source_url": "https://cassandra.apache.org/_/blog/Configurable-Storage-Ports-and-Why-We-Need-Them.html",
+    "confidence": "high",
+    "notes": "Deprecated since 4.0; only used when enable_legacy_ssl_storage_port is true."
+  },
+  {
+    "id": "cassandra-jmx",
+    "product": "Apache Cassandra",
+    "function": "admin",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 7199
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "JMX for nodetool and monitoring.",
+    "source_url": "https://cassandra.apache.org/doc/4.0/cassandra/faq/",
+    "confidence": "high",
+    "notes": "Configured in cassandra-env.sh; recommended local-only."
+  },
+  {
+    "id": "cassandra-thrift-legacy",
+    "product": "Apache Cassandra (<4.0)",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9160
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Legacy Thrift RPC client port.",
+    "source_url": "https://github.com/scylladb/scylladb/blob/master/docs/dev/protocols.md",
+    "confidence": "medium",
+    "notes": "OBSOLETE: Thrift removed in Cassandra 4.0 (and ScyllaDB 6.0). The 4.0 FAQ lists only 7000/7001/9042/7199."
+  },
+  {
+    "id": "scylladb-client",
+    "product": "ScyllaDB",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9042
+      },
+      {
+        "proto": "tcp",
+        "port": 9142
+      },
+      {
+        "proto": "tcp",
+        "port": 19042
+      },
+      {
+        "proto": "tcp",
+        "port": 19142
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "ScyllaDB CQL, CQL over TLS, and shard-aware CQL ports.",
+    "source_url": "https://docs.scylladb.com/operating-scylla/security/security-checklist",
+    "confidence": "high",
+    "notes": "9142 and 19142 are TLS variants."
+  },
+  {
+    "id": "scylladb-internode",
+    "product": "ScyllaDB",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 7000
+      },
+      {
+        "proto": "tcp",
+        "port": 7001
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "ScyllaDB inter-node RPC (plain / TLS).",
+    "source_url": "https://docs.scylladb.com/operating-scylla/security/security-checklist",
+    "confidence": "high",
+    "notes": "Protocol is not Cassandra-compatible."
+  },
+  {
+    "id": "scylladb-admin",
+    "product": "ScyllaDB",
+    "function": "admin",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 10000
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "ScyllaDB REST API (used by scylla-jmx/nodetool, Manager).",
+    "source_url": "https://docs.scylladb.com/operating-scylla/security/security-checklist",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "scylladb-metrics",
+    "product": "ScyllaDB",
+    "function": "metrics",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9180
+      },
+      {
+        "proto": "tcp",
+        "port": 9100
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Prometheus metrics endpoint and optional node_exporter.",
+    "source_url": "https://docs.scylladb.com/operating-scylla/security/security-checklist",
+    "confidence": "high",
+    "notes": "9100 only if node_exporter is installed."
+  },
+  {
+    "id": "couchbase-client-http",
+    "product": "Couchbase Server",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8091,
+        "to_port": 8097
+      },
+      {
+        "proto": "tcp",
+        "port": 18091,
+        "to_port": 18097
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Couchbase REST/HTTP services: cluster admin/console (8091), views, query, search, analytics, eventing, backup; TLS on 18091-18097.",
+    "source_url": "https://docs.couchbase.com/server/current/install/install-ports.html",
+    "confidence": "high",
+    "notes": "8091/18091 is also the admin UI. Ports are per service; only nodes running a service listen on its port."
+  },
+  {
+    "id": "couchbase-client-data",
+    "product": "Couchbase Server",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 11210
+      },
+      {
+        "proto": "tcp",
+        "port": 11207
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Couchbase Data Service (KV / memcached binary protocol), plain and TLS.",
+    "source_url": "https://docs.couchbase.com/server/current/install/install-ports.html",
+    "confidence": "high",
+    "notes": "Also used node-to-node and by XDCR."
+  },
+  {
+    "id": "couchbase-node-to-node",
+    "product": "Couchbase Server",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 4369
+      },
+      {
+        "proto": "tcp",
+        "port": 9100,
+        "to_port": 9105
+      },
+      {
+        "proto": "tcp",
+        "port": 9110,
+        "to_port": 9118
+      },
+      {
+        "proto": "tcp",
+        "port": 9120,
+        "to_port": 9122
+      },
+      {
+        "proto": "tcp",
+        "port": 9124
+      },
+      {
+        "proto": "tcp",
+        "port": 9130
+      },
+      {
+        "proto": "tcp",
+        "port": 9999
+      },
+      {
+        "proto": "tcp",
+        "port": 11206
+      },
+      {
+        "proto": "tcp",
+        "port": 11209
+      },
+      {
+        "proto": "tcp",
+        "port": 19102
+      },
+      {
+        "proto": "tcp",
+        "port": 19130
+      },
+      {
+        "proto": "tcp",
+        "port": 21100
+      },
+      {
+        "proto": "tcp",
+        "port": 21150
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Couchbase intra-cluster ports: epmd, indexer, analytics, projector, dedicated memcached, cluster-management exchange.",
+    "source_url": "https://docs.couchbase.com/server/current/install/install-ports.html",
+    "confidence": "high",
+    "notes": "Node-to-node also uses 8091-8094, 18091-18094, 11210 and 11207 (listed under client entries). 21200/21300 and 9119/9998/11213 are node-local only."
+  },
+  {
+    "id": "couchbase-xdcr",
+    "product": "Couchbase Server",
+    "function": "replication",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8091
+      },
+      {
+        "proto": "tcp",
+        "port": 11210
+      },
+      {
+        "proto": "tcp",
+        "port": 18091
+      },
+      {
+        "proto": "tcp",
+        "port": 11207
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Cross Data Center Replication (XDCR v2/XMEM) between clusters.",
+    "source_url": "https://docs.couchbase.com/server/current/install/install-ports.html",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "couchbase-metrics",
+    "product": "Couchbase Server",
+    "function": "metrics",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 11280
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Data Service Prometheus endpoint (memcached_prometheus).",
+    "source_url": "https://docs.couchbase.com/server/current/install/install-ports.html",
+    "confidence": "medium",
+    "notes": ""
+  },
+  {
+    "id": "couchdb-http",
+    "product": "Apache CouchDB",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 5984
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "CouchDB clustered HTTP API (chttpd).",
+    "source_url": "https://docs.couchdb.org/en/latest/setup/cluster.html",
+    "confidence": "high",
+    "notes": "Binds localhost by default. Port 5986 was removed in 3.x."
+  },
+  {
+    "id": "couchdb-epmd",
+    "product": "Apache CouchDB",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 4369
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Erlang port mapper daemon used for node discovery.",
+    "source_url": "https://docs.couchdb.org/en/latest/setup/cluster.html",
+    "confidence": "high",
+    "notes": "Private interface only."
+  },
+  {
+    "id": "couchdb-erlang-dist",
+    "product": "Apache CouchDB",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9100,
+        "to_port": 9200
+      }
+    ],
+    "default_or_convention": "convention",
+    "description_en": "Erlang distribution ports for inter-node traffic when pinned via inet_dist_listen_min/max.",
+    "source_url": "https://docs.couchdb.org/en/latest/setup/cluster.html",
+    "confidence": "high",
+    "notes": "Random high ports unless pinned; docs use 9100-9200 as an example and say a single port (9100) suffices per node."
+  },
+  {
+    "id": "neo4j-bolt",
+    "product": "Neo4j",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 7687
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Bolt protocol for drivers, Cypher Shell and Browser.",
+    "source_url": "https://neo4j.com/docs/operations-manual/2026.09/configuration/ports",
+    "confidence": "high",
+    "notes": "TLS off by default."
+  },
+  {
+    "id": "neo4j-http",
+    "product": "Neo4j",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 7474
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "HTTP connector for Neo4j Browser and HTTP API.",
+    "source_url": "https://neo4j.com/docs/operations-manual/2026.09/configuration/ports",
+    "confidence": "high",
+    "notes": "Unencrypted; enabled by default."
+  },
+  {
+    "id": "neo4j-https",
+    "product": "Neo4j",
+    "function": "client-tls",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 7473
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "HTTPS connector for Neo4j Browser and HTTP API.",
+    "source_url": "https://neo4j.com/docs/operations-manual/2026.09/configuration/ports",
+    "confidence": "high",
+    "notes": "Disabled by default (server.https.enabled=false)."
+  },
+  {
+    "id": "neo4j-cluster",
+    "product": "Neo4j Enterprise",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 6000
+      },
+      {
+        "proto": "tcp",
+        "port": 7000
+      },
+      {
+        "proto": "tcp",
+        "port": 7688
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Cluster internal traffic/discovery v2 (6000), Raft (7000), routing connector (7688).",
+    "source_url": "https://neo4j.com/docs/operations-manual/2026.09/configuration/ports",
+    "confidence": "high",
+    "notes": "Port 5000 (discovery v1) is no longer used from Neo4j 2025.01 (deprecated 5.23). 6000 allows unauthenticated replication unless cluster SSL is enforced."
+  },
+  {
+    "id": "neo4j-backup",
+    "product": "Neo4j Enterprise",
+    "function": "admin",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 6362
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Online backup server.",
+    "source_url": "https://neo4j.com/docs/operations-manual/2026.09/configuration/ports",
+    "confidence": "high",
+    "notes": "Binds 127.0.0.1:6362 by default; firewall externally."
+  },
+  {
+    "id": "neo4j-metrics",
+    "product": "Neo4j Enterprise",
+    "function": "metrics",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 2004
+      },
+      {
+        "proto": "tcp",
+        "port": 3637
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Prometheus endpoint (2004) and JMX (3637).",
+    "source_url": "https://neo4j.com/docs/operations-manual/2026.09/configuration/ports",
+    "confidence": "medium",
+    "notes": "Graphite (2003) is an outbound push to the Graphite server. JMX requires JVM flags."
+  },
+  {
+    "id": "influxdb-http",
+    "product": "InfluxDB",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8086
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "InfluxDB HTTP write/query API.",
+    "source_url": "https://docs.influxdata.com/influxdb/v1/administration/ports/",
+    "confidence": "high",
+    "notes": "Same default in 1.x and 2.x."
+  },
+  {
+    "id": "influxdb-rpc",
+    "product": "InfluxDB 1.x",
+    "function": "admin",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8088
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "RPC service for influxd backup/restore (OSS) and inter-data-node RPC (Enterprise).",
+    "source_url": "https://docs.influxdata.com/influxdb/v1/administration/ports/",
+    "confidence": "high",
+    "notes": "OSS binds 127.0.0.1:8088 by default. Enterprise: meta Raft 8089 and meta API 8091 are cluster-internal."
+  },
+  {
+    "id": "influxdb-enterprise-meta",
+    "product": "InfluxDB Enterprise 1.x",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8089
+      },
+      {
+        "proto": "tcp",
+        "port": 8091
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Meta-node Raft (8089) and meta service API (8091).",
+    "source_url": "https://docs.influxdata.com/enterprise_influxdb/v1/administration/configure/ports/",
+    "confidence": "high",
+    "notes": "Not to be exposed outside the cluster."
+  },
+  {
+    "id": "clickhouse-http",
+    "product": "ClickHouse",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8123
+      },
+      {
+        "proto": "tcp",
+        "port": 8443
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "ClickHouse HTTP interface (8123) and HTTPS (8443).",
+    "source_url": "https://clickhouse.com/docs/concepts/features/security/network-ports",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "clickhouse-native",
+    "product": "ClickHouse",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9000
+      },
+      {
+        "proto": "tcp",
+        "port": 9440
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "ClickHouse native TCP protocol and its TLS variant.",
+    "source_url": "https://clickhouse.com/docs/concepts/features/security/network-ports",
+    "confidence": "high",
+    "notes": "9000 is also used between servers for distributed queries. Note 9000 collides with the HDFS NameNode convention on shared hosts."
+  },
+  {
+    "id": "clickhouse-compat",
+    "product": "ClickHouse",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9004
+      },
+      {
+        "proto": "tcp",
+        "port": 9005
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "MySQL (9004) and PostgreSQL (9005) wire-protocol emulation.",
+    "source_url": "https://clickhouse.com/docs/concepts/features/security/network-ports",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "clickhouse-interserver",
+    "product": "ClickHouse",
+    "function": "replication",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9009
+      },
+      {
+        "proto": "tcp",
+        "port": 9010
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Inter-server HTTP for replication data exchange (9009) and its TLS port (9010).",
+    "source_url": "https://clickhouse.com/docs/concepts/features/security/network-ports",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "clickhouse-keeper",
+    "product": "ClickHouse Keeper",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9181
+      },
+      {
+        "proto": "tcp",
+        "port": 9281
+      },
+      {
+        "proto": "tcp",
+        "port": 9234
+      }
+    ],
+    "default_or_convention": "convention",
+    "description_en": "ClickHouse Keeper client port (9181), TLS client (9281), Raft (9234).",
+    "source_url": "https://clickhouse.com/docs/concepts/features/security/network-ports",
+    "confidence": "high",
+    "notes": "Documented as 'recommended' ports. External ZooKeeper uses 2181."
+  },
+  {
+    "id": "clickhouse-metrics",
+    "product": "ClickHouse",
+    "function": "metrics",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9363
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Prometheus metrics endpoint.",
+    "source_url": "https://clickhouse.com/docs/concepts/features/security/network-ports",
+    "confidence": "high",
+    "notes": "Disabled unless <prometheus> is configured."
+  },
+  {
+    "id": "elasticsearch-http",
+    "product": "Elasticsearch",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9200
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Elasticsearch REST/HTTP API.",
+    "source_url": "https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings",
+    "confidence": "high",
+    "notes": "http.port default is the range 9200-9300; the node binds the first free port. Pin a single port in production."
+  },
+  {
+    "id": "elasticsearch-transport",
+    "product": "Elasticsearch",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9300
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Elasticsearch transport (node-to-node binary protocol).",
+    "source_url": "https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings",
+    "confidence": "high",
+    "notes": "transport.port default range 9300-9400, first free port; set a single port on master-eligible nodes."
+  },
+  {
+    "id": "elasticsearch-remote-cluster",
+    "product": "Elasticsearch",
+    "function": "replication",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9443
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Remote cluster server port (API-key based cross-cluster search/replication).",
+    "source_url": "https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "opensearch-http",
+    "product": "OpenSearch",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9200
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "OpenSearch REST API.",
+    "source_url": "https://docs.opensearch.org/latest/install-and-configure/configuring-opensearch/network-settings",
+    "confidence": "high",
+    "notes": "http.port default range 9200-9300."
+  },
+  {
+    "id": "opensearch-transport",
+    "product": "OpenSearch",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9300
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "OpenSearch node-to-node transport and cross-cluster search.",
+    "source_url": "https://docs.opensearch.org/latest/install-and-configure/configuring-opensearch/network-settings",
+    "confidence": "high",
+    "notes": "transport.port default range 9300-9400. No UDP used."
+  },
+  {
+    "id": "opensearch-dashboards",
+    "product": "OpenSearch Dashboards",
+    "function": "admin-ui",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 5601
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "OpenSearch Dashboards web UI.",
+    "source_url": "https://docs.opensearch.org/latest/install-and-configure/install-opensearch/index/",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "solr-http",
+    "product": "Apache Solr",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8983
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Solr HTTP API and Admin UI.",
+    "source_url": "https://solr.apache.org/guide/solr/latest/getting-started/about-this-guide.html",
+    "confidence": "high",
+    "notes": "Inter-node SolrCloud traffic also uses this port."
+  },
+  {
+    "id": "solr-embedded-zk",
+    "product": "Apache Solr",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9983
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Embedded ZooKeeper started by bin/solr (Solr port + 1000).",
+    "source_url": "https://solr.apache.org/guide/solr/latest/getting-started/tutorial-solrcloud.html",
+    "confidence": "high",
+    "notes": "Development only; production uses an external ZooKeeper ensemble (2181)."
+  },
+  {
+    "id": "kafka-broker",
+    "product": "Apache Kafka",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9092
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Kafka broker listener for producers/consumers (PLAINTEXT://:9092).",
+    "source_url": "https://kafka.apache.org/42/configuration/broker-configs",
+    "confidence": "high",
+    "notes": "Also commonly the inter-broker listener. Additional listeners (SSL, SASL, EXTERNAL) are site-defined."
+  },
+  {
+    "id": "kafka-broker-tls",
+    "product": "Apache Kafka",
+    "function": "client-tls",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9093
+      }
+    ],
+    "default_or_convention": "convention",
+    "description_en": "Commonly used port for a TLS/SASL_SSL client listener.",
+    "source_url": "https://kafka.apache.org/44/security/listener-configuration/",
+    "confidence": "low",
+    "notes": "No primary-source default: Kafka defines only PLAINTEXT://:9092. 9093 is also the controller listener in KRaft sample configs (see kafka-kraft-controller), so it may NOT be a client port. Check listeners/advertised.listeners per cluster."
+  },
+  {
+    "id": "kafka-kraft-controller",
+    "product": "Apache Kafka (KRaft)",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9093
+      }
+    ],
+    "default_or_convention": "convention",
+    "description_en": "KRaft controller quorum listener (CONTROLLER) used by brokers and controllers.",
+    "source_url": "https://kafka.apache.org/44/security/listener-configuration/",
+    "confidence": "medium",
+    "notes": "Kafka listener docs and the Confluent KRaft examples use CONTROLLER://:9093; value comes from controller.quorum.bootstrap.servers. Not exposed to clients."
+  },
+  {
+    "id": "kafka-connect-rest",
+    "product": "Kafka Connect",
+    "function": "admin",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8083
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Kafka Connect REST API for connector management.",
+    "source_url": "https://kafka.apache.org/44/kafka-connect/user-guide/",
+    "confidence": "high",
+    "notes": "Used when no listeners are configured."
+  },
+  {
+    "id": "confluent-schema-registry",
+    "product": "Confluent Schema Registry",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8081
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Schema Registry REST API (listeners=0.0.0.0:8081).",
+    "source_url": "https://docs.confluent.io/platform/current/schema-registry/installation/config.html",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "confluent-rest-ksqldb",
+    "product": "Confluent REST Proxy / ksqlDB",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8082
+      },
+      {
+        "proto": "tcp",
+        "port": 8088
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Confluent REST Proxy (8082) and ksqlDB server (8088).",
+    "source_url": "https://developer.confluent.io/faq/apache-kafka/kafka-operations",
+    "confidence": "medium",
+    "notes": "From Confluent developer FAQ; 8088 collides with the YARN ResourceManager UI on Hadoop hosts."
+  },
+  {
+    "id": "zookeeper-client",
+    "product": "Apache ZooKeeper",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 2181
+      }
+    ],
+    "default_or_convention": "convention",
+    "description_en": "ZooKeeper client port (clientPort).",
+    "source_url": "https://zookeeper.apache.org/doc/current/zookeeperAdmin",
+    "confidence": "high",
+    "notes": "clientPort has no built-in default (must be configured); every sample config uses 2181."
+  },
+  {
+    "id": "zookeeper-quorum",
+    "product": "Apache ZooKeeper",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 2888
+      },
+      {
+        "proto": "tcp",
+        "port": 3888
+      }
+    ],
+    "default_or_convention": "convention",
+    "description_en": "Follower-to-leader quorum port (2888) and leader-election port (3888).",
+    "source_url": "https://zookeeper.apache.org/doc/current/zookeeperStarted.html",
+    "confidence": "high",
+    "notes": "Set per server in server.N=host:2888:3888. Ensemble members only."
+  },
+  {
+    "id": "zookeeper-secure-client",
+    "product": "Apache ZooKeeper",
+    "function": "client-tls",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 2281
+      }
+    ],
+    "default_or_convention": "convention",
+    "description_en": "TLS client port (secureClientPort).",
+    "source_url": "https://cwiki.apache.org/confluence/spaces/ZOOKEEPER/pages/55153140/ZooKeeper+SSL+User+Guide",
+    "confidence": "medium",
+    "notes": "Example value from the ZooKeeper SSL user guide; no default."
+  },
+  {
+    "id": "zookeeper-adminserver",
+    "product": "Apache ZooKeeper",
+    "function": "admin-ui",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8080
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Embedded Jetty AdminServer (HTTP four-letter-word commands).",
+    "source_url": "https://zookeeper.apache.org/doc/current/zookeeperAdmin",
+    "confidence": "high",
+    "notes": "Enabled by default on 0.0.0.0:8080, unauthenticated HTTP; restrict or disable (admin.enableServer=false)."
+  },
+  {
+    "id": "rabbitmq-amqp",
+    "product": "RabbitMQ",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 5672
+      },
+      {
+        "proto": "tcp",
+        "port": 5671
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "AMQP 0-9-1 and AMQP 1.0 clients, plain and TLS.",
+    "source_url": "https://www.rabbitmq.com/docs/networking",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "rabbitmq-stream",
+    "product": "RabbitMQ",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 5552
+      },
+      {
+        "proto": "tcp",
+        "port": 5551
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "RabbitMQ Stream protocol clients, plain and TLS.",
+    "source_url": "https://www.rabbitmq.com/docs/networking",
+    "confidence": "high",
+    "notes": "Only with the stream plugin."
+  },
+  {
+    "id": "rabbitmq-stream-replication",
+    "product": "RabbitMQ",
+    "function": "replication",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 6000,
+        "to_port": 6500
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Stream replication between cluster nodes.",
+    "source_url": "https://www.rabbitmq.com/docs/networking",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "rabbitmq-epmd",
+    "product": "RabbitMQ",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 4369
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "epmd peer discovery for nodes and CLI tools.",
+    "source_url": "https://www.rabbitmq.com/docs/networking",
+    "confidence": "high",
+    "notes": "Keep private."
+  },
+  {
+    "id": "rabbitmq-dist",
+    "product": "RabbitMQ",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 25672
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Erlang distribution: inter-node and CLI communication.",
+    "source_url": "https://www.rabbitmq.com/docs/networking",
+    "confidence": "high",
+    "notes": "AMQP port + 20000. Keep private."
+  },
+  {
+    "id": "rabbitmq-cli",
+    "product": "RabbitMQ",
+    "function": "admin",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 35672,
+        "to_port": 35682
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "CLI tool client port range for connecting to nodes.",
+    "source_url": "https://www.rabbitmq.com/docs/networking",
+    "confidence": "high",
+    "notes": "Distribution port + 10000 .. +10010."
+  },
+  {
+    "id": "rabbitmq-management",
+    "product": "RabbitMQ",
+    "function": "admin-ui",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 15672
+      },
+      {
+        "proto": "tcp",
+        "port": 15671
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Management UI and HTTP API, plain and TLS.",
+    "source_url": "https://www.rabbitmq.com/docs/networking",
+    "confidence": "high",
+    "notes": "Only with the management plugin."
+  },
+  {
+    "id": "rabbitmq-stomp",
+    "product": "RabbitMQ",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 61613
+      },
+      {
+        "proto": "tcp",
+        "port": 61614
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "STOMP clients, plain and TLS.",
+    "source_url": "https://www.rabbitmq.com/docs/networking",
+    "confidence": "high",
+    "notes": "Only with the STOMP plugin."
+  },
+  {
+    "id": "rabbitmq-mqtt",
+    "product": "RabbitMQ",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 1883
+      },
+      {
+        "proto": "tcp",
+        "port": 8883
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "MQTT clients, plain and TLS.",
+    "source_url": "https://www.rabbitmq.com/docs/networking",
+    "confidence": "high",
+    "notes": "Only with the MQTT plugin."
+  },
+  {
+    "id": "rabbitmq-websockets",
+    "product": "RabbitMQ",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 15674
+      },
+      {
+        "proto": "tcp",
+        "port": 15675
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "STOMP-over-WebSockets (15674) and MQTT-over-WebSockets (15675).",
+    "source_url": "https://www.rabbitmq.com/docs/networking",
+    "confidence": "high",
+    "notes": "Web STOMP / Web MQTT plugins."
+  },
+  {
+    "id": "rabbitmq-prometheus",
+    "product": "RabbitMQ",
+    "function": "metrics",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 15692
+      },
+      {
+        "proto": "tcp",
+        "port": 15691
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Prometheus metrics, plain and TLS.",
+    "source_url": "https://www.rabbitmq.com/docs/networking",
+    "confidence": "high",
+    "notes": "Prometheus plugin."
+  },
+  {
+    "id": "activemq-openwire",
+    "product": "Apache ActiveMQ Classic",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 61616
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "OpenWire transport connector (JMS clients, network of brokers).",
+    "source_url": "https://raw.githubusercontent.com/apache/activemq/activemq-6.2.10/assembly/src/release/conf/activemq.xml",
+    "confidence": "high",
+    "notes": "Only connector enabled by default in ActiveMQ 6.2.x."
+  },
+  {
+    "id": "activemq-other-protocols",
+    "product": "Apache ActiveMQ Classic",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 5672
+      },
+      {
+        "proto": "tcp",
+        "port": 61613
+      },
+      {
+        "proto": "tcp",
+        "port": 1883
+      },
+      {
+        "proto": "tcp",
+        "port": 61614
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "AMQP (5672), STOMP (61613), MQTT (1883) and WebSocket (61614) transport connectors.",
+    "source_url": "https://activemq.apache.org/components/classic/documentation/xml-configuration",
+    "confidence": "high",
+    "notes": "Enabled in the 5.x default activemq.xml; COMMENTED OUT (disabled) by default in 6.2.10 to reduce attack surface."
+  },
+  {
+    "id": "activemq-web-console",
+    "product": "Apache ActiveMQ Classic",
+    "function": "admin-ui",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8161
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Jetty-based web console, REST and Ajax APIs.",
+    "source_url": "https://activemq.apache.org/components/classic/documentation/web-console",
+    "confidence": "high",
+    "notes": "SSL connector example in jetty.xml uses 8162 (not enabled by default)."
+  },
+  {
+    "id": "activemq-artemis",
+    "product": "Apache ActiveMQ Artemis",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 61616
+      },
+      {
+        "proto": "tcp",
+        "port": 5672
+      },
+      {
+        "proto": "tcp",
+        "port": 61613
+      },
+      {
+        "proto": "tcp",
+        "port": 5445
+      },
+      {
+        "proto": "tcp",
+        "port": 1883
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Artemis acceptors: multi-protocol 61616, AMQP 5672, STOMP 61613, HornetQ 5445, MQTT 1883.",
+    "source_url": "https://artemis.apache.org/components/artemis/migration-documentation/connectors.html",
+    "confidence": "high",
+    "notes": "61616 accepts CORE, AMQP, STOMP, HORNETQ, MQTT and OPENWIRE. Web console on 8161 (artemis_server)."
+  },
+  {
+    "id": "activemq-artemis-console",
+    "product": "Apache ActiveMQ Artemis",
+    "function": "admin-ui",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8161
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Artemis embedded web server / management console.",
+    "source_url": "https://artemis.apache.org/components/artemis/documentation/latest/using-server.html",
+    "confidence": "high",
+    "notes": "Binds localhost by default (--http-host)."
+  },
+  {
+    "id": "ibm-mq-listener",
+    "product": "IBM MQ",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 1414
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "IBM MQ queue manager TCP listener for client and channel connections.",
+    "source_url": "https://www.ibm.com/docs/en/ibm-mq/9.4.x?topic=qmini-tcp-stanza-file",
+    "confidence": "high",
+    "notes": "Well-known IBM MQ port; additional queue managers on the same host need other ports (often 1415+)."
+  },
+  {
+    "id": "nats-client",
+    "product": "NATS Server",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 4222
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "NATS client connections.",
+    "source_url": "https://docs.nats.io/running-a-nats-service/nats_docker",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "nats-cluster",
+    "product": "NATS Server",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 6222
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Cluster route connections between NATS servers.",
+    "source_url": "https://docs.nats.io/reference/config/cluster",
+    "confidence": "high",
+    "notes": "Route traffic is trusted; keep private."
+  },
+  {
+    "id": "nats-monitoring",
+    "product": "NATS Server",
+    "function": "metrics",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8222
+      }
+    ],
+    "default_or_convention": "convention",
+    "description_en": "HTTP monitoring endpoints (/varz, /connz, /healthz).",
+    "source_url": "https://docs.nats.io/running-a-nats-service/nats_admin/monitoring",
+    "confidence": "high",
+    "notes": "Off unless http_port/-m is set; 8222 is the conventional port. Unauthenticated."
+  },
+  {
+    "id": "nats-leafnode",
+    "product": "NATS Server",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 7422
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Leaf node connections from edge servers to hub.",
+    "source_url": "https://docs.nats.io/running-a-nats-service/configuration/leafnodes",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "mqtt",
+    "product": "MQTT (any broker)",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 1883
+      },
+      {
+        "proto": "tcp",
+        "port": 8883
+      }
+    ],
+    "default_or_convention": "convention",
+    "description_en": "MQTT (1883) and MQTT over TLS (8883) IANA-registered ports.",
+    "source_url": "https://www.iana.org/assignments/service-names-port-numbers?search=mqtt",
+    "confidence": "high",
+    "notes": "IANA registers tcp and udp, but MQTT runs over TCP; UDP is only relevant for MQTT-SN gateways."
+  },
+  {
+    "id": "pulsar-binary",
+    "product": "Apache Pulsar",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 6650
+      },
+      {
+        "proto": "tcp",
+        "port": 6651
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Pulsar binary protocol (6650) and TLS (6651).",
+    "source_url": "https://pulsar.apache.org/docs/2.10.x/reference-configuration/",
+    "confidence": "high",
+    "notes": "Current broker.conf leaves brokerServicePortTls empty, i.e. TLS disabled unless set."
+  },
+  {
+    "id": "pulsar-http",
+    "product": "Apache Pulsar",
+    "function": "admin",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8080
+      },
+      {
+        "proto": "tcp",
+        "port": 8443
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Pulsar broker HTTP admin/REST (8080) and HTTPS (8443).",
+    "source_url": "https://pulsar.apache.org/docs/2.10.x/reference-configuration/",
+    "confidence": "high",
+    "notes": "Also used for topic lookup by clients."
+  },
+  {
+    "id": "pulsar-bookkeeper",
+    "product": "Apache BookKeeper (Pulsar)",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 3181
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "BookKeeper bookie port used by brokers for message storage.",
+    "source_url": "https://bookkeeper.apache.org/docs/reference/config/",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "hdfs-namenode-rpc",
+    "product": "Apache Hadoop HDFS",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8020
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "NameNode client RPC (fs.defaultFS / dfs.namenode.rpc-address).",
+    "source_url": "https://github.com/apache/hadoop/blob/trunk/hadoop-hdfs-project/hadoop-hdfs/src/main/resources/hdfs-default.xml",
+    "confidence": "high",
+    "notes": "hdfs-default.xml: 'The NameNode's default RPC port is 8020.' HDFS-9427 briefly moved it to 9820 in 3.0.0-alpha; current docs say 8020."
+  },
+  {
+    "id": "hdfs-namenode-rpc-9000",
+    "product": "Apache Hadoop HDFS",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9000
+      }
+    ],
+    "default_or_convention": "convention",
+    "description_en": "NameNode RPC port used by the single-node setup guide (hdfs://localhost:9000).",
+    "source_url": "https://hadoop.apache.org/docs/current/hadoop-project-dist/hadoop-common/SingleCluster.html",
+    "confidence": "high",
+    "notes": "Convention from the pseudo-distributed tutorial, not a default. Collides with ClickHouse native port."
+  },
+  {
+    "id": "hdfs-namenode-http",
+    "product": "Apache Hadoop HDFS",
+    "function": "admin-ui",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9870
+      },
+      {
+        "proto": "tcp",
+        "port": 9871
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "NameNode web UI and WebHDFS over HTTP (9870) / HTTPS (9871).",
+    "source_url": "https://github.com/apache/hadoop/blob/trunk/hadoop-hdfs-project/hadoop-hdfs/src/main/resources/hdfs-default.xml",
+    "confidence": "high",
+    "notes": "Hadoop 2.x used 50070/50470."
+  },
+  {
+    "id": "hdfs-secondary-namenode",
+    "product": "Apache Hadoop HDFS",
+    "function": "admin-ui",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9868
+      },
+      {
+        "proto": "tcp",
+        "port": 9869
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Secondary NameNode HTTP / HTTPS.",
+    "source_url": "https://github.com/apache/hadoop/blob/trunk/hadoop-hdfs-project/hadoop-hdfs/src/main/resources/hdfs-default.xml",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "hdfs-datanode-data",
+    "product": "Apache Hadoop HDFS",
+    "function": "data",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9866
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "DataNode block data transfer (clients and other DataNodes).",
+    "source_url": "https://github.com/apache/hadoop/blob/trunk/hadoop-hdfs-project/hadoop-hdfs/src/main/resources/hdfs-default.xml",
+    "confidence": "high",
+    "notes": "Secure clusters may use privileged port 1004 instead."
+  },
+  {
+    "id": "hdfs-datanode-http",
+    "product": "Apache Hadoop HDFS",
+    "function": "admin-ui",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9864
+      },
+      {
+        "proto": "tcp",
+        "port": 9865
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "DataNode HTTP / HTTPS (WebHDFS redirects, status).",
+    "source_url": "https://github.com/apache/hadoop/blob/trunk/hadoop-hdfs-project/hadoop-hdfs/src/main/resources/hdfs-default.xml",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "hdfs-datanode-ipc",
+    "product": "Apache Hadoop HDFS",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9867
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "DataNode IPC server (metadata operations).",
+    "source_url": "https://github.com/apache/hadoop/blob/trunk/hadoop-hdfs-project/hadoop-hdfs/src/main/resources/hdfs-default.xml",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "hdfs-journalnode",
+    "product": "Apache Hadoop HDFS",
+    "function": "replication",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8485
+      },
+      {
+        "proto": "tcp",
+        "port": 8480
+      },
+      {
+        "proto": "tcp",
+        "port": 8481
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "JournalNode RPC (8485) and HTTP/HTTPS (8480/8481) for NameNode HA edit-log sharing.",
+    "source_url": "https://docs.cloudera.com/cdpdc/7.0/installation/topics/cdpdc-ports-used-by-runtime.html",
+    "confidence": "medium",
+    "notes": "Values confirmed via the Cloudera (vendor distribution) CDP 7.0 port list, not the Apache hdfs-default page read in this session."
+  },
+  {
+    "id": "yarn-rm-client",
+    "product": "Apache Hadoop YARN",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8032
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "ResourceManager applications-manager interface for client job submission (yarn.resourcemanager.address).",
+    "source_url": "https://hadoop.apache.org/docs/current/hadoop-yarn/hadoop-yarn-common/yarn-default.xml",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "yarn-rm-cluster",
+    "product": "Apache Hadoop YARN",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8030
+      },
+      {
+        "proto": "tcp",
+        "port": 8031
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "ResourceManager scheduler interface for ApplicationMasters (8030) and resource tracker for NodeManagers (8031).",
+    "source_url": "https://hadoop.apache.org/docs/current/hadoop-yarn/hadoop-yarn-common/yarn-default.xml",
+    "confidence": "high",
+    "notes": "Sources are AMs/NMs inside the cluster, not end users."
+  },
+  {
+    "id": "yarn-rm-admin",
+    "product": "Apache Hadoop YARN",
+    "function": "admin",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8033
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "ResourceManager admin interface (yarn rmadmin).",
+    "source_url": "https://hadoop.apache.org/docs/current/hadoop-yarn/hadoop-yarn-common/yarn-default.xml",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "yarn-resourcemanager-ui",
+    "product": "Apache Hadoop YARN",
+    "function": "admin-ui",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8088
+      },
+      {
+        "proto": "tcp",
+        "port": 8090
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "ResourceManager web UI / REST over HTTP (8088) and HTTPS (8090).",
+    "source_url": "https://hadoop.apache.org/docs/current/hadoop-yarn/hadoop-yarn-common/yarn-default.xml",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "yarn-nodemanager-ui",
+    "product": "Apache Hadoop YARN",
+    "function": "admin-ui",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8042
+      },
+      {
+        "proto": "tcp",
+        "port": 8044
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "NodeManager web UI HTTP (8042) and HTTPS (8044).",
+    "source_url": "https://hadoop.apache.org/docs/current/hadoop-yarn/hadoop-yarn-common/yarn-default.xml",
+    "confidence": "high",
+    "notes": "NodeManager container-manager RPC (yarn.nodemanager.address) is ephemeral (port 0) by default; localizer 8040."
+  },
+  {
+    "id": "yarn-timeline",
+    "product": "Apache Hadoop YARN",
+    "function": "admin",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 10200
+      },
+      {
+        "proto": "tcp",
+        "port": 8188
+      },
+      {
+        "proto": "tcp",
+        "port": 8190
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Timeline service RPC (10200) and web HTTP/HTTPS (8188/8190).",
+    "source_url": "https://hadoop.apache.org/docs/current/hadoop-yarn/hadoop-yarn-common/yarn-default.xml",
+    "confidence": "high",
+    "notes": "Disabled by default."
+  },
+  {
+    "id": "mapreduce-jobhistory-ui",
+    "product": "Apache Hadoop MapReduce",
+    "function": "admin-ui",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 19888
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "MapReduce JobHistory Server web UI.",
+    "source_url": "https://hadoop.apache.org/docs/current/hadoop-project-dist/hadoop-common/ClusterSetup.html",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "spark-standalone-master",
+    "product": "Apache Spark (standalone)",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 7077
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Standalone master port for drivers and workers.",
+    "source_url": "https://spark.apache.org/docs/latest/security.html",
+    "confidence": "high",
+    "notes": "Workers use random ports unless SPARK_WORKER_PORT is set."
+  },
+  {
+    "id": "spark-standalone-ui",
+    "product": "Apache Spark (standalone)",
+    "function": "admin-ui",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8080
+      },
+      {
+        "proto": "tcp",
+        "port": 8081
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Standalone master web UI (8080) and worker web UI (8081).",
+    "source_url": "https://spark.apache.org/docs/latest/security.html",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "spark-rest-submission",
+    "product": "Apache Spark (standalone)",
+    "function": "admin",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 6066
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "REST submission server on the standalone master.",
+    "source_url": "https://spark.apache.org/docs/latest/security.html",
+    "confidence": "high",
+    "notes": "spark.master.rest.enabled controls it; no authentication - restrict."
+  },
+  {
+    "id": "spark-app-ui",
+    "product": "Apache Spark",
+    "function": "admin-ui",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 4040
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Per-application (driver) web UI.",
+    "source_url": "https://spark.apache.org/docs/latest/security.html",
+    "confidence": "high",
+    "notes": "Increments 4041, 4042... when several drivers share a host."
+  },
+  {
+    "id": "spark-history-server",
+    "product": "Apache Spark",
+    "function": "admin-ui",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 18080
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Spark History Server web UI.",
+    "source_url": "https://spark.apache.org/docs/latest/security.html",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "spark-shuffle-service",
+    "product": "Apache Spark",
+    "function": "data",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 7337
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "External shuffle service.",
+    "source_url": "https://spark.apache.org/docs/latest/configuration.html",
+    "confidence": "high",
+    "notes": "Driver and block manager ports are random unless pinned (spark.driver.port, spark.blockManager.port)."
+  },
+  {
+    "id": "hive-server2",
+    "product": "Apache Hive",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 10000
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "HiveServer2 Thrift (JDBC/ODBC) interface.",
+    "source_url": "https://hive.apache.org/docs/latest/user/configuration-properties/",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "hive-server2-webui",
+    "product": "Apache Hive",
+    "function": "admin-ui",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 10002
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "HiveServer2 web UI.",
+    "source_url": "https://hive.apache.org/docs/latest/user/configuration-properties/",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "hive-metastore",
+    "product": "Apache Hive",
+    "function": "metadata",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9083
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Hive Metastore Thrift service used by Hive, Spark, Trino, Impala.",
+    "source_url": "https://hive.apache.org/docs/latest/user/configuration-properties/",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "hbase-master",
+    "product": "Apache HBase",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 16000
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "HBase Master RPC.",
+    "source_url": "https://hbase.apache.org/docs/configuration/default",
+    "confidence": "high",
+    "notes": "Clients locate regions via ZooKeeper (2181)."
+  },
+  {
+    "id": "hbase-master-ui",
+    "product": "Apache HBase",
+    "function": "admin-ui",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 16010
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "HBase Master web UI.",
+    "source_url": "https://hbase.apache.org/docs/configuration/default",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "hbase-regionserver",
+    "product": "Apache HBase",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 16020
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "HBase RegionServer RPC (client reads/writes).",
+    "source_url": "https://hbase.apache.org/docs/configuration/default",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "hbase-regionserver-ui",
+    "product": "Apache HBase",
+    "function": "admin-ui",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 16030
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "HBase RegionServer web UI.",
+    "source_url": "https://hbase.apache.org/docs/configuration/default",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "hbase-rest-thrift",
+    "product": "Apache HBase",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8080
+      },
+      {
+        "proto": "tcp",
+        "port": 9090
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Optional HBase REST gateway (8080) and Thrift gateway (9090) APIs.",
+    "source_url": "https://docs.cloudera.com/cdp-private-cloud-base/7.1.9/installation/topics/cdpdc-ports-used-by-runtime.html",
+    "confidence": "medium",
+    "notes": "Not started by default. Cloudera Manager moves REST to 20550 because 8080 is crowded. Source is a vendor (Cloudera) port list."
+  },
+  {
+    "id": "hbase-rest-thrift-ui",
+    "product": "Apache HBase",
+    "function": "admin-ui",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8085
+      },
+      {
+        "proto": "tcp",
+        "port": 9095
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Web UIs of the optional HBase REST (8085) and Thrift (9095) gateways.",
+    "source_url": "https://docs.cloudera.com/cdp-private-cloud-base/7.1.9/installation/topics/cdpdc-ports-used-by-runtime.html",
+    "confidence": "medium",
+    "notes": "Source is a vendor (Cloudera) port list."
+  },
+  {
+    "id": "trino-http",
+    "product": "Trino / Presto",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8080
+      },
+      {
+        "proto": "tcp",
+        "port": 8443
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Trino coordinator/worker HTTP (8080) and HTTPS (8443) for clients and internal communication.",
+    "source_url": "https://trino.io/docs/current/admin/properties-http-server.html",
+    "confidence": "high",
+    "notes": "HTTPS disabled by default. PrestoDB also uses http-server.http.port=8080 in its deployment guide."
+  },
+  {
+    "id": "db2-instance",
+    "product": "IBM Db2 LUW",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 50000
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Db2 instance TCP/IP listener (SVCENAME) for the default instance created by the installer.",
+    "source_url": "https://www.ibm.com/docs/en/sim/7.0.2?topic=configuration-determining-correct-service-listening-port-service-name",
+    "confidence": "high",
+    "notes": "The svcename parameter itself defaults to null; the installer assigns 50000 to the default instance (migrations may use 60000). HADR uses hadr_local_svc (no default). SAP systems on Db2 use 5912 instead (see sap-db2-communication)."
+  },
+  {
+    "id": "db2-ssl",
+    "product": "IBM Db2 LUW",
+    "function": "client-tls",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 50001
+      }
+    ],
+    "default_or_convention": "convention",
+    "description_en": "Db2 TLS listener (SSL_SVCENAME).",
+    "source_url": "https://www.ibm.com/docs/en/db2-warehouse?topic=security-connecting-db2-through-ssl",
+    "confidence": "medium",
+    "notes": "ssl_svcename has no default; Db2 Warehouse uses 50001, IBM's LUW TLS examples use 25001."
+  },
+  {
+    "id": "sap-db2-communication",
+    "product": "SAP on IBM Db2 LUW",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 5912
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Db2 communication port proposed by SAP Software Provisioning Manager for SAP systems.",
+    "source_url": "https://help.sap.com/docs/SLTOOLSET/d7dfdcbeb0d14de9a17c7e07ecb08565/fa3f4554f82b1d5de10000000a44538d.html",
+    "confidence": "high",
+    "notes": "SWPM 'always proposes 5912'. SAP admin guide example uses 6912 for an SSL port. Partitioned DBs also need an FCM port range (first/last port)."
+  },
+  {
+    "id": "sap-dispatcher",
+    "product": "SAP NetWeaver AS ABAP",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 3200,
+        "to_port": 3299
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "SAP dispatcher (sapdp<NN>) for SAP GUI.",
+    "source_url": "https://help.sap.com/docs/Security/575a9f0e56f34c6e8138439eefc32b16/616a3c0b1cc748238de9c0341b15c63c.html",
+    "confidence": "high",
+    "notes": "Template: <NN> = SAP instance number 00-99. Port 32<NN>; instance 00 = 3200. Open only the ports of instances that exist."
+  },
+  {
+    "id": "sap-gateway",
+    "product": "SAP NetWeaver AS ABAP/Java",
+    "function": "rfc",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 3300,
+        "to_port": 3399
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "SAP gateway (sapgw<NN>) for RFC/CPI-C.",
+    "source_url": "https://help.sap.com/docs/Security/575a9f0e56f34c6e8138439eefc32b16/616a3c0b1cc748238de9c0341b15c63c.html",
+    "confidence": "high",
+    "notes": "Template: <NN> = SAP instance number 00-99. Port 33<NN>; instance 00 = 3300. Standalone enqueue replication (<=7.0) also used 33<NN>."
+  },
+  {
+    "id": "sap-gateway-secure",
+    "product": "SAP NetWeaver AS ABAP/Java",
+    "function": "rfc-tls",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 4800,
+        "to_port": 4899
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "SNC-secured SAP gateway (sapgw<NN>s).",
+    "source_url": "https://help.sap.com/docs/Security/575a9f0e56f34c6e8138439eefc32b16/616a3c0b1cc748238de9c0341b15c63c.html",
+    "confidence": "high",
+    "notes": "Template: <NN> = SAP instance number 00-99. Port 48<NN>; instance 00 = 4800."
+  },
+  {
+    "id": "sap-message-server",
+    "product": "SAP NetWeaver",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 3600,
+        "to_port": 3699
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "SAP message server (sapms<SID>) used by application servers and logon load balancing.",
+    "source_url": "https://help.sap.com/docs/SAP_NETWEAVER_701/6f3c4a7b6c4b1014a618b83e6fade755/4ec26cdc58e968b9e10000000a42189e.html",
+    "confidence": "high",
+    "notes": "Template: <NN> = SAP instance number 00-99. Port 36<NN> of the (A)SCS instance; instance 00 = 3600, but (A)SCS is often instance 01 -> 3601."
+  },
+  {
+    "id": "sap-message-server-http",
+    "product": "SAP NetWeaver",
+    "function": "admin",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8100,
+        "to_port": 8199
+      },
+      {
+        "proto": "tcp",
+        "port": 44400,
+        "to_port": 44499
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Message server HTTP (81<NN>) and HTTPS (444<NN>).",
+    "source_url": "https://help.sap.com/docs/Security/575a9f0e56f34c6e8138439eefc32b16/616a3c0b1cc748238de9c0341b15c63c.html",
+    "confidence": "high",
+    "notes": "Template: <NN> = SAP instance number 00-99. Instance 00 = 8100 / 44400. HTTPS not active by default."
+  },
+  {
+    "id": "sap-icm-http",
+    "product": "SAP NetWeaver ICM",
+    "function": "web",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8000,
+        "to_port": 8099
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Internet Communication Manager HTTP (Web GUI, Fiori, web services).",
+    "source_url": "https://help.sap.com/docs/Security/575a9f0e56f34c6e8138439eefc32b16/616a3c0b1cc748238de9c0341b15c63c.html",
+    "confidence": "high",
+    "notes": "Template: <NN> = SAP instance number 00-99. Port 80<NN>; instance 00 = 8000. May be reconfigured to 80."
+  },
+  {
+    "id": "sap-icm-https",
+    "product": "SAP NetWeaver ICM",
+    "function": "web-tls",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 44300,
+        "to_port": 44399
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Internet Communication Manager HTTPS.",
+    "source_url": "https://help.sap.com/docs/Security/575a9f0e56f34c6e8138439eefc32b16/616a3c0b1cc748238de9c0341b15c63c.html",
+    "confidence": "high",
+    "notes": "Template: <NN> = SAP instance number 00-99. Port 443<NN>; instance 00 = 44300. Not active by default (must be configured)."
+  },
+  {
+    "id": "sap-enqueue",
+    "product": "SAP NetWeaver (ASCS)",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 3900,
+        "to_port": 3999
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Standalone enqueue server (39<NN>).",
+    "source_url": "https://help.sap.com/docs/Security/575a9f0e56f34c6e8138439eefc32b16/616a3c0b1cc748238de9c0341b15c63c.html",
+    "confidence": "medium",
+    "notes": "Template: <NN> = SAP instance number 00-99. Port 39<NN>."
+  },
+  {
+    "id": "sap-start-service",
+    "product": "SAP Start Service (sapstartsrv)",
+    "function": "admin",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 50013
+      },
+      {
+        "proto": "tcp",
+        "port": 50014
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "sapcontrol SOAP web service over HTTP (5<NN>13) and HTTPS (5<NN>14); instance 00 values shown.",
+    "source_url": "https://help.sap.com/docs/Security/575a9f0e56f34c6e8138439eefc32b16/616a3c0b1cc748238de9c0341b15c63c.html",
+    "confidence": "high",
+    "notes": "SPARSE TEMPLATE: 5<NN>13 / 5<NN>14 = only two ports per instance across 50013..59914. Do NOT encode as a contiguous range. (A)SCS default instance 01 -> 50113/50114."
+  },
+  {
+    "id": "sap-as-java-http",
+    "product": "SAP NetWeaver AS Java",
+    "function": "web",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 50000
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "AS Java HTTP (5<NN>00); instance 00 value shown.",
+    "source_url": "https://help.sap.com/docs/Security/575a9f0e56f34c6e8138439eefc32b16/616a3c0b1cc748238de9c0341b15c63c.html",
+    "confidence": "medium",
+    "notes": "SPARSE TEMPLATE 5<NN>00 (50000..59900 step 100); HTTPS 5<NN>01. Seen in SAP port tables (third-party copies); NOTE collision: 50000 is also the Db2 default instance port."
+  },
+  {
+    "id": "saprouter",
+    "product": "SAProuter",
+    "function": "proxy",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 3299
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "SAProuter application-level gateway.",
+    "source_url": "https://help.sap.com/docs/Security/575a9f0e56f34c6e8138439eefc32b16/616a3c0b1cc748238de9c0341b15c63c.html",
+    "confidence": "high",
+    "notes": "niping test tool uses 3298."
+  },
+  {
+    "id": "sap-host-agent",
+    "product": "SAP Host Agent",
+    "function": "admin",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 1128
+      },
+      {
+        "proto": "tcp",
+        "port": 1129
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "SAP Host Agent SOAP over HTTP (1128) and HTTPS (1129).",
+    "source_url": "https://help.sap.com/docs/Security/575a9f0e56f34c6e8138439eefc32b16/616a3c0b1cc748238de9c0341b15c63c.html",
+    "confidence": "high",
+    "notes": "Fixed ports, also used by HANA landscapes."
+  },
+  {
+    "id": "hana-systemdb-sql",
+    "product": "SAP HANA",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 30013
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "SYSTEMDB SQL port (3<NN>13); instance 00 value shown.",
+    "source_url": "https://help.sap.com/docs/SAP_HANA_PLATFORM/6b94445c94ae495c83a19646e7c3fd56/440f6efe693d4b82ade2d8b182eb1efb.html",
+    "confidence": "high",
+    "notes": "SPARSE TEMPLATE 3<NN>xx: replace NN with the HANA instance number; do NOT encode the whole 30000-39999 span as one range. Clients can connect via 3<NN>13 with DATABASENAME to be redirected to a tenant. SYSTEMDB internal 3<NN>01, HTTP (XS classic) 3<NN>14."
+  },
+  {
+    "id": "hana-systemdb-sql-restricted",
+    "product": "SAP HANA",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 30017
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "SYSTEMDB SQL port used when restricted SQL access is enabled (3<NN>17).",
+    "source_url": "https://help.sap.com/docs/SAP_HANA_PLATFORM/6b94445c94ae495c83a19646e7c3fd56/440f6efe693d4b82ade2d8b182eb1efb.html",
+    "confidence": "high",
+    "notes": "SPARSE TEMPLATE 3<NN>xx: replace NN with the HANA instance number; do NOT encode the whole 30000-39999 span as one range. Only active with restricted SQL access."
+  },
+  {
+    "id": "hana-first-tenant-sql",
+    "product": "SAP HANA",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 30015
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "SQL port of the initial tenant created at install / converted single-container DB (3<NN>15).",
+    "source_url": "https://help.sap.com/docs/SAP_HANA_PLATFORM/6b94445c94ae495c83a19646e7c3fd56/440f6efe693d4b82ade2d8b182eb1efb.html",
+    "confidence": "high",
+    "notes": "SPARSE TEMPLATE 3<NN>xx: replace NN with the HANA instance number; do NOT encode the whole 30000-39999 span as one range. Same tenant: internal 3<NN>03, HTTP via XS classic 3<NN>08."
+  },
+  {
+    "id": "hana-additional-tenants",
+    "product": "SAP HANA",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 30040,
+        "to_port": 30099
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Port range auto-assigned to additional tenant databases (3 ports each: internal, SQL, HTTP).",
+    "source_url": "https://help.sap.com/docs/SAP_HANA_PLATFORM/6b94445c94ae495c83a19646e7c3fd56/440f6efe693d4b82ade2d8b182eb1efb.html",
+    "confidence": "high",
+    "notes": "Instance 00 range shown; per instance it is 3<NN>40-3<NN>99 (20 tenants). Reserved extra instance numbers extend it. Query M_SERVICES for actual ports."
+  },
+  {
+    "id": "hana-system-replication",
+    "product": "SAP HANA",
+    "function": "replication",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 40001,
+        "to_port": 40099
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "System replication channels: service ports + 10000 (4<NN>xx).",
+    "source_url": "https://help.sap.com/docs/SAP_HANA_PLATFORM/6b94445c94ae495c83a19646e7c3fd56/86267e1ed56940bb8e4a45557cee0e43.html",
+    "confidence": "medium",
+    "notes": "Doc states a port offset of 10000 is reserved for system replication. Instance 00 range shown (covers 4<NN>01/03/07 and tenant 4<NN>40-99). Between primary and secondary sites only."
+  },
+  {
+    "id": "teradata",
+    "product": "Teradata Vantage",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 1025
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Teradata database gateway port for SQL connections (DBS_PORT).",
+    "source_url": "https://downloads.teradata.com/doc/connectivity/jdbc/reference/current/jdbcug_chapter_2.html",
+    "confidence": "high",
+    "notes": "Non-HTTPS default; HTTPS connections use HTTPS_PORT."
+  },
+  {
+    "id": "sap-ase",
+    "product": "SAP ASE (Sybase)",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 5000
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "SAP Adaptive Server Enterprise dataserver listener (interfaces/sql.ini).",
+    "source_url": "https://help.sap.com/doc/603f92c2b52147d5a4ab14df775787ad/16.0.0.0/en-US/SAP_ASE_Installation_Guide_Linux_en.pdf",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "sap-ase-backup",
+    "product": "SAP ASE (Sybase)",
+    "function": "admin",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 5001
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "SAP ASE Backup Server.",
+    "source_url": "https://infocenter.sybase.com/help/topic/com.sybase.infocenter.dc38421.1600/doc/pdf/aseconfigwin.pdf",
+    "confidence": "high",
+    "notes": "XP Server and Job Scheduler use further site-chosen ports."
+  },
+  {
+    "id": "informix",
+    "product": "IBM / HCL Informix",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 9088
+      },
+      {
+        "proto": "tcp",
+        "port": 9089
+      }
+    ],
+    "default_or_convention": "convention",
+    "description_en": "Informix SQL interface sqlexec (9088) and encrypted sqlexec-ssl (9089).",
+    "source_url": "https://help.hcl-software.com/hclinformix/15.0/admin/ids_admin_0159.html",
+    "confidence": "high",
+    "notes": "IANA-assigned names in sqlhosts.std; existing installations may use other service ports. DRDA listeners are separate."
+  },
+  {
+    "id": "firebird",
+    "product": "Firebird",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 3050
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Firebird server listener (RemoteServicePort / gds_db).",
+    "source_url": "https://firebirdsql.org/docs/html/en/refdocs/fbconf/firebird-configuration-reference.html",
+    "confidence": "high",
+    "notes": "Event notifications use RemoteAuxPort, random by default (set a fixed port to firewall it)."
+  },
+  {
+    "id": "cockroachdb-sql-rpc",
+    "product": "CockroachDB",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 26257
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "SQL clients and inter-node RPC on --listen-addr.",
+    "source_url": "https://www.cockroachlabs.com/docs/stable/cockroach-start",
+    "confidence": "high",
+    "notes": "Same port carries node-to-node RPC unless --sql-addr splits SQL onto another port."
+  },
+  {
+    "id": "cockroachdb-console",
+    "product": "CockroachDB",
+    "function": "admin-ui",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8080
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "DB Console HTTP (--http-addr).",
+    "source_url": "https://www.cockroachlabs.com/docs/stable/cockroach-start",
+    "confidence": "high",
+    "notes": ""
+  },
+  {
+    "id": "etcd-client",
+    "product": "etcd",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 2379
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "etcd client API (gRPC/HTTP).",
+    "source_url": "https://etcd.io/docs/v3.5/op-guide/configuration",
+    "confidence": "high",
+    "notes": "IANA-official. Legacy 4001 was used before v2.3."
+  },
+  {
+    "id": "etcd-peer",
+    "product": "etcd",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 2380
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "etcd peer (Raft) communication.",
+    "source_url": "https://etcd.io/docs/v3.5/op-guide/configuration",
+    "confidence": "high",
+    "notes": "Legacy 7001 before v2.3."
+  },
+  {
+    "id": "hazelcast-member",
+    "product": "Hazelcast",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 5701
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Hazelcast member port for member-to-member and client connections.",
+    "source_url": "https://docs.hazelcast.com/hazelcast/5.7/clusters/network-configuration",
+    "confidence": "high",
+    "notes": "auto-increment is on by default with port-count 100, so a member may bind 5701-5801; set port-count to bound the range."
+  },
+  {
+    "id": "hazelcast-multicast",
+    "product": "Hazelcast",
+    "function": "discovery",
+    "ports": [
+      {
+        "proto": "udp",
+        "port": 54327
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Multicast join (group 224.2.2.3, port 54327).",
+    "source_url": "https://docs.hazelcast.org/docs/3.5-EA/manual/html/networkconfiguration.html",
+    "confidence": "low",
+    "notes": "From the 3.5 reference; current versions usually use TCP/IP or cloud discovery. Verify whether multicast is enabled."
+  },
+  {
+    "id": "ignite-discovery",
+    "product": "Apache Ignite",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 47500
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "TcpDiscoverySpi node discovery.",
+    "source_url": "https://ignite.apache.org/docs/latest/clustering/network-configuration",
+    "confidence": "high",
+    "notes": "localPortRange 100 -> may bind 47500-47599; ip finder lists commonly 47500..47509."
+  },
+  {
+    "id": "ignite-communication",
+    "product": "Apache Ignite",
+    "function": "cluster",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 47100
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "TcpCommunicationSpi node-to-node messaging.",
+    "source_url": "https://ignite.apache.org/docs/latest/clustering/network-configuration",
+    "confidence": "high",
+    "notes": "localPortRange 100 -> 47100-47199."
+  },
+  {
+    "id": "ignite-thin-client",
+    "product": "Apache Ignite",
+    "function": "client",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 10800
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Thin client, JDBC and ODBC connector.",
+    "source_url": "https://ignite.apache.org/docs/latest/thin-clients/getting-started-with-thin-clients",
+    "confidence": "high",
+    "notes": "portRange 100."
+  },
+  {
+    "id": "ignite-rest-jmx",
+    "product": "Apache Ignite",
+    "function": "admin",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 8080
+      },
+      {
+        "proto": "tcp",
+        "port": 49112
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "REST API (ignite-rest-http module, 8080) and default JMX port (49112).",
+    "source_url": "https://ignite.apache.org/docs/ignite2/latest/installation/kubernetes/gke-deployment",
+    "confidence": "medium",
+    "notes": "REST only when the module is enabled. control.sh/visor port 11211 is cited only by non-primary sources (not verified)."
+  }
+]

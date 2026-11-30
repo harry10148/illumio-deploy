@@ -1,0 +1,1405 @@
+[
+  {
+    "id": "rfc1918-private",
+    "purpose": "allow/deny building block: IPv4 private-use space (RFC 1918)",
+    "ship": "static",
+    "ip_ranges": [
+      {
+        "from_ip": "10.0.0.0/8",
+        "description": "RFC 1918 private-use"
+      },
+      {
+        "from_ip": "172.16.0.0/12",
+        "description": "RFC 1918 private-use (172.16.0.0-172.31.255.255) - NOT 172.16.0.0/16"
+      },
+      {
+        "from_ip": "192.168.0.0/16",
+        "description": "RFC 1918 private-use"
+      }
+    ],
+    "fqdns": [],
+    "description_en": "RFC 1918 private IPv4 address space (10/8, 172.16/12, 192.168/16).",
+    "source_url": "https://www.rfc-editor.org/rfc/rfc1918#section-3 ; https://www.iana.org/assignments/iana-ipv4-special-registry/",
+    "confidence": "high",
+    "notes": "Common mistake: 172.16.0.0/16 covers only 1/16 of the block; the correct prefix is 172.16.0.0/12 (172.16.0.0-172.31.255.255). Docker's default bridge 172.17.0.0/16 and user networks 172.18-172.31 sit in the /12 and are missed by /16. IPv4 only by design; see private-nonpublic for the dual-stack superset."
+  },
+  {
+    "id": "private-nonpublic",
+    "purpose": "allow/deny building block: all non-public 'internal' unicast incl. CGNAT and IPv6 ULA",
+    "ship": "static",
+    "ip_ranges": [
+      {
+        "from_ip": "10.0.0.0/8",
+        "description": "RFC 1918"
+      },
+      {
+        "from_ip": "172.16.0.0/12",
+        "description": "RFC 1918"
+      },
+      {
+        "from_ip": "192.168.0.0/16",
+        "description": "RFC 1918"
+      },
+      {
+        "from_ip": "100.64.0.0/10",
+        "description": "RFC 6598 Shared Address Space (CGNAT)"
+      },
+      {
+        "from_ip": "fc00::/7",
+        "description": "RFC 4193 IPv6 Unique-Local (ULA)"
+      }
+    ],
+    "fqdns": [],
+    "description_en": "Private-use IPv4 (RFC 1918), shared address space 100.64.0.0/10 (RFC 6598) and IPv6 unique-local fc00::/7 (RFC 4193).",
+    "source_url": "https://www.rfc-editor.org/rfc/rfc6598 ; https://www.rfc-editor.org/rfc/rfc4193 ; https://www.iana.org/assignments/iana-ipv4-special-registry/ ; https://www.iana.org/assignments/iana-ipv6-special-registry/",
+    "confidence": "high",
+    "notes": "Mixes IPv4 and IPv6 in one list. Illumio docs only show the built-in Any list holding both 0.0.0.0/0 and ::/0; mixing in a custom list is not explicitly documented (see review file) - test on target PCE version. 100.64.0.0/10 is carrier space, but enterprises see it as internal (ISP CGN, Tailscale/overlay VPNs, some Kubernetes CNIs), so it is grouped as non-public here. Excludes link-local/loopback on purpose (separate lists)."
+  },
+  {
+    "id": "public-internet",
+    "purpose": "egress-to-internet allow rules (destination); 'from internet' sources",
+    "ship": "static",
+    "ip_ranges": [
+      {
+        "from_ip": "0.0.0.0/0",
+        "description": "all IPv4"
+      },
+      {
+        "from_ip": "2000::/3",
+        "description": "IPv6 global unicast (IANA-allocated space; RFC 4291 section 2.4)"
+      },
+      {
+        "from_ip": "64:ff9b::/96",
+        "description": "NAT64 well-known prefix (RFC 6052) - globally reachable, represents internet IPv4 on IPv6-only hosts"
+      },
+      {
+        "from_ip": "0.0.0.0/8",
+        "description": "RFC 791 'this network'",
+        "exclusion": true
+      },
+      {
+        "from_ip": "10.0.0.0/8",
+        "description": "RFC 1918",
+        "exclusion": true
+      },
+      {
+        "from_ip": "100.64.0.0/10",
+        "description": "RFC 6598 CGNAT",
+        "exclusion": true
+      },
+      {
+        "from_ip": "127.0.0.0/8",
+        "description": "loopback",
+        "exclusion": true
+      },
+      {
+        "from_ip": "169.254.0.0/16",
+        "description": "RFC 3927 link-local (incl. 169.254.169.254 cloud IMDS)",
+        "exclusion": true
+      },
+      {
+        "from_ip": "172.16.0.0/12",
+        "description": "RFC 1918",
+        "exclusion": true
+      },
+      {
+        "from_ip": "192.0.0.0/24",
+        "description": "RFC 6890 IETF protocol assignments (also drops tiny anycast 192.0.0.9/.10, see notes)",
+        "exclusion": true
+      },
+      {
+        "from_ip": "192.0.2.0/24",
+        "description": "RFC 5737 TEST-NET-1",
+        "exclusion": true
+      },
+      {
+        "from_ip": "192.168.0.0/16",
+        "description": "RFC 1918",
+        "exclusion": true
+      },
+      {
+        "from_ip": "198.18.0.0/15",
+        "description": "RFC 2544 benchmarking",
+        "exclusion": true
+      },
+      {
+        "from_ip": "198.51.100.0/24",
+        "description": "RFC 5737 TEST-NET-2",
+        "exclusion": true
+      },
+      {
+        "from_ip": "203.0.113.0/24",
+        "description": "RFC 5737 TEST-NET-3",
+        "exclusion": true
+      },
+      {
+        "from_ip": "192.88.99.0/24",
+        "description": "deprecated 6to4 relay anycast incl. 6a44 192.88.99.2/32 (Globally Reachable=False)",
+        "exclusion": true
+      },
+      {
+        "from_ip": "224.0.0.0/4",
+        "description": "multicast (RFC 5771)",
+        "exclusion": true
+      },
+      {
+        "from_ip": "240.0.0.0/4",
+        "description": "reserved (RFC 1112) incl. 255.255.255.255 limited broadcast",
+        "exclusion": true
+      },
+      {
+        "from_ip": "2001:2::/48",
+        "description": "RFC 5180 benchmarking",
+        "exclusion": true
+      },
+      {
+        "from_ip": "2001:db8::/32",
+        "description": "RFC 3849 documentation",
+        "exclusion": true
+      },
+      {
+        "from_ip": "3fff::/20",
+        "description": "RFC 9637 documentation",
+        "exclusion": true
+      },
+      {
+        "from_ip": "2001:10::/28",
+        "description": "deprecated ORCHID (RFC 4843)",
+        "exclusion": true
+      }
+    ],
+    "fqdns": [],
+    "description_en": "Public internet: all IPv4 minus non-globally-reachable special-purpose blocks; IPv6 global unicast 2000::/3 plus NAT64 64:ff9b::/96 minus documentation/benchmarking.",
+    "source_url": "https://www.iana.org/assignments/iana-ipv4-special-registry/ ; https://www.iana.org/assignments/iana-ipv6-special-registry/ ; https://www.rfc-editor.org/rfc/rfc6890",
+    "confidence": "medium",
+    "notes": "Discriminator = IANA 'Globally Reachable' column. IPv4 exclusions = every special-purpose block marked Globally Reachable=False, plus 192.88.99.0/24 (deprecated 6to4 relay; contains 6a44 192.88.99.2/32), 224/4 multicast and 240/4. Globally reachable special blocks (192.31.196/24 AS112, 192.52.193/24 AMT, 192.175.48/24 AS112) are intentionally kept. 192.0.0.0/24 is excluded whole for simplicity; this also excludes PCP/TURN anycast 192.0.0.9/32 and 192.0.0.10/32 (globally reachable but practically unused). IPv6: includes 2000::/3 instead of ::/0 so loopback, ::ffff:0:0/96, 100::/64, fc00::/7, fe80::/10, ff00::/8, 5f00::/16 SRv6 and unallocated space are out without needing exclusions; equivalent ::/0 variant would need those as exclusions. Teredo 2001::/32 and 6to4 2002::/16 are kept (globally reachable N/A) - deny them with ipv6-transition-tunnels if desired. Confidence medium only because mixing v4/v6 in one custom list and exclusion behaviour in Deny rules are not documented by Illumio (Security_Policy_26_1.pdf documents exclusions for Allow rules only). Alternative: rule-level 'All IPs Except' (KB reports it was added in 26.3.3, cited from Whats_New_Release_Notes_26_1.pdf - version inconsistent, verify)."
+  },
+  {
+    "id": "any-ipv4",
+    "purpose": "IPv4-only 'any' (built-in Any covers both families)",
+    "ship": "static",
+    "ip_ranges": [
+      {
+        "from_ip": "0.0.0.0/0",
+        "description": "all IPv4"
+      }
+    ],
+    "fqdns": [],
+    "description_en": "All IPv4 addresses only.",
+    "source_url": "Security_Policy_26_1.pdf (built-in 'Any (0.0.0.0/0 and ::/0)')",
+    "confidence": "high",
+    "notes": "Use when a rule must not implicitly open IPv6. Note 0.0.0.0/0 (all) differs from 0.0.0.0 (single host) - REST_APIs_26_1.pdf."
+  },
+  {
+    "id": "any-ipv6",
+    "purpose": "IPv6-only 'any'",
+    "ship": "static",
+    "ip_ranges": [
+      {
+        "from_ip": "::/0",
+        "description": "all IPv6"
+      }
+    ],
+    "fqdns": [],
+    "description_en": "All IPv6 addresses only.",
+    "source_url": "Security_Policy_26_1.pdf",
+    "confidence": "high",
+    "notes": "Pair with PCE setting Settings > Security > General IPv6 behaviour (VEN 20.2.0+: allow per policy or block in Full Enforcement only)."
+  },
+  {
+    "id": "loopback",
+    "purpose": "host-internal traffic; deny as source on the wire",
+    "ship": "static",
+    "ip_ranges": [
+      {
+        "from_ip": "127.0.0.0/8",
+        "description": "IPv4 loopback (RFC 1122)"
+      },
+      {
+        "from_ip": "::1",
+        "description": "IPv6 loopback (RFC 4291)"
+      }
+    ],
+    "fqdns": [],
+    "description_en": "IPv4 and IPv6 loopback.",
+    "source_url": "https://www.iana.org/assignments/iana-ipv4-special-registry/ ; https://www.iana.org/assignments/iana-ipv6-special-registry/",
+    "confidence": "high",
+    "notes": "Illumio docs do not state whether loopback is covered by VEN implicit rules; rarely needed in rules. Useful as a martian source in deny rules."
+  },
+  {
+    "id": "link-local",
+    "purpose": "link-local unicast (APIPA, IPv6 NDP/router)",
+    "ship": "static",
+    "ip_ranges": [
+      {
+        "from_ip": "169.254.0.0/16",
+        "description": "RFC 3927 IPv4 link-local"
+      },
+      {
+        "from_ip": "fe80::/10",
+        "description": "RFC 4291 IPv6 link-local unicast"
+      }
+    ],
+    "fqdns": [],
+    "description_en": "IPv4 and IPv6 link-local unicast.",
+    "source_url": "https://www.iana.org/assignments/iana-ipv4-special-registry/ ; https://www.iana.org/assignments/iana-ipv6-special-registry/",
+    "confidence": "high",
+    "notes": "Contains cloud metadata 169.254.169.254 and AWS 169.254.169.123/.253; allowing link-local broadly also allows IMDS. IPv6 needs fe80::/10 for NDP/RA - Illumio docs do not confirm ICMPv6 NDP is implicitly allowed."
+  },
+  {
+    "id": "multicast-all",
+    "purpose": "all multicast (IPv4 224/4, IPv6 ff00::/8)",
+    "ship": "static",
+    "ip_ranges": [
+      {
+        "from_ip": "224.0.0.0/4",
+        "description": "IPv4 multicast 224.0.0.0-239.255.255.255 (RFC 5771)"
+      },
+      {
+        "from_ip": "ff00::/8",
+        "description": "IPv6 multicast (RFC 4291 2.7)"
+      }
+    ],
+    "fqdns": [],
+    "description_en": "All IPv4 and IPv6 multicast.",
+    "source_url": "https://www.iana.org/assignments/multicast-addresses/ ; https://www.iana.org/assignments/ipv6-multicast-addresses/",
+    "confidence": "high",
+    "notes": "Range 224.0.0.0-239.255.255.255 equals 224.0.0.0/4; prefer CIDR form."
+  },
+  {
+    "id": "multicast-link-local-scope",
+    "purpose": "link-local multicast control blocks (never routed)",
+    "ship": "static",
+    "ip_ranges": [
+      {
+        "from_ip": "224.0.0.0/24",
+        "description": "IPv4 Local Network Control Block (RFC 5771)"
+      },
+      {
+        "from_ip": "ff02::/16",
+        "description": "IPv6 link-local scope multicast"
+      }
+    ],
+    "fqdns": [],
+    "description_en": "Link-local-scope multicast: 224.0.0.0/24 and ff02::/16.",
+    "source_url": "https://www.iana.org/assignments/multicast-addresses/ ; https://www.iana.org/assignments/ipv6-multicast-addresses/",
+    "confidence": "high",
+    "notes": "Superset of mDNS/LLMNR/all-nodes/routing-protocol groups. ff02::/16 contains solicited-node ff02::1:ff00:0/104 used by IPv6 NDP."
+  },
+  {
+    "id": "multicast-mdns",
+    "purpose": "mDNS / Bonjour (UDP 5353)",
+    "ship": "static",
+    "ip_ranges": [
+      {
+        "from_ip": "224.0.0.251",
+        "description": "mDNS IPv4 (RFC 6762)"
+      },
+      {
+        "from_ip": "ff02::fb",
+        "description": "mDNSv6 link-local (RFC 6762)"
+      }
+    ],
+    "fqdns": [],
+    "description_en": "Multicast DNS groups.",
+    "source_url": "https://www.iana.org/assignments/multicast-addresses/ ; https://www.iana.org/assignments/ipv6-multicast-addresses/",
+    "confidence": "high",
+    "notes": "Typically deny or leave unallowed on servers."
+  },
+  {
+    "id": "multicast-llmnr",
+    "purpose": "LLMNR (UDP 5355)",
+    "ship": "static",
+    "ip_ranges": [
+      {
+        "from_ip": "224.0.0.252",
+        "description": "LLMNR IPv4 (RFC 4795)"
+      },
+      {
+        "from_ip": "ff02::1:3",
+        "description": "LLMNR IPv6 link-local (RFC 4795)"
+      }
+    ],
+    "fqdns": [],
+    "description_en": "Link-Local Multicast Name Resolution groups.",
+    "source_url": "https://www.iana.org/assignments/multicast-addresses/ ; https://www.iana.org/assignments/ipv6-multicast-addresses/",
+    "confidence": "high",
+    "notes": "IPv6 counterpart of 224.0.0.252 is ff02::1:3. LLMNR is a common credential-poisoning vector; prefer deny + disable via GPO."
+  },
+  {
+    "id": "multicast-ssdp",
+    "purpose": "SSDP / UPnP / WS-Discovery (UDP 1900, 3702)",
+    "ship": "static",
+    "ip_ranges": [
+      {
+        "from_ip": "239.255.255.250",
+        "description": "SSDP IPv4 = organization-local scope relative address 5 (RFC 2365), UPnP Forum"
+      },
+      {
+        "from_ip": "ff02::c",
+        "description": "SSDP IPv6 link-local"
+      },
+      {
+        "from_ip": "ff05::c",
+        "description": "SSDP IPv6 site-local"
+      }
+    ],
+    "fqdns": [],
+    "description_en": "SSDP multicast groups.",
+    "source_url": "https://www.iana.org/assignments/multicast-addresses/ (Relative Addresses used with Scoped Multicast Addresses: 5 = SSDP) ; https://www.iana.org/assignments/ipv6-multicast-addresses/",
+    "confidence": "high",
+    "notes": "239.255.255.250 is not a literal IANA row: it is the top of 239/8 minus relative offset 5. WS-Discovery (3702) uses the same groups."
+  },
+  {
+    "id": "multicast-all-nodes-routers",
+    "purpose": "IPv4/IPv6 all-systems and all-routers groups",
+    "ship": "static",
+    "ip_ranges": [
+      {
+        "from_ip": "224.0.0.1",
+        "description": "All Systems on this Subnet (IGMP queries)"
+      },
+      {
+        "from_ip": "224.0.0.2",
+        "description": "All Routers on this Subnet"
+      },
+      {
+        "from_ip": "ff02::1",
+        "description": "IPv6 All Nodes (RA, MLD queries)"
+      },
+      {
+        "from_ip": "ff02::2",
+        "description": "IPv6 All Routers (RS)"
+      }
+    ],
+    "fqdns": [],
+    "description_en": "All-nodes and all-routers multicast.",
+    "source_url": "https://www.iana.org/assignments/multicast-addresses/ ; https://www.iana.org/assignments/ipv6-multicast-addresses/",
+    "confidence": "high",
+    "notes": "Blocking ff02::1/ff02::2 breaks IPv6 router discovery."
+  },
+  {
+    "id": "multicast-routing-protocols",
+    "purpose": "first-hop / routing protocol groups (for infra exclusions)",
+    "ship": "static",
+    "ip_ranges": [
+      {
+        "from_ip": "224.0.0.5",
+        "description": "OSPF All Routers"
+      },
+      {
+        "from_ip": "224.0.0.6",
+        "description": "OSPF DR"
+      },
+      {
+        "from_ip": "224.0.0.9",
+        "description": "RIPv2"
+      },
+      {
+        "from_ip": "224.0.0.13",
+        "description": "All PIM Routers"
+      },
+      {
+        "from_ip": "224.0.0.18",
+        "description": "VRRP"
+      },
+      {
+        "from_ip": "224.0.0.22",
+        "description": "IGMPv3 reports"
+      },
+      {
+        "from_ip": "224.0.0.102",
+        "description": "HSRPv2 (IANA 'HSRP')"
+      },
+      {
+        "from_ip": "ff02::5",
+        "description": "OSPFv3"
+      },
+      {
+        "from_ip": "ff02::6",
+        "description": "OSPFv3 DR"
+      },
+      {
+        "from_ip": "ff02::9",
+        "description": "RIPng"
+      },
+      {
+        "from_ip": "ff02::d",
+        "description": "All PIM Routers"
+      },
+      {
+        "from_ip": "ff02::12",
+        "description": "VRRP IPv6"
+      },
+      {
+        "from_ip": "ff02::16",
+        "description": "MLDv2 reports"
+      }
+    ],
+    "fqdns": [],
+    "description_en": "Well-known routing / redundancy protocol multicast groups.",
+    "source_url": "https://www.iana.org/assignments/multicast-addresses/ ; https://www.iana.org/assignments/ipv6-multicast-addresses/",
+    "confidence": "high",
+    "notes": "Relevant for VEN hosts that run keepalived/VRRP or routing daemons. Illumio IGMP service allows all IGMP types (Security_Policy_26_1.pdf)."
+  },
+  {
+    "id": "limited-broadcast",
+    "purpose": "DHCP / NetBIOS / discovery broadcast",
+    "ship": "static",
+    "ip_ranges": [
+      {
+        "from_ip": "255.255.255.255",
+        "description": "IPv4 limited broadcast (RFC 919, RFC 8190)"
+      }
+    ],
+    "fqdns": [],
+    "description_en": "IPv4 limited broadcast.",
+    "source_url": "https://www.iana.org/assignments/iana-ipv4-special-registry/",
+    "confidence": "high",
+    "notes": "IPv6 has no broadcast. Subnet-directed broadcasts (e.g. x.x.x.255) depend on each subnet's prefix length -> environment-specific, see site-directed-broadcasts placeholder. VEN implicit rules allow outbound DHCP (Admin_26_1.pdf)."
+  },
+  {
+    "id": "dhcpv6-multicast",
+    "purpose": "DHCPv6 client->server/relay",
+    "ship": "static",
+    "ip_ranges": [
+      {
+        "from_ip": "ff02::1:2",
+        "description": "All_DHCP_Relay_Agents_and_Servers"
+      },
+      {
+        "from_ip": "ff05::1:3",
+        "description": "All_DHCP_Servers (site)"
+      }
+    ],
+    "fqdns": [],
+    "description_en": "DHCPv6 multicast groups (UDP 547).",
+    "source_url": "https://www.iana.org/assignments/ipv6-multicast-addresses/",
+    "confidence": "high",
+    "notes": "IPv6 analogue of the DHCP broadcast."
+  },
+  {
+    "id": "site-directed-broadcasts",
+    "purpose": "NetBIOS/legacy subnet-directed broadcast addresses",
+    "ship": "placeholder",
+    "ip_ranges": [],
+    "fqdns": [],
+    "description_en": "Per-site subnet-directed broadcast addresses (fill per environment).",
+    "source_url": "https://www.rfc-editor.org/rfc/rfc919 ; https://www.rfc-editor.org/rfc/rfc922",
+    "confidence": "high",
+    "notes": "Must be computed from each site's real subnets (last address of each prefix, not always .255). Never ship hard-coded values in a generic template; import empty and fill per deployment, or prefer disabling NetBIOS over TCP/IP."
+  },
+  {
+    "id": "documentation-benchmark",
+    "purpose": "never-legitimate test/doc ranges (deny or alert)",
+    "ship": "static",
+    "ip_ranges": [
+      {
+        "from_ip": "192.0.2.0/24",
+        "description": "TEST-NET-1 (RFC 5737)"
+      },
+      {
+        "from_ip": "198.51.100.0/24",
+        "description": "TEST-NET-2 (RFC 5737)"
+      },
+      {
+        "from_ip": "203.0.113.0/24",
+        "description": "TEST-NET-3 (RFC 5737)"
+      },
+      {
+        "from_ip": "198.18.0.0/15",
+        "description": "benchmarking (RFC 2544)"
+      },
+      {
+        "from_ip": "2001:db8::/32",
+        "description": "IPv6 documentation (RFC 3849)"
+      },
+      {
+        "from_ip": "3fff::/20",
+        "description": "IPv6 documentation (RFC 9637)"
+      },
+      {
+        "from_ip": "2001:2::/48",
+        "description": "IPv6 benchmarking (RFC 5180)"
+      }
+    ],
+    "fqdns": [],
+    "description_en": "Documentation and benchmarking ranges.",
+    "source_url": "https://www.iana.org/assignments/iana-ipv4-special-registry/ ; https://www.iana.org/assignments/iana-ipv6-special-registry/",
+    "confidence": "high",
+    "notes": "198.18.0.0/15 is occasionally used internally (lab gear, some VPN/fake-IP proxies) - check before deny."
+  },
+  {
+    "id": "bogons-ipv4",
+    "purpose": "martian/bogon IPv4 for deny rules on internet-facing workloads",
+    "ship": "static",
+    "ip_ranges": [
+      {
+        "from_ip": "0.0.0.0/8",
+        "description": "this network"
+      },
+      {
+        "from_ip": "10.0.0.0/8",
+        "description": "RFC 1918"
+      },
+      {
+        "from_ip": "100.64.0.0/10",
+        "description": "RFC 6598"
+      },
+      {
+        "from_ip": "127.0.0.0/8",
+        "description": "loopback"
+      },
+      {
+        "from_ip": "169.254.0.0/16",
+        "description": "link-local"
+      },
+      {
+        "from_ip": "172.16.0.0/12",
+        "description": "RFC 1918"
+      },
+      {
+        "from_ip": "192.0.0.0/24",
+        "description": "IETF protocol assignments"
+      },
+      {
+        "from_ip": "192.0.2.0/24",
+        "description": "TEST-NET-1"
+      },
+      {
+        "from_ip": "192.168.0.0/16",
+        "description": "RFC 1918"
+      },
+      {
+        "from_ip": "198.18.0.0/15",
+        "description": "benchmarking"
+      },
+      {
+        "from_ip": "198.51.100.0/24",
+        "description": "TEST-NET-2"
+      },
+      {
+        "from_ip": "203.0.113.0/24",
+        "description": "TEST-NET-3"
+      },
+      {
+        "from_ip": "224.0.0.0/3",
+        "description": "multicast + reserved 224.0.0.0-255.255.255.255"
+      }
+    ],
+    "fqdns": [],
+    "description_en": "Team Cymru aggregated IPv4 bogons (static: IANA reserved, no unallocated space since IPv4 exhaustion).",
+    "source_url": "https://www.team-cymru.org/Services/Bogons/bogon-bn-agg.txt ; https://www.iana.org/assignments/iana-ipv4-special-registry/",
+    "confidence": "high",
+    "notes": "Exactly the Team Cymru bogon-bn-agg list (fetched 2026-11-29). Contains RFC 1918/CGNAT, so only use as a source deny on internet-facing (DMZ) workloads, never inside the enterprise. 224.0.0.0/3 = 224/4 multicast + 240/4."
+  },
+  {
+    "id": "bogons-ipv6-static",
+    "purpose": "static IPv6 martians for deny rules (source)",
+    "ship": "static",
+    "ip_ranges": [
+      {
+        "from_ip": "::/3",
+        "description": "0000::/3 non-global (incl. ::, ::1, ::ffff:0:0/96, 100::/64, 64:ff9b:1::/48)"
+      },
+      {
+        "from_ip": "64:ff9b::/96",
+        "description": "NAT64 well-known prefix is globally reachable - carved out",
+        "exclusion": true
+      },
+      {
+        "from_ip": "4000::/2",
+        "description": "unallocated / special (incl. 5f00::/16 SRv6)"
+      },
+      {
+        "from_ip": "8000::/1",
+        "description": "unallocated + fc00::/7 ULA + fe80::/10 + fec0::/10 + ff00::/8"
+      },
+      {
+        "from_ip": "2001:2::/48",
+        "description": "benchmarking"
+      },
+      {
+        "from_ip": "2001:10::/28",
+        "description": "deprecated ORCHID"
+      },
+      {
+        "from_ip": "2001:db8::/32",
+        "description": "documentation"
+      },
+      {
+        "from_ip": "3fff::/20",
+        "description": "documentation"
+      }
+    ],
+    "fqdns": [],
+    "description_en": "IPv6 space outside global unicast 2000::/3 (minus NAT64 64:ff9b::/96) plus documentation/benchmarking blocks inside 2000::/3.",
+    "source_url": "https://www.iana.org/assignments/iana-ipv6-special-registry/ ; https://www.iana.org/assignments/ipv6-address-space/",
+    "confidence": "medium",
+    "notes": "Static subset only. The Team Cymru IPv6 fullbogons feed (~158k lines, includes unallocated RIR space, updated daily) is NOT template-safe. Includes fc00::/7 ULA, so like bogons-ipv4 only for internet-facing deny. Medium: relies on an exclusion (64:ff9b::/96) inside a Deny-rule list, and exclusion behaviour in Deny rules is not documented by Illumio; fallback = replace ::/3 with explicit sub-blocks (::/128, ::1/128, ::ffff:0:0/96, 64:ff9b:1::/48, 100::/64, 100:0:0:1::/64 and the remaining 0000::/3 gaps)."
+  },
+  {
+    "id": "fullbogons-feed",
+    "purpose": "dynamic full bogons (unallocated space)",
+    "ship": "do-not-ship",
+    "ip_ranges": [],
+    "fqdns": [],
+    "description_en": "Team Cymru full bogons (IPv4/IPv6) - dynamic feed.",
+    "source_url": "https://www.team-cymru.org/Services/Bogons/fullbogons-ipv6.txt",
+    "confidence": "high",
+    "notes": "Changes as RIRs allocate; ~158,900 IPv6 lines on 2026-11-29. Would need automated daily sync, not a static template."
+  },
+  {
+    "id": "ipv6-transition-tunnels",
+    "purpose": "deny tunnelled IPv6 that bypasses IPv4 policy",
+    "ship": "static",
+    "ip_ranges": [
+      {
+        "from_ip": "2001::/32",
+        "description": "Teredo (RFC 4380)"
+      },
+      {
+        "from_ip": "2002::/16",
+        "description": "6to4 (RFC 3056)"
+      },
+      {
+        "from_ip": "192.88.99.0/24",
+        "description": "deprecated 6to4 relay anycast (RFC 7526)"
+      }
+    ],
+    "fqdns": [],
+    "description_en": "IPv6 transition/tunnel prefixes.",
+    "source_url": "https://www.iana.org/assignments/iana-ipv4-special-registry/ ; https://www.iana.org/assignments/iana-ipv6-special-registry/",
+    "confidence": "high",
+    "notes": "Standard hardening building block; legitimate use in enterprises is rare. Teredo also uses UDP 3544."
+  },
+  {
+    "id": "cloud-instance-metadata",
+    "purpose": "IMDS (credential-bearing) - deny for most processes, allow narrowly",
+    "ship": "static",
+    "ip_ranges": [
+      {
+        "from_ip": "169.254.169.254",
+        "description": "IMDS: AWS, Azure, GCP (IPv4); also used by OCI (not verified here)"
+      },
+      {
+        "from_ip": "fd00:ec2::254",
+        "description": "AWS IMDS IPv6 (Nitro, must be enabled explicitly)"
+      },
+      {
+        "from_ip": "fd20:ce::254",
+        "description": "GCP metadata server IPv6 (IPv6-only instances)"
+      }
+    ],
+    "fqdns": [],
+    "description_en": "Cloud instance metadata service endpoints.",
+    "source_url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instancedata-data-retrieval.html ; https://learn.microsoft.com/azure/virtual-machines/instance-metadata-service ; https://cloud.google.com/compute/docs/metadata/querying-metadata",
+    "confidence": "high",
+    "notes": "IP-only on purpose: FQDN entries (metadata.google.internal) would make PCE drop the whole list from Deny rules and NEN. metadata.google.internal resolves to 169.254.169.254, so it adds nothing. Alibaba 100.100.100.200 not included (not verified here). Blocking IMDS breaks cloud agents/RHEL auto-registration - pair with allow rules for the agents."
+  },
+  {
+    "id": "fqdn-gcp-metadata",
+    "purpose": "metadata.google.internal",
+    "ship": "do-not-ship",
+    "ip_ranges": [],
+    "fqdns": [
+      {
+        "fqdn": "metadata.google.internal",
+        "description": "GCP metadata server name (resolves to 169.254.169.254)"
+      }
+    ],
+    "description_en": "GCP metadata hostname - not shipped.",
+    "source_url": "https://cloud.google.com/compute/docs/metadata/querying-metadata",
+    "confidence": "high",
+    "notes": "Do not ship: the name resolves to 169.254.169.254 (already in cloud-instance-metadata); as an FQDN list it would be stripped from Deny rules/NEN, and the lookup is answered by the metadata server itself, so FQDN rules add nothing."
+  },
+  {
+    "id": "cloud-platform-services",
+    "purpose": "cloud fabric services VMs need (allow)",
+    "ship": "static",
+    "ip_ranges": [
+      {
+        "from_ip": "168.63.129.16",
+        "description": "Azure WireServer: VM agent (TCP 80, 32526), DNS, DHCP, LB health probes"
+      },
+      {
+        "from_ip": "169.254.169.123",
+        "description": "Amazon Time Sync (NTP)"
+      },
+      {
+        "from_ip": "fd00:ec2::123",
+        "description": "Amazon Time Sync IPv6"
+      },
+      {
+        "from_ip": "169.254.169.253",
+        "description": "Amazon Route 53 Resolver (VPC DNS)"
+      },
+      {
+        "from_ip": "fd00:ec2::253",
+        "description": "Route 53 Resolver IPv6"
+      }
+    ],
+    "fqdns": [],
+    "description_en": "Fixed cloud-platform service addresses.",
+    "source_url": "https://learn.microsoft.com/azure/virtual-network/what-is-ip-address-168-63-129-16 ; https://docs.aws.amazon.com/whitepapers/latest/ipv6-on-aws/supporting-amazon-vpc-services.html",
+    "confidence": "high",
+    "notes": "168.63.129.16 is a public address identical in all Azure regions; Microsoft recommends allowing it outbound in guest firewalls. It is inside public-internet, so egress deny rules to 'internet' would break Azure VMs."
+  },
+  {
+    "id": "cloud-provider-ip-ranges",
+    "purpose": "AWS/Azure/GCP published service ranges",
+    "ship": "do-not-ship",
+    "ip_ranges": [],
+    "fqdns": [],
+    "description_en": "Cloud provider service IP ranges (AWS ip-ranges.json, Azure Service Tags, GCP cloud.json).",
+    "source_url": "https://ip-ranges.amazonaws.com/ip-ranges.json ; https://www.microsoft.com/download/details.aspx?id=56519 ; https://www.gstatic.com/ipranges/cloud.json",
+    "confidence": "high",
+    "notes": "Thousands of prefixes, weekly changes; Azure service-tag file rotates URL weekly. Needs an automated sync job, not a template."
+  },
+  {
+    "id": "public-dns-resolvers",
+    "purpose": "DNS-egress control: deny direct-to-public-resolver DNS/DoT/DoH",
+    "ship": "static",
+    "ip_ranges": [
+      {
+        "from_ip": "8.8.8.8",
+        "description": "Google public resolver"
+      },
+      {
+        "from_ip": "8.8.4.4",
+        "description": "Google public resolver"
+      },
+      {
+        "from_ip": "2001:4860:4860::8888",
+        "description": "Google public resolver"
+      },
+      {
+        "from_ip": "2001:4860:4860::8844",
+        "description": "Google public resolver"
+      },
+      {
+        "from_ip": "1.1.1.1",
+        "description": "Cloudflare public resolver"
+      },
+      {
+        "from_ip": "1.0.0.1",
+        "description": "Cloudflare public resolver"
+      },
+      {
+        "from_ip": "1.1.1.2",
+        "description": "Cloudflare malware public resolver"
+      },
+      {
+        "from_ip": "1.0.0.2",
+        "description": "Cloudflare malware public resolver"
+      },
+      {
+        "from_ip": "1.1.1.3",
+        "description": "Cloudflare families public resolver"
+      },
+      {
+        "from_ip": "1.0.0.3",
+        "description": "Cloudflare families public resolver"
+      },
+      {
+        "from_ip": "2606:4700:4700::1111",
+        "description": "Cloudflare public resolver"
+      },
+      {
+        "from_ip": "2606:4700:4700::1001",
+        "description": "Cloudflare public resolver"
+      },
+      {
+        "from_ip": "2606:4700:4700::1112",
+        "description": "Cloudflare malware public resolver"
+      },
+      {
+        "from_ip": "2606:4700:4700::1002",
+        "description": "Cloudflare malware public resolver"
+      },
+      {
+        "from_ip": "2606:4700:4700::1113",
+        "description": "Cloudflare families public resolver"
+      },
+      {
+        "from_ip": "2606:4700:4700::1003",
+        "description": "Cloudflare families public resolver"
+      },
+      {
+        "from_ip": "9.9.9.9",
+        "description": "Quad9 secure public resolver"
+      },
+      {
+        "from_ip": "149.112.112.112",
+        "description": "Quad9 secure public resolver"
+      },
+      {
+        "from_ip": "2620:fe::fe",
+        "description": "Quad9 secure public resolver"
+      },
+      {
+        "from_ip": "2620:fe::9",
+        "description": "Quad9 secure public resolver"
+      },
+      {
+        "from_ip": "9.9.9.10",
+        "description": "Quad9 unsecured public resolver"
+      },
+      {
+        "from_ip": "149.112.112.10",
+        "description": "Quad9 unsecured public resolver"
+      },
+      {
+        "from_ip": "2620:fe::10",
+        "description": "Quad9 unsecured public resolver"
+      },
+      {
+        "from_ip": "2620:fe::fe:10",
+        "description": "Quad9 unsecured public resolver"
+      },
+      {
+        "from_ip": "9.9.9.11",
+        "description": "Quad9 ECS public resolver"
+      },
+      {
+        "from_ip": "149.112.112.11",
+        "description": "Quad9 ECS public resolver"
+      },
+      {
+        "from_ip": "2620:fe::11",
+        "description": "Quad9 ECS public resolver"
+      },
+      {
+        "from_ip": "2620:fe::fe:11",
+        "description": "Quad9 ECS public resolver"
+      },
+      {
+        "from_ip": "9.9.9.12",
+        "description": "Quad9 secure+ECS variant public resolver"
+      },
+      {
+        "from_ip": "149.112.112.12",
+        "description": "Quad9 public resolver"
+      },
+      {
+        "from_ip": "2620:fe::12",
+        "description": "Quad9 public resolver"
+      },
+      {
+        "from_ip": "2620:fe::fe:12",
+        "description": "Quad9 public resolver"
+      },
+      {
+        "from_ip": "208.67.222.222",
+        "description": "OpenDNS public resolver"
+      },
+      {
+        "from_ip": "208.67.220.220",
+        "description": "OpenDNS public resolver"
+      },
+      {
+        "from_ip": "208.67.222.123",
+        "description": "OpenDNS FamilyShield public resolver"
+      },
+      {
+        "from_ip": "208.67.220.123",
+        "description": "OpenDNS FamilyShield public resolver"
+      },
+      {
+        "from_ip": "2620:119:35::35",
+        "description": "OpenDNS IPv6 public resolver"
+      },
+      {
+        "from_ip": "2620:119:53::53",
+        "description": "OpenDNS IPv6 public resolver"
+      }
+    ],
+    "fqdns": [],
+    "description_en": "Anycast addresses of Google Public DNS, Cloudflare 1.1.1.1 (all tiers), Quad9 (all tiers) and Cisco OpenDNS.",
+    "source_url": "https://developers.google.com/speed/public-dns/docs/using ; https://developers.cloudflare.com/1.1.1.1/ip-addresses/ ; https://docs.quad9.net/services/ ; https://www.opendns.com/setupguide/ ; https://support.opendns.com/hc/en-us/articles/227986667",
+    "confidence": "high",
+    "notes": "IP-only so it stays valid in Deny rules/NEN. Deny on all ports (not just 53/853) also blocks DoH on 443 to these resolvers. DoH hostnames (dns.google, cloudflare-dns.com, dns.quad9.net) cannot help because FQDN lists are stripped from Deny rules. Not exhaustive (AdGuard, NextDNS, ISP resolvers). OpenDNS IPv6 confidence lower (filtering differs). Verified 2026-11-29: Google (developers.google.com page grep), Quad9 all tiers (docs.quad9.net grep), OpenDNS IPv4 + FamilyShield (opendns.com setupguide grep), Cloudflare (developers.cloudflare.com ip-addresses)."
+  },
+  {
+    "id": "fqdn-windows-update",
+    "purpose": "outbound allow: Windows Update / Microsoft Update (TCP 80, 443)",
+    "ship": "fqdn",
+    "ip_ranges": [],
+    "fqdns": [
+      {
+        "fqdn": "windowsupdate.microsoft.com",
+        "description": "WU (MS WSUS doc)"
+      },
+      {
+        "fqdn": "*.windowsupdate.microsoft.com",
+        "description": "WU"
+      },
+      {
+        "fqdn": "*.update.microsoft.com",
+        "description": "WU/MU e.g. sls/fe2/slscr.update.microsoft.com"
+      },
+      {
+        "fqdn": "*.windowsupdate.com",
+        "description": "WU e.g. download/ctldl.windowsupdate.com"
+      },
+      {
+        "fqdn": "*.download.windowsupdate.com",
+        "description": "WU payload e.g. au.download.windowsupdate.com (second level - Illumio * is single-label)"
+      },
+      {
+        "fqdn": "download.microsoft.com",
+        "description": "WU"
+      },
+      {
+        "fqdn": "wustat.windows.com",
+        "description": "WU"
+      },
+      {
+        "fqdn": "ntservicepack.microsoft.com",
+        "description": "WU"
+      },
+      {
+        "fqdn": "go.microsoft.com",
+        "description": "WU"
+      },
+      {
+        "fqdn": "dl.delivery.mp.microsoft.com",
+        "description": "WU payload"
+      },
+      {
+        "fqdn": "*.dl.delivery.mp.microsoft.com",
+        "description": "WU payload e.g. tlu.dl.delivery.mp.microsoft.com"
+      },
+      {
+        "fqdn": "*.tlu.dl.delivery.mp.microsoft.com",
+        "description": "WU payload e.g. 7.tlu.dl.delivery.mp.microsoft.com (deeper label)"
+      },
+      {
+        "fqdn": "*.delivery.mp.microsoft.com",
+        "description": "WU e.g. fe3cr.delivery.mp.microsoft.com"
+      },
+      {
+        "fqdn": "*.do.dsp.mp.microsoft.com",
+        "description": "Delivery Optimization (MS DO endpoints doc)"
+      },
+      {
+        "fqdn": "*.prod.do.dsp.mp.microsoft.com",
+        "description": "Delivery Optimization e.g. geo.prod.do.dsp.mp.microsoft.com (deeper label)"
+      }
+    ],
+    "description_en": "Microsoft-documented Windows Update / Microsoft Update / Delivery Optimization hostnames, expanded for single-label wildcards.",
+    "source_url": "https://learn.microsoft.com/windows-server/administration/windows-server-update-services/deploy/2-configure-wsus ; https://learn.microsoft.com/windows/deployment/do/delivery-optimization-endpoints",
+    "confidence": "medium",
+    "notes": "Microsoft: 'The IP addresses associated with these domains are constantly changing, so don't try to use IP address ranges instead.' Microsoft's '*.' means any depth; Illumio '*' matches exactly one label and not the apex, so deeper names are listed explicitly - validate with real traffic (FQDN shown in Explorer) and add missing levels. Names CNAME to CDNs (Akamai/Edgecast); Illumio docs do not describe CNAME-chain handling - lab test required. FQDN-only list: usable only in Allow rules on Linux/Windows VEN 19.1.0+ (not Deny rules, not NEN, not containers). Better: allow only to internal WSUS/MCC (placeholder) and let only WSUS reach these."
+  },
+  {
+    "id": "fqdn-microsoft-365",
+    "purpose": "Microsoft 365 egress",
+    "ship": "do-not-ship",
+    "ip_ranges": [],
+    "fqdns": [],
+    "description_en": "Microsoft 365 endpoints - generate from the endpoints web service, do not ship static.",
+    "source_url": "https://learn.microsoft.com/microsoft-365/enterprise/microsoft-365-ip-web-service ; https://learn.microsoft.com/microsoft-365/enterprise/urls-and-ip-address-ranges",
+    "confidence": "high",
+    "notes": "Hundreds of URLs/wildcards (many multi-level, e.g. *.sharepoint.com tenants, *.outlook.office.com) and large IP sets; updated at the start of every month plus out-of-band. Exceeds Illumio's ~100-FQDN-per-list guidance. Recommended: automation polls https://endpoints.office.com/version/Worldwide?clientrequestid=<GUID> hourly and, on change, rebuilds per-category lists (Optimize/Allow, required=true) from /endpoints/Worldwide - IP lists for Deny/NEN-capable use, FQDN lists (<=100 entries each) for Allow rules. Most enterprises send M365 via proxy instead."
+  },
+  {
+    "id": "fqdn-public-ntp",
+    "purpose": "outbound allow: public NTP (UDP 123) for hosts allowed to sync externally",
+    "ship": "fqdn",
+    "ip_ranges": [],
+    "fqdns": [
+      {
+        "fqdn": "pool.ntp.org",
+        "description": "NTP Pool apex"
+      },
+      {
+        "fqdn": "*.pool.ntp.org",
+        "description": "0-3.pool.ntp.org, country/continent zones e.g. tw.pool.ntp.org, asia.pool.ntp.org"
+      },
+      {
+        "fqdn": "*.rhel.pool.ntp.org",
+        "description": "RHEL chrony default 0-3.rhel.pool.ntp.org (vendor zone)"
+      },
+      {
+        "fqdn": "*.centos.pool.ntp.org",
+        "description": "CentOS vendor zone"
+      },
+      {
+        "fqdn": "*.fedora.pool.ntp.org",
+        "description": "Fedora vendor zone"
+      },
+      {
+        "fqdn": "*.debian.pool.ntp.org",
+        "description": "Debian vendor zone"
+      },
+      {
+        "fqdn": "*.ubuntu.pool.ntp.org",
+        "description": "Ubuntu vendor zone"
+      },
+      {
+        "fqdn": "*.africa.pool.ntp.org",
+        "description": "numbered continent zone e.g. 0.africa.pool.ntp.org"
+      },
+      {
+        "fqdn": "*.antarctica.pool.ntp.org",
+        "description": "numbered continent zone"
+      },
+      {
+        "fqdn": "*.asia.pool.ntp.org",
+        "description": "numbered continent zone"
+      },
+      {
+        "fqdn": "*.europe.pool.ntp.org",
+        "description": "numbered continent zone"
+      },
+      {
+        "fqdn": "*.north-america.pool.ntp.org",
+        "description": "numbered continent zone"
+      },
+      {
+        "fqdn": "*.oceania.pool.ntp.org",
+        "description": "numbered continent zone"
+      },
+      {
+        "fqdn": "*.south-america.pool.ntp.org",
+        "description": "numbered continent zone"
+      },
+      {
+        "fqdn": "ntp.ubuntu.com",
+        "description": "Ubuntu timesyncd default"
+      },
+      {
+        "fqdn": "time.windows.com",
+        "description": "Windows default"
+      },
+      {
+        "fqdn": "time.google.com",
+        "description": "Google"
+      },
+      {
+        "fqdn": "time1.google.com",
+        "description": "Google"
+      },
+      {
+        "fqdn": "time2.google.com",
+        "description": "Google"
+      },
+      {
+        "fqdn": "time3.google.com",
+        "description": "Google"
+      },
+      {
+        "fqdn": "time4.google.com",
+        "description": "Google"
+      },
+      {
+        "fqdn": "time.cloudflare.com",
+        "description": "Cloudflare (NTS)"
+      },
+      {
+        "fqdn": "time.aws.com",
+        "description": "Amazon Time Sync public"
+      },
+      {
+        "fqdn": "time.apple.com",
+        "description": "Apple"
+      }
+    ],
+    "description_en": "Common public NTP pool and vendor time-service hostnames.",
+    "source_url": "https://www.ntppool.org/en/vendors.html ; https://support.ntp.org/Servers/NTPPoolServers ; https://developers.google.com/time ; https://www.cloudflare.com/time/",
+    "confidence": "medium",
+    "notes": "Pool members are volunteer IPs that rotate constantly -> FQDN is the only sound option. Illumio * matches one label: *.pool.ntp.org covers 0-3.pool.ntp.org and un-numbered zones (tw.pool.ntp.org, asia.pool.ntp.org) but NOT numbered sub-zones (0.asia.pool.ntp.org, 0.rhel.pool.ntp.org), hence per-zone wildcards; numbered COUNTRY zones (e.g. *.tw.pool.ntp.org) must be added per environment. Sourcing: continent zone names fetched from ntppool.org/zone/@ (2026-11-29) and vendor-zone pattern from ntppool.org/en/vendors.html; the specific vendor zones (rhel/centos/fedora/debian/ubuntu) and time.* hosts are from distro/vendor defaults, not fetched here. Note: pool.ntp.org gives IPv6 only via 2.* names. Best practice is internal NTP (see internal-ntp-servers placeholder); only the internal NTP tier should use this list. Cloud VMs: prefer cloud-platform-services (169.254.169.123) / provider time."
+  },
+  {
+    "id": "fqdn-rhel-cdn",
+    "purpose": "outbound allow: RHEL subscription + content (TCP 443)",
+    "ship": "fqdn",
+    "ip_ranges": [],
+    "fqdns": [
+      {
+        "fqdn": "cdn.redhat.com",
+        "description": "RHEL 7.4+/8/9/10 content"
+      },
+      {
+        "fqdn": "subscription.rhsm.redhat.com",
+        "description": "RHSM entitlement"
+      },
+      {
+        "fqdn": "cdn-legacy.redhat.com",
+        "description": "RHEL 5/6/<=7.3 content (since 2026-01-14)"
+      },
+      {
+        "fqdn": "subscription-legacy.rhsm.redhat.com",
+        "description": "RHEL 5/6/<=7.3 entitlement"
+      },
+      {
+        "fqdn": "cert-api.access.redhat.com",
+        "description": "Red Hat Insights (optional)"
+      },
+      {
+        "fqdn": "api.access.redhat.com",
+        "description": "Red Hat Insights (optional)"
+      },
+      {
+        "fqdn": "cdn-ubi.redhat.com",
+        "description": "UBI repositories (optional)"
+      }
+    ],
+    "description_en": "Red Hat CDN and subscription hostnames.",
+    "source_url": "https://access.redhat.com/articles/1525183 ; https://access.redhat.com/solutions/65300 ; https://access.redhat.com/articles/cdn_modernization",
+    "confidence": "medium",
+    "notes": "Red Hat recommends allow-listing the domain; IPs are Akamai, geo-dependent and 'subject to change' (a 10+10 address CIDR list with IPv6 is published as JSON since 2026-01-14 - could be synced into an IP list, but not frozen in a template). Names CNAME to *.akamaiedge.net (Red Hat also lists *.akamaiedge.net); Illumio CNAME handling undocumented - lab test. Hosts behind Satellite/RHUI need only the Satellite/RHUI servers (placeholder)."
+  },
+  {
+    "id": "fqdn-ubuntu-archive",
+    "purpose": "outbound allow: Ubuntu apt (TCP 80/443)",
+    "ship": "fqdn",
+    "ip_ranges": [],
+    "fqdns": [
+      {
+        "fqdn": "archive.ubuntu.com",
+        "description": "main archive"
+      },
+      {
+        "fqdn": "*.archive.ubuntu.com",
+        "description": "country mirrors e.g. tw.archive.ubuntu.com"
+      },
+      {
+        "fqdn": "security.ubuntu.com",
+        "description": "security pocket"
+      },
+      {
+        "fqdn": "ports.ubuntu.com",
+        "description": "non-x86 archive"
+      },
+      {
+        "fqdn": "esm.ubuntu.com",
+        "description": "Ubuntu Pro ESM"
+      },
+      {
+        "fqdn": "contracts.canonical.com",
+        "description": "Ubuntu Pro attach"
+      },
+      {
+        "fqdn": "changelogs.ubuntu.com",
+        "description": "release upgrade metadata"
+      },
+      {
+        "fqdn": "api.snapcraft.io",
+        "description": "snap store (optional)"
+      }
+    ],
+    "description_en": "Canonical-operated Ubuntu archive hostnames.",
+    "source_url": "https://help.ubuntu.com/community/Repositories ; https://ubuntu.com/pro",
+    "confidence": "low",
+    "notes": "Not verified against a single Canonical firewall-requirements page in this research (none found); hostnames are the defaults in /etc/apt/sources.list(.d). Third-party mirrors chosen by the operator are not covered. Prefer internal apt mirror/proxy (placeholder)."
+  },
+  {
+    "id": "epel-mirrors",
+    "purpose": "the EPEL mirror hosts this site uses (internal or pinned mirror)",
+    "ship": "placeholder",
+    "ip_ranges": [],
+    "fqdns": [
+      {
+        "fqdn": "mirrors.fedoraproject.org",
+        "description": "metalink/mirrorlist service"
+      },
+      {
+        "fqdn": "dl.fedoraproject.org",
+        "description": "primary (rate-limited) master"
+      }
+    ],
+    "description_en": "EPEL metalink hosts; the actual download mirror must be pinned per environment.",
+    "source_url": "https://docs.fedoraproject.org/en-US/epel/ ; https://mirrors.fedoraproject.org/",
+    "confidence": "low",
+    "notes": "EPEL metalink redirects to arbitrary third-party mirrors worldwide, so a static FQDN list cannot cover downloads. Either pin baseurl to one mirror and add that hostname, or use an internal mirror. Ship as placeholder. Not fetched in this research (hostnames from Fedora defaults)."
+  },
+  {
+    "id": "fqdn-container-registries",
+    "purpose": "outbound allow: public container registries (TCP 443) from container hosts/CI",
+    "ship": "fqdn",
+    "ip_ranges": [],
+    "fqdns": [
+      {
+        "fqdn": "registry-1.docker.io",
+        "description": "Docker Hub registry API"
+      },
+      {
+        "fqdn": "auth.docker.io",
+        "description": "Docker Hub token service"
+      },
+      {
+        "fqdn": "index.docker.io",
+        "description": "Docker Hub legacy index"
+      },
+      {
+        "fqdn": "production.cloudfront.docker.com",
+        "description": "Docker Hub blob CDN (current docs)"
+      },
+      {
+        "fqdn": "production.cloudflare.docker.com",
+        "description": "Docker Hub blob CDN (older docs / Sonatype)"
+      },
+      {
+        "fqdn": "ghcr.io",
+        "description": "GitHub Container Registry"
+      },
+      {
+        "fqdn": "pkg-containers.githubusercontent.com",
+        "description": "GHCR blob storage"
+      },
+      {
+        "fqdn": "quay.io",
+        "description": "Quay"
+      },
+      {
+        "fqdn": "cdn.quay.io",
+        "description": "Quay CDN"
+      },
+      {
+        "fqdn": "cdn01.quay.io",
+        "description": "Quay CDN"
+      },
+      {
+        "fqdn": "cdn02.quay.io",
+        "description": "Quay CDN"
+      },
+      {
+        "fqdn": "cdn03.quay.io",
+        "description": "Quay CDN"
+      },
+      {
+        "fqdn": "cdn04.quay.io",
+        "description": "Quay CDN"
+      },
+      {
+        "fqdn": "cdn05.quay.io",
+        "description": "Quay CDN"
+      },
+      {
+        "fqdn": "cdn06.quay.io",
+        "description": "Quay CDN"
+      },
+      {
+        "fqdn": "registry.access.redhat.com",
+        "description": "Red Hat registry"
+      },
+      {
+        "fqdn": "registry.redhat.io",
+        "description": "Red Hat registry (auth)"
+      },
+      {
+        "fqdn": "registry.connect.redhat.com",
+        "description": "Red Hat partner registry"
+      },
+      {
+        "fqdn": "sso.redhat.com",
+        "description": "registry.redhat.io auth"
+      }
+    ],
+    "description_en": "Pull endpoints for Docker Hub, GHCR, Quay and Red Hat registries incl. blob/CDN redirect hosts.",
+    "source_url": "https://docs.docker.com/desktop/setup/allow-list/ ; https://access.redhat.com/articles/1525183 ; https://github.com/orgs/community/discussions/118629",
+    "confidence": "low",
+    "notes": "Registries redirect blob downloads to CDN/storage hosts that change without notice (Docker docs currently list production.cloudfront.docker.com; older guidance production.cloudflare.docker.com). Illumio FQDN rules are not supported for container technology used with the VEN (Security_Policy_26_1.pdf) - works only for host-level pulls (dockerd/containerd on host network) and must be validated. Best practice: pull-through cache/internal registry (placeholder)."
+  },
+  {
+    "id": "illumio-pce",
+    "purpose": "VEN -> PCE management (SaaS TCP 443; on-prem TCP 8443/8444)",
+    "ship": "placeholder",
+    "ip_ranges": [],
+    "fqdns": [],
+    "description_en": "Illumio PCE address for this deployment (FQDN for SaaS, cluster/VIP IPs for on-prem).",
+    "source_url": "Admin_26_1.pdf ; REST_APIs_25_2.pdf ; Illumio_Core_for_Kubernetes.pdf",
+    "confidence": "medium",
+    "notes": "Per-deployment: SaaS PCE FQDN (KB only cites scp1.illum.io as an example; 'scp*.illum.io' is NOT a documented pattern - confirm with Illumio) or on-prem cluster FQDN/VIP + core node IPs. Kubernetes docs show an FQDN IP list containing the PCE URL for C-VEN. VEN->PCE is not documented as implicitly allowed (SaaS migration doc requires a rule or visibility mode). If NEN or Deny rules may reference it, use IPs (FQDN makes PCE drop the whole list)."
+  },
+  {
+    "id": "internal-networks",
+    "purpose": "the enterprise's actually-used internal ranges",
+    "ship": "placeholder",
+    "ip_ranges": [],
+    "fqdns": [],
+    "description_en": "Corporate internal address space actually in use (subset/superset of RFC 1918, plus owned public space).",
+    "source_url": "n/a (environment-specific)",
+    "confidence": "high",
+    "notes": "Ship the object with name/description only (empty or with a TEST-NET placeholder) and fill per deployment. Managed workloads should be referenced by labels, not IP lists."
+  },
+  {
+    "id": "internal-dns-servers",
+    "purpose": "allowed DNS resolvers (pair with public-dns-resolvers deny)",
+    "ship": "placeholder",
+    "ip_ranges": [],
+    "fqdns": [],
+    "description_en": "Enterprise DNS resolvers / AD DNS.",
+    "source_url": "n/a (environment-specific)",
+    "confidence": "high",
+    "notes": "Ship the object with name/description only (empty or with a TEST-NET placeholder) and fill per deployment. Managed workloads should be referenced by labels, not IP lists."
+  },
+  {
+    "id": "internal-ntp-servers",
+    "purpose": "allowed NTP sources",
+    "ship": "placeholder",
+    "ip_ranges": [],
+    "fqdns": [],
+    "description_en": "Enterprise NTP servers / domain controllers.",
+    "source_url": "n/a (environment-specific)",
+    "confidence": "high",
+    "notes": "Ship the object with name/description only (empty or with a TEST-NET placeholder) and fill per deployment. Managed workloads should be referenced by labels, not IP lists."
+  },
+  {
+    "id": "internal-update-servers",
+    "purpose": "WSUS/MCC/Satellite/RHUI/apt mirrors/registry cache",
+    "ship": "placeholder",
+    "ip_ranges": [],
+    "fqdns": [],
+    "description_en": "Internal patch and package mirrors.",
+    "source_url": "n/a (environment-specific)",
+    "confidence": "high",
+    "notes": "Ship the object with name/description only (empty or with a TEST-NET placeholder) and fill per deployment. Managed workloads should be referenced by labels, not IP lists."
+  },
+  {
+    "id": "egress-proxies",
+    "purpose": "explicit HTTP(S) proxies",
+    "ship": "placeholder",
+    "ip_ranges": [],
+    "fqdns": [],
+    "description_en": "Outbound web proxies.",
+    "source_url": "n/a (environment-specific)",
+    "confidence": "high",
+    "notes": "Ship the object with name/description only (empty or with a TEST-NET placeholder) and fill per deployment. Managed workloads should be referenced by labels, not IP lists."
+  },
+  {
+    "id": "corporate-public-egress",
+    "purpose": "NAT/public egress IPs (also PCE 'Corporate Public IPs' for endpoint NLA)",
+    "ship": "placeholder",
+    "ip_ranges": [],
+    "fqdns": [],
+    "description_en": "Corporate public NAT/egress addresses.",
+    "source_url": "n/a (environment-specific)",
+    "confidence": "high",
+    "notes": "Ship the object with name/description only (empty or with a TEST-NET placeholder) and fill per deployment. Managed workloads should be referenced by labels, not IP lists."
+  },
+  {
+    "id": "vpn-client-pools",
+    "purpose": "remote-access VPN address pools",
+    "ship": "placeholder",
+    "ip_ranges": [],
+    "fqdns": [],
+    "description_en": "Remote-access VPN client pools.",
+    "source_url": "n/a (environment-specific)",
+    "confidence": "high",
+    "notes": "Ship the object with name/description only (empty or with a TEST-NET placeholder) and fill per deployment. Managed workloads should be referenced by labels, not IP lists."
+  },
+  {
+    "id": "management-jump-hosts",
+    "purpose": "admin/bastion sources not covered by labels",
+    "ship": "placeholder",
+    "ip_ranges": [],
+    "fqdns": [],
+    "description_en": "Unmanaged management/bastion addresses.",
+    "source_url": "n/a (environment-specific)",
+    "confidence": "high",
+    "notes": "Ship the object with name/description only (empty or with a TEST-NET placeholder) and fill per deployment. Managed workloads should be referenced by labels, not IP lists."
+  }
+]

@@ -1,0 +1,960 @@
+{
+ "inbound": [
+  {
+   "name": "PROC-WIN-RPC-EPM-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 135,
+     "process_name": "svchost.exe",
+     "service_name": "RpcSs"
+    },
+    {
+     "proto": 6,
+     "port": 593,
+     "process_name": "svchost.exe",
+     "service_name": "RpcSs"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "high",
+   "sources": [
+    "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+    "lab test (PCE 26.2.20)"
+   ],
+   "notes": "FACT: SVC lists RpcSs on TCP 135 and RPC-over-HTTPS endpoint mapper TCP 593. FACT (lab #23): a probe object 'TCP 135 svchost.exe RpcSs' matched real flows and ranked first in Traffic. Process-qualified view of the existing port object for TCP 135 (SVC-RPC/EPM). 593 only matters where RPC over HTTP is used (rarely inbound on servers)."
+  },
+  {
+   "name": "PROC-WIN-SMB-SERVER-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 445,
+     "process_name": "System"
+    },
+    {
+     "proto": 6,
+     "port": 139,
+     "process_name": "System"
+    }
+   ],
+   "runs_as_system": true,
+   "confidence": "medium",
+   "sources": [
+    "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+    "https://redlinesystems.de/guides/port-in-use-but-no-process-listed-windows"
+   ],
+   "notes": "RUNS AS System: the SMB server (srv2.sys/srv.sys) and NetBT session service are kernel drivers, so the socket owner is PID 4 'System' (FACT per redlinesystems guide: 'the SMB server owns 445 and 139' under PID 4; lab saw 'System' as a Windows inbound process). FACT: SVC gives service lanmanserver for 137/138/139/445, but that service is the user-mode controller, not the socket owner, so service_name is deliberately omitted (INFERENCE: VEN would report no service for a kernel socket; verify in lab). Process adds little beyond the port; value is only that it separates a real Windows SMB listener from e.g. Samba-on-Windows or a proxy. Named-pipe RPC (Netlogon, Spooler, RemoteRegistry, LSARPC, SAMR) all rides this listener."
+  },
+  {
+   "name": "PROC-WIN-NETBIOS-PROCESS",
+   "rows": [
+    {
+     "proto": 17,
+     "port": 137,
+     "process_name": "System"
+    },
+    {
+     "proto": 17,
+     "port": 138,
+     "process_name": "System"
+    }
+   ],
+   "runs_as_system": true,
+   "confidence": "low",
+   "sources": [
+    "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements"
+   ],
+   "notes": "RUNS AS System (INFERENCE: netbt.sys is a kernel driver; not stated in SVC). FACT: SVC lists UDP 137 name resolution and UDP 138 datagram for Server/Browser/Netlogon/WINS. TCP 139 is in PROC-WIN-SMB-SERVER-PROCESS (avoid splitting the same meaning). On a WINS server, UDP 137 may be owned by WINS instead - unverified. Low value; ship only if NetBIOS identification is wanted."
+  },
+  {
+   "name": "PROC-WIN-HTTPSYS-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 80,
+     "process_name": "System"
+    },
+    {
+     "proto": 6,
+     "port": 443,
+     "process_name": "System"
+    },
+    {
+     "proto": 6,
+     "port": 8530,
+     "process_name": "System"
+    },
+    {
+     "proto": 6,
+     "port": 8531,
+     "process_name": "System"
+    }
+   ],
+   "runs_as_system": true,
+   "confidence": "medium",
+   "sources": [
+    "https://learn.microsoft.com/en-us/iis/get-started/introduction-to-iis/introduction-to-iis-architecture",
+    "https://superuser.com/a/125459",
+    "https://learn.microsoft.com/en-us/intune/configmgr/core/plan-design/hierarchy/ports"
+   ],
+   "notes": "RUNS AS System: HTTP.sys is a kernel-mode driver (FACT, IIS architecture doc) and netstat shows its listeners as PID 4 System (FACT, Super User answer). Covers IIS (W3SVC/WAS), WSUS 8530/8531, SSRS, AD FS, RD Web Access, RD Gateway HTTP transport, SSTP VPN, Exchange/SharePoint/MECM MP/DP web roles - none of them can be told apart by process. Value: separates 'Windows kernel HTTP stack' from user-mode web servers (Apache/nginx/Tomcat/Kestrel) on the same ports. Do NOT put W3SVC/WsusService as service_name (INFERENCE: socket owner is the kernel). 8530/8531 are the WSUS defaults per the MECM ports page."
+  },
+  {
+   "name": "PROC-WIN-WINRM-HTTPSYS-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 5985,
+     "process_name": "System"
+    },
+    {
+     "proto": 6,
+     "port": 5986,
+     "process_name": "System"
+    }
+   ],
+   "runs_as_system": true,
+   "confidence": "medium",
+   "sources": [
+    "https://superuser.com/a/125459",
+    "https://fujii.github.io/2019/07/12/windows-http-sys-port-80"
+   ],
+   "notes": "RUNS AS System. CORROBORATES the caveat already in research/microsoft.json winrm-process, now with direct evidence: WinRM listens through HTTP.sys; netstat shows 5985 as PID 4 and only 'netsh http show servicestate' reveals the svchost behind it (FACT: Super User answer lists +:5985/wsman/ among the http.sys URL reservations owned by PID 4; fujii.github.io shows the same PID 4 pattern and the netsh servicestate method). The shipped object keys on service_name WinRM, which probably never matches a VEN flow (INFERENCE - verify with a lab Traffic query on 5985). This entry is a proposed replacement/companion, not a duplicate: same ports, different qualifier. Also used by Windows Event Forwarding/Collector (Wecsvc) and Windows Admin Center targets."
+  },
+  {
+   "name": "PROC-WIN-MSSQL-DEFAULT-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 1433,
+     "process_name": "sqlservr.exe",
+     "service_name": "MSSQLSERVER"
+    },
+    {
+     "proto": 6,
+     "port": 1434,
+     "process_name": "sqlservr.exe",
+     "service_name": "MSSQLSERVER"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "high",
+   "sources": [
+    "https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access",
+    "https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/start-stop-pause-resume-restart-sql-server-services",
+    "https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/configure-windows-service-accounts-and-permissions"
+   ],
+   "notes": "FACT: default instance TCP 1433; Dedicated Admin Connection TCP 1434 for the default instance (SQL firewall doc); service short name MSSQLSERVER, executable sqlservr.exe (start/stop doc, service-accounts doc). DAC is disabled remotely by default. TCP 1434 here is distinct from SQL Browser UDP 1434 (different proto, separate object). Named instances use MSSQL$<name> - see the ANY object."
+  },
+  {
+   "name": "PROC-WIN-MSSQL-ENDPOINTS-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 5022,
+     "process_name": "sqlservr.exe"
+    },
+    {
+     "proto": 6,
+     "port": 4022,
+     "process_name": "sqlservr.exe"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "medium",
+   "sources": [
+    "https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access"
+   ],
+   "notes": "FACT: mirroring/Always On endpoint has no default port, Books Online uses 5022 (or 7022); Service Broker has no default port, conventional 4022. Conventional ports only; service_name omitted (per instance). Identifies replica-to-replica AG traffic."
+  },
+  {
+   "name": "PROC-WIN-SQL-BROWSER-PROCESS",
+   "rows": [
+    {
+     "proto": 17,
+     "port": 1434,
+     "process_name": "sqlbrowser.exe",
+     "service_name": "SQLBrowser"
+    },
+    {
+     "proto": 6,
+     "port": 2382,
+     "process_name": "sqlbrowser.exe",
+     "service_name": "SQLBrowser"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "high",
+   "sources": [
+    "https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access",
+    "https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/start-stop-pause-resume-restart-sql-server-services",
+    "https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/configure-windows-service-accounts-and-permissions"
+   ],
+   "notes": "FACT: Browser listens UDP 1434 (engine) and TCP 2382 (SSAS named-instance redirect); 'net start SQLBrowser'; executable ...\\Shared\\sqlbrowser.exe (service-accounts doc). One Browser per host serves all instances."
+  },
+  {
+   "name": "PROC-WIN-SSAS-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 2383,
+     "process_name": "msmdsrv.exe",
+     "service_name": "MSSQLServerOLAPService"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "medium",
+   "sources": [
+    "https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access",
+    "https://learn.microsoft.com/en-us/analysis-services/instances/configure-the-windows-firewall-to-allow-analysis-services-access",
+    "https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/configure-windows-service-accounts-and-permissions"
+   ],
+   "notes": "FACT: SSAS default instance TCP 2383 (SQL firewall doc); executable msmdsrv.exe (service-accounts doc); default-instance service MSSQLServerOLAPService and named MSOLAP$<instance> (SSAS firewall doc, carried from research/microsoft.json ssas-process). Named instances use a dynamic port - not covered."
+  },
+  {
+   "name": "PROC-WIN-MSMQ-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 1801,
+     "process_name": "mqsvc.exe",
+     "service_name": "MSMQ"
+    },
+    {
+     "proto": 17,
+     "port": 1801,
+     "process_name": "mqsvc.exe",
+     "service_name": "MSMQ"
+    },
+    {
+     "proto": 6,
+     "port": 2101,
+     "process_name": "mqsvc.exe",
+     "service_name": "MSMQ"
+    },
+    {
+     "proto": 6,
+     "port": 2103,
+     "process_name": "mqsvc.exe",
+     "service_name": "MSMQ"
+    },
+    {
+     "proto": 6,
+     "port": 2105,
+     "process_name": "mqsvc.exe",
+     "service_name": "MSMQ"
+    },
+    {
+     "proto": 6,
+     "port": 2107,
+     "process_name": "mqsvc.exe",
+     "service_name": "MSMQ"
+    },
+    {
+     "proto": 17,
+     "port": 3527,
+     "process_name": "mqsvc.exe",
+     "service_name": "MSMQ"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "high",
+   "sources": [
+    "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+    "https://blog.checkpoint.com/security/watch-out-critical-unauthorized-rce-vulnerability-in-msmq-service/"
+   ],
+   "notes": "FACT: ports and service MSMQ from SVC; mqsvc.exe is the service process listening on TCP 1801 (Check Point QueueJumper CVE-2023-21554 write-up; 'mqsvc' Windows command doc). TCP 135 omitted (owned by RpcSs). Good identification value: MSMQ is often enabled silently by third-party software."
+  },
+  {
+   "name": "PROC-WIN-MSDTC-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 49152,
+     "to_port": 65535,
+     "process_name": "msdtc.exe",
+     "service_name": "MSDTC"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "medium",
+   "sources": [
+    "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+    "https://learn.microsoft.com/en-us/biztalk/core/troubleshooting-problems-with-msdtc"
+   ],
+   "notes": "FACT: MSDTC uses RPC 135 + dynamic 49152-65535 (SVC); Microsoft's firewall guidance adds %system32%\\msdtc.exe as the program exception (BizTalk doc). INFERENCE: runs in its own process (third-party service listings say 'own'), so process+service are both stable. Overlaps the dynamic range of several shipped objects, but the qualifier makes it distinct. On clustered DTC, sqlservr.exe may be the exception instead (SQL firewall doc)."
+  },
+  {
+   "name": "PROC-WIN-PRINT-SPOOLER-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 49152,
+     "to_port": 65535,
+     "process_name": "spoolsv.exe",
+     "service_name": "Spooler"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "medium",
+   "sources": [
+    "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+    "https://learn.microsoft.com/en-us/windows-hardware/drivers/print/introduction-to-spooler-components",
+    "https://learn.microsoft.com/en-us/powershell/dsc/reference/resources/microsoft/windows/service/examples/configure-windows-service?view=dsc-3.0"
+   ],
+   "notes": "FACT: service Spooler (SVC); Spoolsv.exe is the spooler's RPC API server (driver doc; DSC doc shows executablePath C:\\Windows\\System32\\spoolsv.exe). FACT: SVC says Spooler uses RPC over named pipes (that part lands on System:445, not here). INFERENCE: newer Windows print clients default to RPC over TCP, which is what this dynamic-range row would catch on print servers. Useful to spot PrintNightmare-class exposure."
+  },
+  {
+   "name": "PROC-WIN-NPS-RADIUS-PROCESS",
+   "rows": [
+    {
+     "proto": 17,
+     "port": 1812,
+     "service_name": "IAS"
+    },
+    {
+     "proto": 17,
+     "port": 1813,
+     "service_name": "IAS"
+    },
+    {
+     "proto": 17,
+     "port": 1645,
+     "service_name": "IAS"
+    },
+    {
+     "proto": 17,
+     "port": 1646,
+     "service_name": "IAS"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "medium",
+   "sources": [
+    "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+    "https://learn.microsoft.com/en-us/windows/win32/nps/internet-authentication-service-vs-network-policy-server"
+   ],
+   "notes": "FACT: service IAS (now named Network Policy Server) on UDP 1812/1813 and legacy 1645/1646 (SVC). Host process not confirmed by a source (INFERENCE: svchost.exe), so only service_name is used. Also present on RD Gateway servers (local NPS for CAP)."
+  },
+  {
+   "name": "PROC-WIN-SNMP-AGENT-PROCESS",
+   "rows": [
+    {
+     "proto": 17,
+     "port": 161,
+     "process_name": "snmp.exe",
+     "service_name": "SNMP"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "high",
+   "sources": [
+    "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+    "https://learn.microsoft.com/en-us/windows/win32/snmp/system-files-for-snmp"
+   ],
+   "notes": "FACT: service SNMP on UDP 161 (SVC); SNMP.EXE is the master agent that receives SNMP requests (Win32 SNMP system files). The Windows SNMP service is deprecated but still installable as a feature; third-party agents (e.g. vendor hardware agents) will not match."
+  },
+  {
+   "name": "PROC-WIN-SNMP-TRAP-PROCESS",
+   "rows": [
+    {
+     "proto": 17,
+     "port": 162,
+     "process_name": "snmptrap.exe",
+     "service_name": "SNMPTRAP"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "medium",
+   "sources": [
+    "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+    "https://learn.microsoft.com/en-us/windows/win32/snmp/system-files-for-snmp"
+   ],
+   "notes": "FACT: service SNMPTRAP, UDP 162 (SVC labels it 'SNMP Traps Outgoing'); SNMPTRAP.EXE 'receives SNMP traps and forwards them to SNMP manager applications' (Win32 doc). INFERENCE: so it is an inbound UDP 162 listener on trap-receiving hosts. Only relevant on Windows monitoring servers."
+  },
+  {
+   "name": "PROC-WIN-OPENSSH-SERVER-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 22,
+     "process_name": "sshd.exe",
+     "service_name": "sshd"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "high",
+   "sources": [
+    "https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse",
+    "https://learn.microsoft.com/en-us/troubleshoot/windows-server/system-management-components/troubleshoot-openssh-windows-firewall-port22",
+    "lab test (PCE 26.2.20)"
+   ],
+   "notes": "FACT: service sshd, firewall rule OpenSSH-Server-In-TCP on TCP 22; installed by default from Windows Server 2025. FACT (task brief, owner lab): sshd.exe is observed as a Windows inbound process; FACT (lab #21): process match is by file name, case-insensitive. Also covers Win32-OpenSSH manual installs (same exe/service name, different path)."
+  },
+  {
+   "name": "PROC-WIN-HYPERV-LIVE-MIGRATION-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 6600,
+     "process_name": "vmms.exe",
+     "service_name": "vmms"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "medium",
+   "sources": [
+    "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+    "https://learn.microsoft.com/en-us/answers/questions/325786/vmms-exe-not-listening-on-port-6600-after-restarti",
+    "https://learn.microsoft.com/en-us/previous-versions/windows-server/it-pro/windows-server-2016/virtualization/hyper-v/best-practices-analyzer/the-hyper-v-virtual-machine-management-service-must-be-running"
+   ],
+   "notes": "FACT: live migration TCP 6600 (SVC); Microsoft Q&A and the live-migration troubleshooting guide treat vmms.exe as the 6600 listener ('VMMS.exe not listening on port 6600'). FACT: service short name vmms (Microsoft BPA doc: 'sc.exe config vmms start=auto'). Medium only because the listener attribution comes from Q&A/troubleshooting text, not a port reference table. Hyper-V Replica 80/443 is HTTP.sys-or-vmms (unverified) and is NOT included. Note WAC client default is also 6600 - separate object, process distinguishes them."
+  },
+  {
+   "name": "PROC-WIN-RD-GATEWAY-UDP-PROCESS",
+   "rows": [
+    {
+     "proto": 17,
+     "port": 3391,
+     "service_name": "TSGateway"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "medium",
+   "sources": [
+    "https://learn.microsoft.com/en-us/troubleshoot/windows-server/remote/ports-used-by-rds",
+    "https://techcommunity.microsoft.com/blog/askperf/ws2008-terminal-services-architecture/372783"
+   ],
+   "notes": "FACT: RD Gateway UDP 3391 for RDP over UDP (RDS ports doc); service TSGateway hosted in svchost.exe -k tsgateway (AskPerf architecture post). TCP 443 HTTP transport deliberately omitted: it goes through IIS/HTTP.sys and would show as System (INFERENCE) - it is covered by PROC-WIN-HTTPSYS-PROCESS. INFERENCE: the 3391 socket is owned by the TSGateway svchost."
+  },
+  {
+   "name": "PROC-WIN-RDS-BROKER-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 49152,
+     "to_port": 65535,
+     "process_name": "tssdis.exe",
+     "service_name": "Tssdis"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "medium",
+   "sources": [
+    "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+    "https://techcommunity.microsoft.com/blog/askperf/ws2008-terminal-services-architecture/372783"
+   ],
+   "notes": "FACT: Connection Broker service Tssdis on RPC 135 + dynamic range (SVC); binary %systemroot%\\system32\\tssdis.exe, own process (AskPerf). The RDS ports doc also lists TCP 5504 'for connections to RD Web Access' on the broker, but no source names the owning process, so 5504 is left out (candidate for lab check)."
+  },
+  {
+   "name": "PROC-WIN-RDS-LICENSING-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 49152,
+     "to_port": 65535,
+     "service_name": "TermServLicensing"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "medium",
+   "sources": [
+    "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+    "https://learn.microsoft.com/en-us/troubleshoot/windows-server/remote/remote-desktop-licensing-service-not-star"
+   ],
+   "notes": "FACT: service TermServLicensing on RPC 135 + dynamic range (SVC); a Microsoft KB event shows the licensing service's ESENT instance as 'svchost (PID)', i.e. it is svchost-hosted, so only service_name is used. SVC notes it also serves RPC over named pipes (that part is System:445)."
+  },
+  {
+   "name": "PROC-WIN-WDS-PROCESS",
+   "rows": [
+    {
+     "proto": 17,
+     "port": 69,
+     "service_name": "WDSServer"
+    },
+    {
+     "proto": 17,
+     "port": 4011,
+     "service_name": "WDSServer"
+    },
+    {
+     "proto": 17,
+     "port": 67,
+     "service_name": "WDSServer"
+    },
+    {
+     "proto": 6,
+     "port": 5040,
+     "service_name": "WDSServer"
+    },
+    {
+     "proto": 17,
+     "port": 64001,
+     "to_port": 65000,
+     "service_name": "WDSServer"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "medium",
+   "sources": [
+    "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/mt670791(v=ws.11)",
+    "https://learn.microsoft.com/en-us/troubleshoot/windows-server/setup-upgrade-and-drivers/wds-server-may-not-start"
+   ],
+   "notes": "FACT: WDS ports UDP 67, 69, 4011, 64001-65000 (TFTP/multicast), TCP 5040 RPC listener (WDS 'Network Ports Used'); WDSServer is the service whose registry holds the PXE/UseDHCPPorts settings (WDS KB). UDP 67 only when WDS is not co-located with DHCP (UseDHCPPorts). Host process not confirmed by source (INFERENCE: svchost.exe), so service_name only. MECM PXE without WDS uses a different responder (not covered)."
+  },
+  {
+   "name": "PROC-WIN-ADWS-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 9389,
+     "process_name": "Microsoft.ActiveDirectory.WebServices.exe",
+     "service_name": "ADWS"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "high",
+   "sources": [
+    "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+    "https://learn.microsoft.com/en-us/answers/questions/2080653/active-directory-administrator-center-cannot-conne",
+    "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd391908(v=ws.10)"
+   ],
+   "notes": "FACT: TCP 9389 ADWS on DCs (SVC); Microsoft Q&A answer shows 'TCP 0.0.0.0:9389 LISTENING [Microsoft.ActiveDirectory.WebServices.exe]' and the binary lives in %WINDIR%\\ADWS. FACT: service short name ADWS ('net stop ADWS' / 'net start ADWS' in Microsoft's What's New in AD DS: ADWS). Strong identification value: AD PowerShell module, ADAC and tools like SOAPHound use it."
+  },
+  {
+   "name": "PROC-WIN-EXCHANGE-POP-IMAP-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 143,
+     "service_name": "MSExchangeIMAP4"
+    },
+    {
+     "proto": 6,
+     "port": 993,
+     "service_name": "MSExchangeIMAP4"
+    },
+    {
+     "proto": 6,
+     "port": 1993,
+     "service_name": "MSExchangeIMAP4BE"
+    },
+    {
+     "proto": 6,
+     "port": 110,
+     "service_name": "MSExchangePOP3"
+    },
+    {
+     "proto": 6,
+     "port": 995,
+     "service_name": "MSExchangePOP3"
+    },
+    {
+     "proto": 6,
+     "port": 1995,
+     "service_name": "MSExchangePOP3BE"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "high",
+   "sources": [
+    "https://learn.microsoft.com/en-us/exchange/plan-and-deploy/deployment-ref/services-overview",
+    "https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/set-imapsettings",
+    "https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/set-popsettings"
+   ],
+   "notes": "FACT: short names MSExchangeIMAP4/IMAP4BE/POP3/POP3BE (services overview); front-end 143/993 and 110/995 defaults; backend ProxyTargetPort defaults 1993 (IMAP4BE) and 1995 (POP3BE) per Set-ImapSettings/Set-PopSettings. Backend plain-text ports are not documented in the sources read and are omitted. Executables not confirmed - service_name only, same convention as the shipped EXCHANGE-TRANSPORT object. Services are Manual/stopped by default."
+  },
+  {
+   "name": "PROC-WIN-SCOM-MGMT-SERVER-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 5723,
+     "service_name": "HealthService"
+    },
+    {
+     "proto": 6,
+     "port": 5724,
+     "service_name": "OMSDK"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "medium",
+   "sources": [
+    "https://learn.microsoft.com/en-us/system-center/scom/plan-security-config-firewall",
+    "https://learn.microsoft.com/en-us/system-center/scom/manage-move-opsdb"
+   ],
+   "notes": "FACT: agents/gateways connect to management server/gateway on TCP 5723; consoles/web console/connected MS on 5724 (SCOM firewall doc); services 'Microsoft Monitoring Agent (HealthService)' and 'System Center Data Access (omsdk)' (move-opsdb doc). INFERENCE: 5723 is owned by HealthService (IANA names 5723 'Operations Manager - Health Service') and 5724 by the SDK/Data Access service. Executables not confirmed in sources - service_name only. Agents themselves do not listen on 5723 (INFERENCE)."
+  },
+  {
+   "name": "PROC-WIN-MECM-NOTIFICATION-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 10123,
+     "process_name": "dllhost.exe"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "low",
+   "sources": [
+    "https://learn.microsoft.com/en-us/intune/configmgr/core/plan-design/hierarchy/ports",
+    "https://techcommunity.microsoft.com/blog/microsoft-security-blog/fast-channel-for-system-management---client-notification-in-system-center-2012-c/247520"
+   ],
+   "notes": "FACT: client -> management point TCP 10123 client notification (MECM ports page); Microsoft blog: 'Notification server code runs in smsexec.exe, dllhost.exe (Managed Code TCP listener) and w3wp.exe'; BGBServer.log warns 'Notification Server (%systemroot%\\system32\\dllhost.exe) with TCP port 10123'. dllhost.exe is a generic COM surrogate, so pair with the port only. Corrects research/microsoft.json mecm-client-agent-process, which put 10123 on CcmExec (that is the outbound client side). Port is configurable."
+  },
+  {
+   "name": "PROC-WIN-VEEAM-INSTALLER-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 6160,
+     "process_name": "VeeamDeploymentSvc.exe",
+     "service_name": "VeeamDeploySvc"
+    },
+    {
+     "proto": 6,
+     "port": 11731,
+     "process_name": "VeeamDeploymentSvc.exe",
+     "service_name": "VeeamDeploySvc"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "high",
+   "sources": [
+    "https://www.veeam.com/kb2065",
+    "https://helpcenter.veeam.com/docs/vbr/userguide/services_and_components.html",
+    "https://helpcenter.veeam.com/docs/vbr/userguide/agents_used_ports.html?ver=13"
+   ],
+   "notes": "FACT: Veeam Installer Service = service VeeamDeploySvc, process VeeamDeploymentSvc.exe (C:\\Windows\\Veeam\\Backup), default 6160 and 11731 (KB2065). 11731 is legacy (agents < 13.0.1 per Veeam ports page). Present on every Windows host managed by Veeam B&R."
+  },
+  {
+   "name": "PROC-WIN-VEEAM-DATAMOVER-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 6162,
+     "process_name": "VeeamTransportSvc.exe",
+     "service_name": "VeeamTransportSvc"
+    },
+    {
+     "proto": 6,
+     "port": 2500,
+     "to_port": 3300,
+     "process_name": "VeeamAgent.exe"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "medium",
+   "sources": [
+    "https://helpcenter.veeam.com/docs/vbr/userguide/used_ports.html",
+    "https://vccbook.io/2.Architecture/2.1-veeam_backup_replication_server.html",
+    "https://forums.veeam.com/viewtopic.php?f=2&start=0&t=81039"
+   ],
+   "notes": "FACT: Data Mover service VeeamTransportSvc on TCP 6162, data channels 2500-3300 (Veeam ports page/services page); 6162 -> VeeamTransportSvc.exe (vccbook netstat table). INFERENCE: the 2500-3300 data-channel listeners are VeeamAgent.exe worker processes (Veeam's own inbound firewall rule 'Veeam Data Mover x64 (Veeam Transport Service) (In)' targets ...\\Backup Transport\\x64\\VeeamAgent.exe), so that row has no service_name. Proxies, repositories, gateway/mount servers."
+  },
+  {
+   "name": "PROC-WIN-VEEAM-BACKUP-SERVER-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 9392,
+     "process_name": "Veeam.Backup.Service.exe",
+     "service_name": "VeeamBackupSvc"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "medium",
+   "sources": [
+    "https://helpcenter.veeam.com/docs/vbr/userguide/services_and_components.html",
+    "https://www.veeam.com/veeam_backup_12_user_guide_vsphere_pg.pdf",
+    "https://vccbook.io/2.Architecture/2.1-veeam_backup_replication_server.html"
+   ],
+   "notes": "FACT: Veeam Backup Service short name VeeamBackupSvc (Veeam services page); console -> backup server TCP 9392 (Veeam vSphere user guide) owned by Veeam.Backup.Service.exe (vccbook netstat table, Cloud Connect reference architecture - community-grade source). Only on the B&R server."
+  },
+  {
+   "name": "PROC-WIN-VEEAM-AGENT-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 6184,
+     "to_port": 6195,
+     "service_name": "VeeamEndpointBackupSvc"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "low",
+   "sources": [
+    "https://helpcenter.veeam.com/docs/vbr/userguide/agents_used_ports.html?ver=13",
+    "https://forums.veeam.com/viewtopic.php?f=2&start=0&t=81039"
+   ],
+   "notes": "FACT: backup server -> Veeam Agent for Microsoft Windows Service on TCP 6184 (falls forward to 6195) (Veeam agent ports page). Service short name VeeamEndpointBackupSvc comes from a Get-Service listing posted on the Veeam forum (display name 'Veeam Agent for Microsoft Windows') - not official docs, hence low. Executable not confirmed."
+  },
+  {
+   "name": "PROC-WIN-WAC-GATEWAY-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 443,
+     "process_name": "WindowsAdminCenter.exe",
+     "service_name": "WindowsAdminCenter"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "medium",
+   "sources": [
+    "https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/understand/modernized-gateway",
+    "https://github.com/shiroinekotfs/WAC-on-DC/blob/master/Microsoft.WindowsAdminCenter.Configuration.psm1",
+    "https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/azure/manage-vm",
+    "https://support.cayosoft.com/hc/en-us/articles/46551868850189-Troubleshooting-port-443-conflict-caused-by-Windows-Admin-Center"
+   ],
+   "notes": "FACT: modernized gateway (2410+) uses ASP.NET Core Kestrel; express setup listens on 443 (server) or 6600 (client), internal 6601-6610 (Microsoft doc). Service name WindowsAdminCenter and executable WindowsAdminCenter.exe come from the Microsoft.WindowsAdminCenter.Configuration.psm1 constants (copy on GitHub) and Microsoft's Azure manage-VM doc ('make sure WindowsAdminCenter is Running'). CONFLICT: a Cayosoft KB claims WAC binds 443 'through http.sys'; Microsoft says Kestrel. If http.sys is right the socket owner is System and this object never matches - verify in lab before shipping. Port is installer-configurable. The client-OS express default 6600 is localhost-only (Microsoft doc), so no 6600 row is included. Legacy gateway (ServerManagementGateway/sme.exe, 6516) not included."
+  },
+  {
+   "name": "PROC-WIN-IIS-FTP-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 21,
+     "service_name": "ftpsvc"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "medium",
+   "sources": [
+    "https://learn.microsoft.com/en-us/iis/publish/using-the-ftp-service/configuring-ftp-firewall-settings-in-iis-7",
+    "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements"
+   ],
+   "notes": "FACT: IIS 7+ FTP service short name ftpsvc, hosted in svchost.exe so Microsoft says a program exception is impossible and a service rule is used instead (IIS FTP firewall doc). SVC's MSFTPSVC is the IIS 6 name - do not use. Passive data range is site-configurable and omitted; port 20 active data is server-initiated (outbound)."
+  },
+  {
+   "name": "PROC-WIN-ASPNET-STATE-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 42424,
+     "service_name": "aspnet_state"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "medium",
+   "sources": [
+    "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements"
+   ],
+   "notes": "FACT: ASP.NET State Service, service aspnet_state, TCP 42424 (SVC). Executable (aspnet_state.exe) not confirmed in a source - service_name only. Legacy .NET Framework web farms; remote connections are disabled by default."
+  },
+  {
+   "name": "PROC-WIN-WINS-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 42,
+     "service_name": "WINS"
+    },
+    {
+     "proto": 17,
+     "port": 42,
+     "service_name": "WINS"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "medium",
+   "sources": [
+    "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements"
+   ],
+   "notes": "FACT: WINS replication TCP/UDP 42, service WINS (SVC). UDP 137 name resolution omitted because NetBT (System) also owns 137 and the owner on a WINS server is unverified. Legacy, but still found in older estates."
+  },
+  {
+   "name": "PROC-WIN-DFS-NAMESPACE-PROCESS",
+   "rows": [
+    {
+     "proto": 6,
+     "port": 49152,
+     "to_port": 65535,
+     "service_name": "Dfs"
+    }
+   ],
+   "runs_as_system": false,
+   "confidence": "low",
+   "sources": [
+    "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements"
+   ],
+   "notes": "FACT: DFS Namespaces service Dfs uses RPC 135 + dynamic range, plus SMB/LDAP/NetBIOS (SVC). Most DFSN client traffic is referrals over SMB (System:445) and LDAP (lsass) - this object only catches the RPC management path. Executable not confirmed (dfssvc.exe is believed but unsourced), so service_name only."
+  }
+ ],
+ "outbound": [
+  {
+   "process_name": "powershell.exe",
+   "rationale": "Most common LOLBin for download cradles and C2; outbound web/WinRM from it on servers is rare and worth flagging (also allow-list for admin jump hosts).",
+   "confidence": "high",
+   "sources": [
+    "https://attack.mitre.org/techniques/T1059/001/"
+   ]
+  },
+  {
+   "process_name": "pwsh.exe",
+   "rationale": "PowerShell 7 binary; same abuse as powershell.exe and missed by rules that only name powershell.exe.",
+   "confidence": "high",
+   "sources": [
+    "https://attack.mitre.org/techniques/T1059/001/"
+   ]
+  },
+  {
+   "process_name": "certutil.exe",
+   "rationale": "'certutil -urlcache -f' is a classic ingress-tool-transfer; legitimately only fetches CRL/AIA, which can be scoped.",
+   "confidence": "high",
+   "sources": [
+    "https://lolbas-project.github.io/lolbas/Binaries/Certutil/",
+    "https://attack.mitre.org/techniques/T1105/"
+   ]
+  },
+  {
+   "process_name": "bitsadmin.exe",
+   "rationale": "BITS jobs used for stealthy download/persistence; the BITS service itself runs in svchost so only the CLI is identifiable.",
+   "confidence": "high",
+   "sources": [
+    "https://lolbas-project.github.io/lolbas/Binaries/Bitsadmin/",
+    "https://attack.mitre.org/techniques/T1197/"
+   ]
+  },
+  {
+   "process_name": "mshta.exe",
+   "rationale": "Executes remote HTA/JScript; outbound HTTP from mshta.exe is almost never legitimate on servers.",
+   "confidence": "high",
+   "sources": [
+    "https://lolbas-project.github.io/lolbas/Binaries/Mshta/",
+    "https://attack.mitre.org/techniques/T1218/005/"
+   ]
+  },
+  {
+   "process_name": "rundll32.exe",
+   "rationale": "Proxy execution and C2 beacons (e.g. Cobalt Strike default spawn-to); outbound network from rundll32 is a strong signal.",
+   "confidence": "medium",
+   "sources": [
+    "https://lolbas-project.github.io/lolbas/Binaries/Rundll32/",
+    "https://attack.mitre.org/techniques/T1218/011/"
+   ]
+  },
+  {
+   "process_name": "regsvr32.exe",
+   "rationale": "'Squiblydoo' remote scriptlet load over HTTP.",
+   "confidence": "high",
+   "sources": [
+    "https://lolbas-project.github.io/lolbas/Binaries/Regsvr32/",
+    "https://attack.mitre.org/techniques/T1218/010/"
+   ]
+  },
+  {
+   "process_name": "msiexec.exe",
+   "rationale": "Installs MSI packages directly from a URL; useful both as a deny/watch and as an allow condition for software distribution sources.",
+   "confidence": "medium",
+   "sources": [
+    "https://lolbas-project.github.io/lolbas/Binaries/Msiexec/",
+    "https://attack.mitre.org/techniques/T1218/007/"
+   ]
+  },
+  {
+   "process_name": "curl.exe",
+   "rationale": "Built into Windows 10 1803+/Server 2019+; increasingly used for tool transfer and exfil.",
+   "confidence": "medium",
+   "sources": [
+    "https://attack.mitre.org/techniques/T1105/"
+   ]
+  },
+  {
+   "process_name": "mstsc.exe",
+   "rationale": "RDP client: identifies interactive lateral movement (server-to-server RDP) versus allowed jump-host use.",
+   "confidence": "medium",
+   "sources": [
+    "https://attack.mitre.org/techniques/T1021/001/"
+   ]
+  },
+  {
+   "process_name": "msedge.exe",
+   "rationale": "Browser on servers: allow-list candidate (admin browsing) or watch condition for internet egress from server tiers; pair with chrome.exe / firefox.exe if used.",
+   "confidence": "medium",
+   "sources": [
+    "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-security-browse-safer"
+   ]
+  },
+  {
+   "process_name": "MsMpEng.exe",
+   "rationale": "Defender engine: allow condition for signature/cloud-protection egress so a deny-by-default egress policy does not break AV updates.",
+   "confidence": "medium",
+   "sources": [
+    "https://learn.microsoft.com/en-us/defender-endpoint/configure-network-connections-microsoft-defender-antivirus"
+   ]
+  }
+ ],
+ "rejected": [
+  {
+   "candidate": "PROC-WIN-MSSQL-ANY-INSTANCE-PROCESS (sqlservr.exe, TCP, no port)",
+   "reason": "DEFERRED, strong candidate: named instances use a dynamic port whose range Microsoft does not document, so the only honest row is process-only with no port (SPEC allows port?, but a portless windows_services row was never probed in the lab). Ship after one lab probe confirms the PCE accepts it and Traffic labels named-instance flows. service_name would be per instance (MSSQL$<name>)."
+  },
+  {
+   "candidate": "IIS W3SVC/WAS, WSUS, AD FS, SSRS, RD Web Access, MECM MP/DP/SUP, SharePoint web, Exchange OWA/EWS (as separate objects)",
+   "reason": "All listen through HTTP.sys, socket owner is System (PID 4); a service_name qualifier would not match and the process cannot tell them apart. Folded into PROC-WIN-HTTPSYS-PROCESS; use port-based objects for role identity."
+  },
+  {
+   "candidate": "Netlogon (lsass.exe/Netlogon RPC)",
+   "reason": "Hosted in lsass.exe on the same dynamic range as the shipped PROC-WIN-AD-RPC-LSASS-PROCESS; per-service attribution inside lsass for RPC endpoints is unverified. Duplicate."
+  },
+  {
+   "candidate": "Remote Registry (RemoteRegistry)",
+   "reason": "Served over named pipes on SMB (System:445); no own TCP listener to qualify."
+  },
+  {
+   "candidate": "Windows Event Collector / Forwarding (Wecsvc)",
+   "reason": "Rides WinRM over HTTP.sys (5985/5986); covered by PROC-WIN-WINRM-HTTPSYS-PROCESS."
+  },
+  {
+   "candidate": "Citrix VDA (BrokerAgent, ICA 1494/2598)",
+   "reason": "Sources give ports but no owning process/service for the ICA listener (likely the TermService/termdd stack or Citrix PicaSvc - unverified); VDA registration on 80 is WCF and possibly HTTP.sys. Needs lab netstat before shipping."
+  },
+  {
+   "candidate": "Windows Admin Center legacy gateway (ServerManagementGateway / sme.exe, 6516)",
+   "reason": "Out of support since 2410 and listener ownership (Katana over HTTP.sys?) unverified."
+  },
+  {
+   "candidate": "SharePoint Distributed Cache (AppFabricCachingService, 22233-22236)",
+   "reason": "Ports sourced, but Windows service short name/executable not stated explicitly (only the SharePoint instance name 'Name=AppFabricCachingService'; SPSE changes it). Would require inventing a name."
+  },
+  {
+   "candidate": "SharePoint Search (noderunner.exe 16500-16519)",
+   "reason": "Not confirmed from a source read in this pass."
+  },
+  {
+   "candidate": "Skype for Business / Lync front-end",
+   "reason": "Many services and ports, product near end of life; low value for the effort."
+  },
+  {
+   "candidate": "Microsoft Defender for Identity sensor",
+   "reason": "Predominantly outbound to the cloud service; inbound listeners are optional (syslog/RADIUS accounting) and not sourced."
+  },
+  {
+   "candidate": "VMware Tools (vmtoolsd.exe)",
+   "reason": "Uses VMCI/backdoor channel, no network listener."
+  },
+  {
+   "candidate": "IKEEXT (UDP 500/4500)",
+   "reason": "Already allowed by VEN Essential Service Rules (lab #30); SVC attributes it to LSA (legacy) and the modern host is unsourced."
+  },
+  {
+   "candidate": "BranchCache (PeerDistSvc)",
+   "reason": "80/443 via HTTP.sys (System); UDP 3702 WS-Discovery is shared by several services."
+  },
+  {
+   "candidate": "Windows Remote Assistance",
+   "reason": "Client/peer initiated (msra.exe), DCOM 135 + dynamic; not a stable server listener."
+  },
+  {
+   "candidate": "RRAS PPTP/L2TP/SSTP",
+   "reason": "PPTP/L2TP terminate in kernel miniports (System), SSTP via HTTP.sys; GRE/ESP have no port. No process value."
+  },
+  {
+   "candidate": "RD Connection Broker TCP 5504",
+   "reason": "Port sourced (RDS ports doc) but owning process not named; left out of PROC-WIN-RDS-BROKER-PROCESS pending lab check."
+  }
+ ]
+}

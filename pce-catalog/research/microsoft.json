@@ -1,0 +1,3019 @@
+[
+ {
+  "id": "ms-rpc-epm",
+  "product": "Windows Server (all roles)",
+  "function": "RPC Endpoint Mapper",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 135
+   }
+  ],
+  "direction_note": "Clients connect to servers on TCP 135; the server answers with the dynamic port of the requested interface.",
+  "description_en": "RPC Endpoint Mapper (RpcSs) on TCP 135, used by every MS-RPC/DCOM service to discover the dynamic server port.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "SVC also lists RPC over HTTPS endpoint mapper TCP 593 (RpcSs) - only needed for RPC/HTTP. MECM tables additionally list UDP 135 for the endpoint mapper (MECM ports page); Windows Server 2019+ components use TCP. Service name RpcSs is from SVC; Microsoft does not document the host process in the sources read (it is a svchost-hosted service), so no process entry is given."
+ },
+ {
+  "id": "ms-rpc-dynamic-high",
+  "product": "Windows Server 2008+ (all roles)",
+  "function": "RPC dynamic (ephemeral) server ports",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "direction_note": "Server listens; clients connect after querying TCP 135. Inbound to whichever host runs the RPC server.",
+  "description_en": "Default RPC/DCOM dynamic port range TCP 49152-65535 used by RPC servers (AD, DFSR, FRS, MSDTC, AD CS, Cluster, WMI, RD Licensing, etc.) on Windows Server 2008 and later.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/default-dynamic-port-range-tcpip-chang",
+  "confidence": "high",
+  "notes": "Range defaults: start 49152, end 65535 since Vista/2008 (KB929851). Same range is also the OS ephemeral client port range, so in PCE rules this range should be scoped to specific source/destination workloads, never 'any'. Applies to TCP and UDP ephemeral pools separately; RPC servers in scope here use TCP.",
+  "range_required": true,
+  "range_why": "MS-RPC services do not have fixed ports; each registers a dynamic endpoint with RpcSs and clients learn it from TCP 135. Without this range, AD replication/logon RPC, DFSR, FRS, MSDTC, AD CS enrollment, cluster management, WMI/DCOM and RD Licensing fail.",
+  "listener": "Whichever RPC server registered the endpoint: lsass.exe (NTDS DRS replication, Netlogon, LSA, SAM), DFSR service, NtFrs (ntfrs.exe), MSDTC, CertSvc, ClusSvc, Winmgmt (svchost.exe), TermServLicensing, DHCPServer, Spooler, etc.",
+  "narrowing": "(1) Per-service static ports where supported (NTDS 'TCP/IP Port', Netlogon 'DCTcpipPort', FRS 'RPC TCP/IP Port Assignment', DFSR 'dfsrdiag StaticRPC', MSDTC 'ServerTcpPort', WMI 'winmgmt -standalonehost' -> TCP 24158, AD CS static DCOM endpoint). (2) Global RPC restriction: HKLM\\Software\\Microsoft\\Rpc\\Internet  Ports (REG_MULTI_SZ, e.g. 5000-6000 or 40000-42000), PortsInternetAvailable=Y, UseInternetPorts=Y, then reboot (KB154596); Microsoft says open at least 100 ports (KB154596) and the DTC KB recommends ports from 20000 up and a minimum of 1000 ports to avoid exhaustion. (3) 'netsh int ipv4|ipv6 set dynamicport tcp start=<n> num=<range>' changes the whole TCP/IP dynamic range (min 255 ports, start >= 1025) - this affects client ephemeral ports too. (4) In Illumio, a process-based variant (e.g. lsass.exe for AD) narrows the range to the real listener without changing the hosts."
+ },
+ {
+  "id": "ms-rpc-dynamic-legacy",
+  "product": "Windows Server 2003 / XP and earlier (legacy interop)",
+  "function": "RPC dynamic ports (legacy range)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 1025,
+    "to_port": 5000
+   }
+  ],
+  "direction_note": "Server listens; clients connect after TCP 135 lookup.",
+  "description_en": "Legacy RPC dynamic range TCP 1025-5000 used by pre-Windows Server 2008 systems; only needed in mixed environments with legacy Windows or appliances emulating it.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "SVC: environments with only 2008+ need only 49152-65535; mixed environments need both; ADTRUST shows 1024-65535 for pre-2008 trusts. Do NOT include in a modern-only template unless legacy systems exist.",
+  "range_required": true,
+  "range_why": "Pre-2008 Windows allocate RPC/ephemeral ports from 1025-5000.",
+  "listener": "Same RPC servers as the high range, on legacy OS versions.",
+  "narrowing": "Retire legacy OS; otherwise the same RPC 'Ports' registry restriction (KB154596). Exchange 2007 on WS2008 sets 1025-60000 (KB929851 note)."
+ },
+ {
+  "id": "ad-kerberos",
+  "product": "Active Directory Domain Services",
+  "function": "Kerberos KDC",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 88
+   },
+   {
+    "proto": "udp",
+    "port": 88
+   }
+  ],
+  "direction_note": "Clients, member servers and other DCs connect to the DC.",
+  "description_en": "Kerberos v5 authentication to the domain controller KDC on TCP and UDP 88.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "Both TCP and UDP are listed in SVC (kdc service) and in the AD trusts KB (88/TCP/UDP). Kerberos falls back to TCP for large tickets, but UDP 88 is still used."
+ },
+ {
+  "id": "ad-kpasswd",
+  "product": "Active Directory Domain Services",
+  "function": "Kerberos password change (kpasswd)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 464
+   },
+   {
+    "proto": "udp",
+    "port": 464
+   }
+  ],
+  "direction_note": "Clients/servers connect to the DC.",
+  "description_en": "Kerberos password change/set protocol on TCP and UDP 464 to the DC.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "SVC lists Kerberos Password V5 TCP+UDP 464 under the kdc service; ADTRUST lists 464/TCP/UDP."
+ },
+ {
+  "id": "ad-kdc-process",
+  "product": "Active Directory Domain Services",
+  "function": "Kerberos KDC (process-scoped)",
+  "kind": "process",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 88
+   },
+   {
+    "proto": "udp",
+    "port": 88
+   },
+   {
+    "proto": "tcp",
+    "port": 464
+   },
+   {
+    "proto": "udp",
+    "port": 464
+   }
+  ],
+  "windows_services": [
+   {
+    "process_name": "%SystemRoot%\\System32\\lsass.exe",
+    "service_name": "Kdc",
+    "proto": "tcp",
+    "port": 88,
+    "shared_process": true,
+    "shared_note": "lsass.exe hosts LSA, NTDS (AD DS), Netlogon, SAM, KDC and other security services; a process-only qualifier on lsass.exe admits every one of them, so always pair it with ports."
+   },
+   {
+    "process_name": "%SystemRoot%\\System32\\lsass.exe",
+    "service_name": "Kdc",
+    "proto": "udp",
+    "port": 88,
+    "shared_process": true,
+    "shared_note": "lsass.exe hosts LSA, NTDS (AD DS), Netlogon, SAM, KDC and other security services; a process-only qualifier on lsass.exe admits every one of them, so always pair it with ports."
+   },
+   {
+    "process_name": "%SystemRoot%\\System32\\lsass.exe",
+    "service_name": "Kdc",
+    "proto": "tcp",
+    "port": 464,
+    "shared_process": true,
+    "shared_note": "lsass.exe hosts LSA, NTDS (AD DS), Netlogon, SAM, KDC and other security services; a process-only qualifier on lsass.exe admits every one of them, so always pair it with ports."
+   },
+   {
+    "process_name": "%SystemRoot%\\System32\\lsass.exe",
+    "service_name": "Kdc",
+    "proto": "udp",
+    "port": 464,
+    "shared_process": true,
+    "shared_note": "lsass.exe hosts LSA, NTDS (AD DS), Netlogon, SAM, KDC and other security services; a process-only qualifier on lsass.exe admits every one of them, so always pair it with ports."
+   }
+  ],
+  "direction_note": "Inbound to DC.",
+  "description_en": "Kerberos KDC (service Kdc) on TCP/UDP 88 and 464, scoped to lsass.exe on the domain controller.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "medium",
+  "notes": "SVC states Active Directory (authentication and replication engines) runs under Lsass.exe and names the KDC service 'kdc'. That the KDC socket is owned by lsass.exe follows from that statement but the page does not spell it out for KDC specifically; verify with netstat -abno on a DC before enforcing."
+ },
+ {
+  "id": "ad-ldap",
+  "product": "Active Directory Domain Services",
+  "function": "LDAP and CLDAP (DC locator)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 389
+   },
+   {
+    "proto": "udp",
+    "port": 389
+   }
+  ],
+  "direction_note": "Clients/servers/DCs connect to the DC.",
+  "description_en": "LDAP on TCP 389 and connectionless LDAP/DC locator ping on UDP 389 to domain controllers.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "UDP 389 is real: MS-ADTS says AD supports LDAP search over UDP only against rootDSE (LDAP ping / DC locator) and only search/abandon operations (https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/3fad0ec9-414c-432a-ba0b-837c74091dd6). StartTLS is also possible on TCP 389."
+ },
+ {
+  "id": "ad-ldaps",
+  "product": "Active Directory Domain Services",
+  "function": "LDAP over TLS (LDAPS)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 636
+   }
+  ],
+  "direction_note": "Clients/servers connect to the DC.",
+  "description_en": "LDAP over SSL/TLS to domain controllers on TCP 636.",
+  "source_url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/8e73932f-70cf-46d6-88b1-8d9f86235e81",
+  "confidence": "high",
+  "notes": "MS-ADTS: LDAPS ports are TCP 636 and 3269. There is no UDP LDAPS. Some Microsoft tables (SVC summary table, MECM ports page, Entra Connect ports page) list '636 UDP' - treat as documentation error; the SVC per-service table lists only TCP 636. ADTRUST: if no client uses LDAPS, 636/3269 need not be opened."
+ },
+ {
+  "id": "ad-gc",
+  "product": "Active Directory Domain Services",
+  "function": "Global Catalog (LDAP and LDAPS)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 3268
+   },
+   {
+    "proto": "tcp",
+    "port": 3269
+   }
+  ],
+  "direction_note": "Clients/servers (Exchange, MECM, Entra Connect, Seamless SSO) connect to GC DCs.",
+  "description_en": "Global Catalog LDAP on TCP 3268 and Global Catalog over TLS on TCP 3269 (GC-enabled DCs only).",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "TCP only. MS-ADTS: StartTLS possible on 3268; LDAPS on 3269 (https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/8e73932f-70cf-46d6-88b1-8d9f86235e81)."
+ },
+ {
+  "id": "ad-ldap-process",
+  "product": "Active Directory Domain Services",
+  "function": "LDAP / LDAPS / GC (process-scoped)",
+  "kind": "process",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 389
+   },
+   {
+    "proto": "udp",
+    "port": 389
+   },
+   {
+    "proto": "tcp",
+    "port": 636
+   },
+   {
+    "proto": "tcp",
+    "port": 3268
+   },
+   {
+    "proto": "tcp",
+    "port": 3269
+   }
+  ],
+  "windows_services": [
+   {
+    "process_name": "%SystemRoot%\\System32\\lsass.exe",
+    "service_name": "NTDS",
+    "proto": "tcp",
+    "port": 389,
+    "shared_process": true,
+    "shared_note": "lsass.exe hosts LSA, NTDS (AD DS), Netlogon, SAM, KDC and other security services; a process-only qualifier on lsass.exe admits every one of them, so always pair it with ports."
+   },
+   {
+    "process_name": "%SystemRoot%\\System32\\lsass.exe",
+    "service_name": "NTDS",
+    "proto": "udp",
+    "port": 389,
+    "shared_process": true,
+    "shared_note": "lsass.exe hosts LSA, NTDS (AD DS), Netlogon, SAM, KDC and other security services; a process-only qualifier on lsass.exe admits every one of them, so always pair it with ports."
+   },
+   {
+    "process_name": "%SystemRoot%\\System32\\lsass.exe",
+    "service_name": "NTDS",
+    "proto": "tcp",
+    "port": 636,
+    "shared_process": true,
+    "shared_note": "lsass.exe hosts LSA, NTDS (AD DS), Netlogon, SAM, KDC and other security services; a process-only qualifier on lsass.exe admits every one of them, so always pair it with ports."
+   },
+   {
+    "process_name": "%SystemRoot%\\System32\\lsass.exe",
+    "service_name": "NTDS",
+    "proto": "tcp",
+    "port": 3268,
+    "shared_process": true,
+    "shared_note": "lsass.exe hosts LSA, NTDS (AD DS), Netlogon, SAM, KDC and other security services; a process-only qualifier on lsass.exe admits every one of them, so always pair it with ports."
+   },
+   {
+    "process_name": "%SystemRoot%\\System32\\lsass.exe",
+    "service_name": "NTDS",
+    "proto": "tcp",
+    "port": 3269,
+    "shared_process": true,
+    "shared_note": "lsass.exe hosts LSA, NTDS (AD DS), Netlogon, SAM, KDC and other security services; a process-only qualifier on lsass.exe admits every one of them, so always pair it with ports."
+   }
+  ],
+  "direction_note": "Inbound to DC.",
+  "description_en": "AD DS directory (service NTDS) LDAP/CLDAP/LDAPS/GC listeners, scoped to lsass.exe on the domain controller.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "SVC: 'Active Directory runs under the Lsass.exe process' and lists LDAP/LDAPS/GC under it (system service name given as LSASS). Short service name NTDS from the registry path in KB224196."
+ },
+ {
+  "id": "ad-adws",
+  "product": "Active Directory Domain Services",
+  "function": "Active Directory Web Services (ADWS)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9389
+   }
+  ],
+  "direction_note": "Admin workstations/tools connect to DCs.",
+  "description_en": "Active Directory Web Services on TCP 9389, used by the AD PowerShell module and Active Directory Administrative Center.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "Also listed in ADTRUST (2008+) and required by Entra Connect only when it installs AD FS with gMSA. Service short name ADWS; executable not documented in the sources read."
+ },
+ {
+  "id": "ad-smb",
+  "product": "Active Directory Domain Services",
+  "function": "SMB (SYSVOL/NETLOGON, Group Policy, named pipes)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 445
+   }
+  ],
+  "direction_note": "Clients/servers connect to the DC.",
+  "description_en": "SMB on TCP 445 to domain controllers for SYSVOL/NETLOGON shares, Group Policy, and RPC over named pipes.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "TCP only; there is no SMB over UDP 445 in any Microsoft table. ADTRUST: 445 is used for trust creation, not trust operation. Server service short name lanmanserver (SVC). Owning process is the kernel (System), not documented in the sources read, so no process entry."
+ },
+ {
+  "id": "ad-netbios",
+  "product": "Active Directory Domain Services / Windows file sharing (legacy)",
+  "function": "NetBIOS over TCP/IP",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 137
+   },
+   {
+    "proto": "udp",
+    "port": 138
+   },
+   {
+    "proto": "tcp",
+    "port": 139
+   }
+  ],
+  "direction_note": "Bidirectional between Windows hosts on the same segment / to DCs.",
+  "description_en": "NetBIOS name service UDP 137, datagram UDP 138 and session TCP 139; optional legacy fallback for Netlogon, DFSN and file sharing.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "SVC marks NetBIOS ports optional for Netlogon (only for trusts without DNS or DNS failure) and DFSN (not needed with FQDN names). Name service is UDP 137 only in every Microsoft table; TCP 137 is not used by Windows. Prefer to omit from a modern template unless legacy apps need it."
+ },
+ {
+  "id": "ad-rpc-ntds-replication",
+  "product": "Active Directory Domain Services",
+  "function": "AD replication (DRSUAPI) and client RPC to NTDS",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 135
+   },
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "direction_note": "DC-to-DC (replication) and client/server-to-DC (LSA/SAM/DRS lookups).",
+  "description_en": "Directory replication (DRS) and AD client RPC interfaces on TCP 135 plus the dynamic range, served by NTDS inside lsass.exe on each DC.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/restrict-ad-rpc-traffic-to-specific-port",
+  "confidence": "high",
+  "notes": "KB224196: all AD RPC interfaces are served on every port AD listens on, so a static NTDS port also carries LSA/SAM/DRS client traffic. Static NTDS port has no effect on member servers. Known issues after setting static ports: KB2827870, KB2912805, KB2987849 (install fixes).",
+  "range_required": true,
+  "range_why": "By default AD replication RPC and client RPC (DRS, LSA, SAM) use a dynamic endpoint via TCP 135.",
+  "listener": "lsass.exe (NTDS service) on domain controllers.",
+  "narrowing": "Set HKLM\\SYSTEM\\CurrentControlSet\\Services\\NTDS\\Parameters  'TCP/IP Port' (REG_DWORD, decimal port) on every DC and reboot; then allow TCP 135 + that port. Configure Netlogon DCTcpipPort to a DIFFERENT port (same port logs Netlogon 5809). FRS needs its own port too. Or in Illumio use the process-based variant ad-rpc-lsass-process."
+ },
+ {
+  "id": "ad-rpc-lsass-process",
+  "product": "Active Directory Domain Services",
+  "function": "AD RPC (NTDS/Netlogon/LSA/SAM) process-scoped",
+  "kind": "process",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "windows_services": [
+   {
+    "process_name": "%SystemRoot%\\System32\\lsass.exe",
+    "service_name": "NTDS",
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535,
+    "shared_process": true,
+    "shared_note": "lsass.exe hosts LSA, NTDS (AD DS), Netlogon, SAM, KDC and other security services; a process-only qualifier on lsass.exe admits every one of them, so always pair it with ports."
+   },
+   {
+    "process_name": "%SystemRoot%\\System32\\lsass.exe",
+    "service_name": "Netlogon",
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535,
+    "shared_process": true,
+    "shared_note": "lsass.exe hosts LSA, NTDS (AD DS), Netlogon, SAM, KDC and other security services; a process-only qualifier on lsass.exe admits every one of them, so always pair it with ports."
+   }
+  ],
+  "direction_note": "Inbound to DC.",
+  "description_en": "AD RPC dynamic endpoints (replication, Netlogon secure channel, LSA, SAM) scoped to lsass.exe on domain controllers.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "Ports cover only 49152-65535: TCP 135 is owned by RpcSs, not lsass, so pair this entry with ms-rpc-epm (TCP 135, no process qualifier). lsass.exe is shared by many security services - pair with ports.",
+  "range_required": true,
+  "range_why": "Dynamic AD RPC endpoints; see ad-rpc-ntds-replication.",
+  "listener": "lsass.exe",
+  "narrowing": "Process qualifier lsass.exe restricts the 49152-65535 range to the LSA process; registry static ports (NTDS 'TCP/IP Port', Netlogon 'DCTcpipPort') shrink it to two ports."
+ },
+ {
+  "id": "ad-netlogon-rpc",
+  "product": "Active Directory Domain Services",
+  "function": "Netlogon secure channel RPC",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 135
+   },
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "direction_note": "Member computers and trusting-domain DCs connect to DCs.",
+  "description_en": "Netlogon (secure channel, pass-through auth) RPC on TCP 135 plus the dynamic range on domain controllers.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/restrict-ad-rpc-traffic-to-specific-port",
+  "confidence": "high",
+  "notes": "SVC: on DCs Netlogon uses RPC over named pipes (445), RPC over TCP/IP, mailslots and LDAP (UDP 389). Netlogon relies on the LSA to listen (SVC). Service short name Netlogon.",
+  "range_required": true,
+  "range_why": "Netlogon RPC over TCP/IP registers a dynamic endpoint.",
+  "listener": "lsass.exe (Netlogon service, per SVC 'relies on ... Local Security Authority service to listen').",
+  "narrowing": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\Netlogon\\Parameters  'DCTcpipPort' (REG_DWORD) then restart Netlogon; use a port different from NTDS 'TCP/IP Port'. KB224196 warns clients also use SamRPC/LSARPC/DRS, so configure both registry values and open both ports."
+ },
+ {
+  "id": "ad-lsa-sam-rpc",
+  "product": "Active Directory Domain Services",
+  "function": "LSA and SAM RPC (trusts, name/SID lookups)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 135
+   },
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "direction_note": "Clients/servers/trusting DCs connect to DCs.",
+  "description_en": "LSA and SAM RPC interfaces used for trusts, SID/name translation and account management on TCP 135 plus the dynamic range.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/config-firewall-for-ad-domains-and-trusts",
+  "confidence": "high",
+  "notes": "ADTRUST row 'RPC for LSA, SAM, NetLogon (*) 49152-65535/TCP'.",
+  "range_required": true,
+  "range_why": "LSA/SAM RPC interfaces are dynamic endpoints.",
+  "listener": "lsass.exe",
+  "narrowing": "Same as NTDS: KB224196 says all AD RPC interfaces run on all ports AD listens on, so NTDS 'TCP/IP Port' + Netlogon 'DCTcpipPort' cover LSA/SAM as well."
+ },
+ {
+  "id": "ad-dns",
+  "product": "Active Directory Domain Services / DNS Server",
+  "function": "DNS",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 53
+   },
+   {
+    "proto": "udp",
+    "port": 53
+   }
+  ],
+  "direction_note": "Clients and servers connect to DNS servers; DNS servers connect to forwarders/other DNS servers.",
+  "description_en": "DNS queries, dynamic updates and zone transfers on UDP and TCP 53 (service DNS).",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "ADTRUST shows DNS client source ports 53 and 49152-65535. Service short name DNS. Executable is not documented in the sources read."
+ },
+ {
+  "id": "dns-server-process",
+  "product": "DNS Server",
+  "function": "DNS (service-scoped)",
+  "kind": "process",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 53
+   },
+   {
+    "proto": "udp",
+    "port": 53
+   }
+  ],
+  "windows_services": [
+   {
+    "process_name": null,
+    "service_name": "DNS",
+    "proto": "tcp",
+    "port": 53,
+    "shared_process": false
+   },
+   {
+    "process_name": null,
+    "service_name": "DNS",
+    "proto": "udp",
+    "port": 53,
+    "shared_process": false
+   }
+  ],
+  "direction_note": "Inbound to DNS servers.",
+  "description_en": "DNS Server service (DNS) listening on UDP/TCP 53, service-scoped for a process-based variant.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "medium",
+  "notes": "Service short name DNS is from SVC; Microsoft docs read do not name the executable, so only the service qualifier is given."
+ },
+ {
+  "id": "dns-socket-pool",
+  "product": "DNS Server",
+  "function": "Recursive query source-port randomization (socket pool)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 53
+   }
+  ],
+  "direction_note": "DNS server (client role) -> forwarders/root/authoritative servers on 53. Return traffic is stateful.",
+  "description_en": "Outbound recursive/forwarded DNS queries go to UDP/TCP 53 on upstream servers from randomized local source ports taken from the DNS socket pool.",
+  "source_url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-r2-and-2008/ee649174(v=ws.10)",
+  "confidence": "medium",
+  "notes": "Default pool 2500 sockets per IP family (5000 total). Destination is always 53, so PCE outbound rules only need dst 53; no inbound range rule is needed for the socket pool. DNS management via DNS Manager/dnscmd uses MS-RPC (dynamic) - not covered by the fetched sources; treat as part of ms-rpc-dynamic-high scoped to admin hosts.",
+  "range_required": false,
+  "range_why": "Source ports only; no listening range is required.",
+  "listener": "DNS service",
+  "narrowing": "dnscmd /Config /SocketPoolSize <0-10000>; dnscmd /Config /SocketPoolExcludedPortRanges <ranges> (WS2008R2+), or HKLM\\SYSTEM\\CurrentControlSet\\services\\DNS\\Parameters SocketPoolSize / SocketPoolExcludedPortRanges; restart DNS."
+ },
+ {
+  "id": "ad-w32time",
+  "product": "Active Directory Domain Services / Windows Time",
+  "function": "NTP time sync",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 123
+   }
+  ],
+  "direction_note": "Members -> DCs; PDCe -> external NTP.",
+  "description_en": "Windows Time (W32Time) NTP on UDP 123; domain members sync from DCs, PDC emulator syncs from external source.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "ADTRUST: 123/UDP across external trust only needed if W32Time was manually configured to sync across it."
+ },
+ {
+  "id": "ad-w32time-process",
+  "product": "Windows Time",
+  "function": "NTP (service-scoped)",
+  "kind": "process",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 123
+   }
+  ],
+  "windows_services": [
+   {
+    "process_name": null,
+    "service_name": "W32Time",
+    "proto": "udp",
+    "port": 123,
+    "shared_process": false
+   }
+  ],
+  "direction_note": "Inbound to DCs/time sources.",
+  "description_en": "Windows Time service (W32Time) on UDP 123, service-scoped.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "medium",
+  "notes": "Service name W32Time from SVC. Host process not documented in the sources read, so process_name is null; use the service qualifier."
+ },
+ {
+  "id": "ad-ipsec-natt",
+  "product": "Active Directory Domain Services / IPsec",
+  "function": "IPsec IKE and NAT-T",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 500
+   },
+   {
+    "proto": "udp",
+    "port": 4500
+   }
+  ],
+  "direction_note": "Bidirectional between IPsec peers.",
+  "description_en": "IPsec ISAKMP/IKE UDP 500 and NAT-T UDP 4500 (plus IP protocol 50 ESP) when DC traffic is encapsulated in IPsec.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "Only needed when using IPsec/L2TP encapsulation instead of opening AD ports. ESP is IP protocol 50 (not a port). SQLFW also lists 500/4500 when domain policy requires IPsec."
+ },
+ {
+  "id": "ad-gpupdate-remote",
+  "product": "Active Directory / Group Policy",
+  "function": "Remote Group Policy update and RSoP (to clients)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 135
+   },
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "direction_note": "Admin workstation / GPMC -> target computer (inbound to the target).",
+  "description_en": "Remote gpupdate and RSoP reporting from admin tools to target computers over RPC/WMI on TCP 135 plus the dynamic range.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "SVC: Windows Server 2012 remote group policy update needs RPC/WMI via 135 and 49152-65535 inbound to the computer being refreshed; RSoP uses DCOM/RPC; remote Group Policy Results also needs Event Log (RPC/named pipes on 445).",
+  "range_required": true,
+  "range_why": "WMI/DCOM and Task Scheduler RPC endpoints are dynamic.",
+  "listener": "WMI (Winmgmt in svchost.exe) and other RPC servers on the target.",
+  "narrowing": "WMI fixed port (winmgmt -standalonehost -> TCP 24158) narrows WMI; otherwise RPC 'Ports' registry. Scope to admin workstation sources."
+ },
+ {
+  "id": "ad-dfsn",
+  "product": "Active Directory / DFS Namespaces",
+  "function": "DFS Namespaces (domain-based)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 445
+   },
+   {
+    "proto": "tcp",
+    "port": 389
+   },
+   {
+    "proto": "udp",
+    "port": 389
+   },
+   {
+    "proto": "tcp",
+    "port": 135
+   },
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "direction_note": "Clients -> namespace servers/DCs (SMB/LDAP); admin tools -> namespace servers (RPC).",
+  "description_en": "DFS Namespaces (service Dfs) referrals and management over SMB 445, LDAP 389 and RPC 135 plus dynamic; required on DCs to advertise SYSVOL.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "NetBIOS 138/139 optional, not needed with FQDN server names (SVC).",
+  "range_required": true,
+  "range_why": "DFSN management RPC uses dynamic ports.",
+  "listener": "Dfs service (executable not documented in sources read).",
+  "narrowing": "RPC 'Ports' registry restriction (KB154596); scope dynamic range to admin sources only - clients need only 445/389."
+ },
+ {
+  "id": "dfsr-rpc",
+  "product": "DFS Replication (DFSR, incl. SYSVOL)",
+  "function": "DFSR replication RPC",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 135
+   },
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "direction_note": "Replication partners connect to each other (bidirectional); also DC-to-DC for SYSVOL.",
+  "description_en": "DFS Replication (service DFSR) partner-to-partner replication over RPC on TCP 135 plus the dynamic range.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "TCP 445 is used by DFSR only when creating a new empty replicated folder (SVC note). TCP 5722 was used only by 2008/2008 R2 DCs (see dfsr-legacy-5722). ADTRUST lists 'DFSR RPC 49152-65535/TCP'.",
+  "range_required": true,
+  "range_why": "DFSR registers a dynamic RPC endpoint by default.",
+  "listener": "DFSR service (executable name not documented in the sources read).",
+  "narrowing": "dfsrdiag StaticRPC /port:<nnnnn> /Member:<server> (per member) sets a single static DFSR RPC port; then allow TCP 135 + that port."
+ },
+ {
+  "id": "dfsr-process",
+  "product": "DFS Replication",
+  "function": "DFSR (service-scoped)",
+  "kind": "process",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "windows_services": [
+   {
+    "process_name": null,
+    "service_name": "DFSR",
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535,
+    "shared_process": false
+   }
+  ],
+  "direction_note": "Inbound to replication members.",
+  "description_en": "DFSR replication endpoint scoped to the DFSR service for a process/service-based variant.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "medium",
+  "notes": "Service name DFSR is from SVC; the executable is not named in the sources read, so only the service qualifier is given. Ports cover only the dynamic range; TCP 135 is owned by RpcSs - pair with ms-rpc-epm.",
+  "range_required": true,
+  "range_why": "See dfsr-rpc.",
+  "listener": "DFSR",
+  "narrowing": "dfsrdiag StaticRPC."
+ },
+ {
+  "id": "dfsr-legacy-5722",
+  "product": "DFS Replication (Windows Server 2008/2008 R2 DCs only)",
+  "function": "DFSR RPC (legacy fixed port)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5722
+   }
+  ],
+  "direction_note": "DC-to-DC.",
+  "description_en": "TCP 5722 used by DFSR only on Windows Server 2008 and 2008 R2 domain controllers.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "Not used on Windows Server 2012 and later DCs (SVC). Exclude from a 2019/2022/2025-only template."
+ },
+ {
+  "id": "frs-rpc",
+  "product": "File Replication Service (FRS, legacy SYSVOL)",
+  "function": "FRS replication RPC",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 135
+   },
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   },
+   {
+    "proto": "tcp",
+    "port": 389
+   }
+  ],
+  "direction_note": "DC-to-DC.",
+  "description_en": "Legacy File Replication Service (NtFrs) replication over RPC on TCP 135 plus the dynamic range, with LDAP 389.",
+  "source_url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc786122(v=ws.10)",
+  "confidence": "medium",
+  "notes": "FRS is deprecated; Windows Server 2019 and later DCs cannot be promoted into a domain still using FRS for SYSVOL (migrate to DFSR with dfsrmig). Only relevant for legacy domains. ADTRUST lists 'FRS RPC 49152-65535/TCP'.",
+  "range_required": true,
+  "range_why": "FRS replication RPC uses a dynamic endpoint by default.",
+  "listener": "ntfrs.exe (NtFrs service) - executable name Ntfrs.exe appears in the FRS reference.",
+  "narrowing": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\NtFrs\\Parameters  'RPC TCP/IP Port Assignment' (REG_DWORD, decimal) - choose a port different from the NTDS port (KB224196). Better: migrate SYSVOL to DFSR."
+ },
+ {
+  "id": "adcs-rpc-enrollment",
+  "product": "Active Directory Certificate Services (CA)",
+  "function": "Certificate enrollment over RPC/DCOM",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 135
+   },
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   },
+   {
+    "proto": "tcp",
+    "port": 445
+   }
+  ],
+  "direction_note": "Clients/servers (autoenrollment, certreq, MMC) and MECM site server -> CA.",
+  "description_en": "Enterprise CA (service CertSvc) certificate enrollment via DCOM/RPC on TCP 135 plus a dynamic port, with SMB 445.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "SVC lists RPC 135, SMB 445/139, random 49152-65535 under CertSvc. MECM ports page: site server <-> issuing CA uses RPC EPM 135 (TCP/UDP) and RPC (DCOM) dynamic. HTTP-based enrollment (CES/CEP, web enrollment) and CRL/AIA over HTTP 80 are separate and not covered here.",
+  "range_required": true,
+  "range_why": "CertSvc's DCOM interface (CertSrv Request) listens on a dynamic RPC port.",
+  "listener": "CertSvc (CA service); executable not named in the sources read.",
+  "narrowing": "Component Services (dcomcnfg) > DCOM Config > 'CertSrv Request' > Properties > Endpoints > Add > 'Use static endpoint' (e.g. TCP 4000), then net stop/start certsvc (archived Microsoft TechNet wiki - medium confidence). Optionally 'certutil -setreg ca\\interfaceflags +IF_NORPCICERTREQUEST' disables the RPC (non-DCOM) interface. CA only switches port after the first new request."
+ },
+ {
+  "id": "adcs-process",
+  "product": "Active Directory Certificate Services (CA)",
+  "function": "CA enrollment (service-scoped)",
+  "kind": "process",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "windows_services": [
+   {
+    "process_name": null,
+    "service_name": "CertSvc",
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535,
+    "shared_process": false
+   }
+  ],
+  "direction_note": "Inbound to CA.",
+  "description_en": "CA dynamic DCOM endpoint scoped to the CertSvc service.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "medium",
+  "notes": "Service short name CertSvc from SVC; executable not documented in sources read.",
+  "range_required": true,
+  "range_why": "See adcs-rpc-enrollment.",
+  "listener": "CertSvc",
+  "narrowing": "Static DCOM endpoint on 'CertSrv Request'."
+ },
+ {
+  "id": "dhcp-server",
+  "product": "DHCP Server",
+  "function": "DHCP / BOOTP",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 67
+   },
+   {
+    "proto": "udp",
+    "port": 68
+   }
+  ],
+  "direction_note": "Clients (broadcast or via relay) -> DHCP server UDP 67; server -> client UDP 68.",
+  "description_en": "DHCP server listens on UDP 67; clients use UDP 68.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "SVC lists UDP 67 for DHCPServer; MECM ports page lists 'DHCP 67 and 68'. Initial DISCOVER is broadcast from 0.0.0.0, which PCE rules on managed workloads may not match; relays send unicast from the relay IP."
+ },
+ {
+  "id": "dhcp-failover",
+  "product": "DHCP Server",
+  "function": "DHCP failover partner protocol",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 647
+   }
+  ],
+  "direction_note": "DHCP server <-> partner DHCP server.",
+  "description_en": "DHCP failover between partner DHCP servers on TCP 647.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "Fixed port, not a range.",
+  "range_required": false,
+  "range_why": "Single fixed port.",
+  "listener": "DHCPServer service",
+  "narrowing": "Not configurable in the sources read; scope to the partner server only."
+ },
+ {
+  "id": "dhcp-madcap",
+  "product": "DHCP Server",
+  "function": "MADCAP multicast address allocation",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 2535
+   }
+  ],
+  "direction_note": "MADCAP clients -> DHCP server.",
+  "description_en": "MADCAP multicast address allocation on UDP 2535 (rarely used).",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "Optional."
+ },
+ {
+  "id": "dhcp-mgmt-rpc",
+  "product": "DHCP Server",
+  "function": "DHCP management (DHCP Manager/PowerShell) RPC",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 135
+   },
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "direction_note": "Admin workstations / failover partner config -> DHCP server.",
+  "description_en": "Remote administration of the DHCP server via RPC dynamic port allocation.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/configure-rpc-dynamic-port-allocation-with-firewalls",
+  "confidence": "medium",
+  "notes": "KB154596 names DHCP Manager as a user of RPC dynamic port allocation.",
+  "range_required": true,
+  "range_why": "DHCP management RPC interface is dynamic.",
+  "listener": "DHCPServer service",
+  "narrowing": "RPC 'Ports' registry restriction; scope to admin sources."
+ },
+ {
+  "id": "dhcp-process",
+  "product": "DHCP Server",
+  "function": "DHCP (service-scoped)",
+  "kind": "process",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 67
+   },
+   {
+    "proto": "tcp",
+    "port": 647
+   }
+  ],
+  "windows_services": [
+   {
+    "process_name": null,
+    "service_name": "DHCPServer",
+    "proto": "udp",
+    "port": 67,
+    "shared_process": false
+   },
+   {
+    "process_name": null,
+    "service_name": "DHCPServer",
+    "proto": "tcp",
+    "port": 647,
+    "shared_process": false
+   }
+  ],
+  "direction_note": "Inbound to DHCP server.",
+  "description_en": "DHCP Server service (DHCPServer) on UDP 67 and failover TCP 647.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "medium",
+  "notes": "Service name DHCPServer from SVC; Host process not documented in the sources read (process_name null)."
+ },
+ {
+  "id": "cluster-heartbeat",
+  "product": "Windows Server Failover Clustering",
+  "function": "Cluster service (heartbeat/communication)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 3343
+   },
+   {
+    "proto": "tcp",
+    "port": 3343
+   }
+  ],
+  "direction_note": "Node <-> node, bidirectional.",
+  "description_en": "Cluster service (ClusSvc) node-to-node communication on UDP 3343 (DTLS) and TCP 3343 (node join).",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "UDP 3343 requires DTLS 1.0/1.2 (enabled by default). TCP 3343 is required during node join. Also ICMP echo and TCP 445 for Add Node/validation."
+ },
+ {
+  "id": "cluster-mgmt",
+  "product": "Windows Server Failover Clustering",
+  "function": "Cluster management/validation (RPC, SMB, NetBIOS, WinRM)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 135
+   },
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   },
+   {
+    "proto": "tcp",
+    "port": 445
+   },
+   {
+    "proto": "udp",
+    "port": 137
+   },
+   {
+    "proto": "tcp",
+    "port": 5985
+   }
+  ],
+  "direction_note": "Admin tools and nodes -> nodes.",
+  "description_en": "Cluster administration and validation: RPC 135 plus dynamic, SMB 445, UDP 137 (Cluster Administrator), WinRM 5985 for cloud witness deployment.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "SVC: for validation on 2008+ allow ICMPv4/ICMPv6 and TCP 445 inbound and outbound.",
+  "range_required": true,
+  "range_why": "Cluster API and management interfaces are dynamic RPC endpoints.",
+  "listener": "ClusSvc (Cluster service); executable not named in the sources read.",
+  "narrowing": "RPC 'Ports' registry restriction (KB154596) on all nodes; no per-service static port documented. Scope to cluster nodes and admin hosts."
+ },
+ {
+  "id": "cluster-process",
+  "product": "Windows Server Failover Clustering",
+  "function": "Cluster service (service-scoped)",
+  "kind": "process",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 3343
+   },
+   {
+    "proto": "tcp",
+    "port": 3343
+   },
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "windows_services": [
+   {
+    "process_name": null,
+    "service_name": "ClusSvc",
+    "proto": "udp",
+    "port": 3343,
+    "shared_process": false
+   },
+   {
+    "process_name": null,
+    "service_name": "ClusSvc",
+    "proto": "tcp",
+    "port": 3343,
+    "shared_process": false
+   },
+   {
+    "process_name": null,
+    "service_name": "ClusSvc",
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535,
+    "shared_process": false
+   }
+  ],
+  "direction_note": "Node <-> node.",
+  "description_en": "Cluster service (ClusSvc) listeners scoped by service.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "medium",
+  "notes": "Service name ClusSvc from SVC.",
+  "range_required": true,
+  "range_why": "Cluster management RPC endpoints are dynamic.",
+  "listener": "ClusSvc",
+  "narrowing": "RPC 'Ports' registry restriction on all nodes; service qualifier ClusSvc narrows the range to the cluster service."
+ },
+ {
+  "id": "hyperv-replica",
+  "product": "Hyper-V Replica",
+  "function": "Replication traffic and management",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 80
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 135
+   },
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "direction_note": "Primary host -> replica host (replication); management to both.",
+  "description_en": "Hyper-V Replica replication over HTTP 80 (Kerberos auth) or HTTPS 443 (certificate auth), plus WMI on TCP 135 and dynamic ports.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "80/443 are defaults configured in Hyper-V Replica settings (listener port configurable per replica server).",
+  "range_required": true,
+  "range_why": "WMI (DCOM) management uses dynamic RPC ports.",
+  "listener": "WMI (Winmgmt) for management; Hyper-V VMMS for replication listener (not named in the sources read).",
+  "narrowing": "WMI fixed port (winmgmt -standalonehost -> TCP 24158) or RPC 'Ports' registry."
+ },
+ {
+  "id": "hyperv-live-migration",
+  "product": "Hyper-V",
+  "function": "Live migration",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 6600
+   },
+   {
+    "proto": "tcp",
+    "port": 445
+   },
+   {
+    "proto": "udp",
+    "port": 3343
+   }
+  ],
+  "direction_note": "Host <-> host.",
+  "description_en": "Hyper-V live migration on TCP 6600, SMB 445 (SMB-based migration/storage), and cluster traffic UDP 3343.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "Fixed ports, not a range.",
+  "range_required": false,
+  "range_why": "Fixed ports.",
+  "listener": "Hyper-V Virtual Machine Management (not named in sources read)",
+  "narrowing": "Scope to Hyper-V hosts/cluster nodes only."
+ },
+ {
+  "id": "rds-rdp",
+  "product": "Remote Desktop Services",
+  "function": "RDP",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 3389
+   },
+   {
+    "proto": "udp",
+    "port": 3389
+   }
+  ],
+  "direction_note": "Clients / RD Gateway / RD Connection Broker -> RD Session Hosts and RDP-enabled servers.",
+  "description_en": "Remote Desktop Protocol on TCP and UDP 3389 (service TermService).",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "Listening port configurable on host and client (RDS ports KB). UDP 3389 is the RDP UDP transport."
+ },
+ {
+  "id": "rds-rdp-process",
+  "product": "Remote Desktop Services",
+  "function": "RDP (service-scoped)",
+  "kind": "process",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 3389
+   },
+   {
+    "proto": "udp",
+    "port": 3389
+   }
+  ],
+  "windows_services": [
+   {
+    "process_name": null,
+    "service_name": "TermService",
+    "proto": "tcp",
+    "port": 3389,
+    "shared_process": false
+   },
+   {
+    "process_name": null,
+    "service_name": "TermService",
+    "proto": "udp",
+    "port": 3389,
+    "shared_process": false
+   }
+  ],
+  "direction_note": "Inbound to RDP hosts.",
+  "description_en": "Remote Desktop Services (TermService) RDP listener, service-scoped.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "medium",
+  "notes": "Service name TermService from SVC; Host process not documented in sources read (process_name null)."
+ },
+ {
+  "id": "rd-gateway",
+  "product": "Remote Desktop Gateway",
+  "function": "RD Gateway client access",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "udp",
+    "port": 3391
+   }
+  ],
+  "direction_note": "Internet/remote clients -> RD Gateway.",
+  "description_en": "RD Gateway accepts RDP over HTTPS on TCP 443 and RDP over UDP on UDP 3391 from external clients.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/remote/ports-used-by-rds",
+  "confidence": "high",
+  "notes": "Both ports configurable in RD Gateway Manager. Gateway -> internal hosts uses TCP/UDP 3389; gateway -> AD/DNS uses 88, 135, 389 TCP/UDP, 53 TCP/UDP; HTTP 80 / FTP 21 only for CRL retrieval."
+ },
+ {
+  "id": "rd-gateway-nps",
+  "product": "Remote Desktop Gateway",
+  "function": "RD Gateway to NPS (RADIUS)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 1812
+   },
+   {
+    "proto": "udp",
+    "port": 1813
+   }
+  ],
+  "direction_note": "RD Gateway -> NPS.",
+  "description_en": "RADIUS authentication UDP 1812 and accounting UDP 1813 from RD Gateway to a central NPS server.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/remote/ports-used-by-rds",
+  "confidence": "high",
+  "notes": "Legacy RADIUS 1645/1646 also listed for IAS in SVC."
+ },
+ {
+  "id": "rd-connection-broker",
+  "product": "Remote Desktop Connection Broker",
+  "function": "RD Web Access to Connection Broker",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5504
+   }
+  ],
+  "direction_note": "RD Web Access -> RD Connection Broker.",
+  "description_en": "RD Web Access connects to the RD Connection Broker on TCP 5504 for centralized publishing.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/remote/ports-used-by-rds",
+  "confidence": "high",
+  "notes": "RDCB also uses TCP 445 and RPC to RD Session Hosts / Virtualization Hosts, TCP 3389 to session hosts, and TCP 5985 for WMI/PowerShell remoting administration. Service name Tssdis (SVC) for the broker; SVC lists RPC 135 + dynamic for Tssdis."
+ },
+ {
+  "id": "rd-connection-broker-rpc",
+  "product": "Remote Desktop Connection Broker",
+  "function": "Connection Broker RPC to session/virtualization hosts",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 135
+   },
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   },
+   {
+    "proto": "tcp",
+    "port": 445
+   }
+  ],
+  "direction_note": "RDCB <-> RDSH/RDVH.",
+  "description_en": "RD Connection Broker (Tssdis) and its RPC/SMB connections to RD Session Hosts and RD Virtualization Hosts.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/remote/ports-used-by-rds",
+  "confidence": "high",
+  "notes": "SVC lists RPC 135 + 49152-65535 for Tssdis.",
+  "range_required": true,
+  "range_why": "Broker RPC interfaces are dynamic.",
+  "listener": "Tssdis (Remote Desktop Connection Broker) on the broker; RPC servers on hosts.",
+  "narrowing": "RPC 'Ports' registry restriction; scope to RDS role servers."
+ },
+ {
+  "id": "rd-licensing",
+  "product": "Remote Desktop Licensing",
+  "function": "RD License Server",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 135
+   },
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   },
+   {
+    "proto": "tcp",
+    "port": 445
+   },
+   {
+    "proto": "tcp",
+    "port": 139
+   },
+   {
+    "proto": "udp",
+    "port": 137
+   },
+   {
+    "proto": "udp",
+    "port": 138
+   }
+  ],
+  "direction_note": "RD Session Hosts / Virtualization Hosts -> RD License Server.",
+  "description_en": "RD License Server (TermServLicensing) RPC on TCP 135 plus dynamic, SMB 445, NetBIOS 137-139.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/remote/ports-used-by-rds",
+  "confidence": "high",
+  "notes": "License server -> Microsoft Clearing House on TCP 443 (internet). Per-user CAL reporting uses LDAP 389 TCP/UDP to AD. 1024-65535 for pre-2008.",
+  "range_required": true,
+  "range_why": "License server RPC interface is dynamic.",
+  "listener": "TermServLicensing service (executable not named in sources read).",
+  "narrowing": "RPC 'Ports' registry restriction (KB154596); no per-service static port documented."
+ },
+ {
+  "id": "rd-web-access",
+  "product": "Remote Desktop Web Access",
+  "function": "RD Web / feed",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "direction_note": "Clients -> RD Web Access server.",
+  "description_en": "RD Web Access (RDWeb) portal and feed over HTTPS TCP 443.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/remote/ports-used-by-rds",
+  "confidence": "high",
+  "notes": "If RD Web Access sits in a perimeter network, it also needs a WMI fixed port, TCP 5504 to RDCB, and TCP 5985 for management."
+ },
+ {
+  "id": "winrm",
+  "product": "Windows Remote Management / PowerShell remoting",
+  "function": "WinRM 2.0 (WS-Management)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5985
+   },
+   {
+    "proto": "tcp",
+    "port": 5986
+   }
+  ],
+  "direction_note": "Admin hosts, Server Manager, WAC gateway, Exchange/RDS management -> managed servers.",
+  "description_en": "WinRM / PowerShell remoting over HTTP TCP 5985 and HTTPS TCP 5986.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "WinRM 1.1 and earlier used 80/443 (SVC). Service short name WinRM."
+ },
+ {
+  "id": "winrm-process",
+  "product": "Windows Remote Management",
+  "function": "WinRM (service-scoped)",
+  "kind": "process",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5985
+   },
+   {
+    "proto": "tcp",
+    "port": 5986
+   }
+  ],
+  "windows_services": [
+   {
+    "process_name": null,
+    "service_name": "WinRM",
+    "proto": "tcp",
+    "port": 5985,
+    "shared_process": false
+   },
+   {
+    "process_name": null,
+    "service_name": "WinRM",
+    "proto": "tcp",
+    "port": 5986,
+    "shared_process": false
+   }
+  ],
+  "direction_note": "Inbound to managed servers.",
+  "description_en": "WinRM service listener, service-scoped.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "medium",
+  "notes": "WinRM listens through HTTP.sys (kernel) on behalf of the WinRM service; so a process-name qualifier may not match the socket owner - prefer the port-based entry or the service qualifier. Host process not documented in the sources read (process_name null); flagged for lab verification."
+ },
+ {
+  "id": "wmi-dcom",
+  "product": "Windows Management Instrumentation",
+  "function": "Remote WMI over DCOM",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 135
+   },
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "direction_note": "Management hosts (MECM, SCOM, SQL Configuration Manager, Server Manager) -> managed hosts.",
+  "description_en": "Remote WMI/DCOM management on TCP 135 plus a DCOM-assigned dynamic port.",
+  "source_url": "https://learn.microsoft.com/en-us/windows/win32/wmisdk/setting-up-a-fixed-port-for-wmi",
+  "confidence": "high",
+  "notes": "SQLFW: SQL Server Configuration Manager uses WMI; recommends the predefined 'Windows Management Instrumentation (WMI)' rule group.",
+  "range_required": true,
+  "range_why": "WMI runs in a shared svchost with ports assigned through DCOM by default.",
+  "listener": "Winmgmt service in shared svchost.exe (per WMI doc).",
+  "narrowing": "'winmgmt -standalonehost', restart winmgmt -> WMI uses fixed TCP 24158 (see wmi-fixed-port). Undo with 'winmgmt /sharedhost'. Or RPC 'Ports' registry."
+ },
+ {
+  "id": "wmi-fixed-port",
+  "product": "Windows Management Instrumentation",
+  "function": "WMI fixed port (standalone host)",
+  "kind": "process",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 24158
+   }
+  ],
+  "windows_services": [
+   {
+    "process_name": "%SystemRoot%\\System32\\svchost.exe",
+    "service_name": "Winmgmt",
+    "proto": "tcp",
+    "port": 24158,
+    "shared_process": true,
+    "shared_note": "After -standalonehost WMI runs as the only service in its own svchost.exe instance, but the image name is still svchost.exe - use the Winmgmt service qualifier."
+   }
+  ],
+  "direction_note": "Management hosts -> managed hosts.",
+  "description_en": "WMI moved to its own service host with fixed TCP 24158 after 'winmgmt -standalonehost'.",
+  "source_url": "https://learn.microsoft.com/en-us/windows/win32/wmisdk/setting-up-a-fixed-port-for-wmi",
+  "confidence": "high",
+  "notes": "Only valid after running winmgmt -standalonehost on the target. TCP 135 (RpcSs) is still needed for the endpoint lookup."
+ },
+ {
+  "id": "kms",
+  "product": "Windows Volume Activation",
+  "function": "KMS host",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 1688
+   }
+  ],
+  "direction_note": "KMS clients -> KMS host.",
+  "description_en": "KMS clients activate against the KMS host on TCP 1688 (default, configurable); hosts are found via DNS.",
+  "source_url": "https://learn.microsoft.com/en-us/windows-server/get-started/kms-activation-planning",
+  "confidence": "high",
+  "notes": "KMS hosts publish their location via DNS dynamic updates (KMS planning page); clients also need DNS 53."
+ },
+ {
+  "id": "wac-gateway",
+  "product": "Windows Admin Center",
+  "function": "WAC gateway (browser access) and managed-node connections",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "direction_note": "Browser -> gateway (HTTPS); gateway -> managed nodes (WinRM, see winrm entry); gateway -> internet 443 for updates/Azure.",
+  "description_en": "Browsers connect to the Windows Admin Center gateway over HTTPS (default TCP 443, chosen at install); the gateway manages nodes via WinRM 5985/5986.",
+  "source_url": "https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/understand/what-is",
+  "confidence": "medium",
+  "notes": "WAC network-requirements page documents only outbound TCP 443 to Microsoft URLs; WAC what-is page says the gateway manages servers via PowerShell/WMI over WinRM. The gateway HTTPS port is chosen at install (SMB over QUIC doc tells you to move WAC off 443 if KDC Proxy uses it). Internal localhost ports of the modernized gateway were not verified. https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/deploy/network-requirements"
+ },
+ {
+  "id": "smb-over-quic",
+  "product": "Windows Server File Server",
+  "function": "SMB over QUIC",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 443
+   }
+  ],
+  "direction_note": "Windows 11 clients -> file server.",
+  "description_en": "SMB over QUIC (TLS 1.3 tunnel) on UDP 443 inbound to the file server; opt-in feature.",
+  "source_url": "https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-over-quic",
+  "confidence": "high",
+  "notes": "Server support: Windows Server 2022 Datacenter: Azure Edition and any edition of Windows Server 2025. Alternative port configurable ('Configure alternative SMB ports' doc). Microsoft says do NOT allow TCP 445 inbound on the edge file server. Optional KDC Proxy (service kpssvc) on TCP 443."
+ },
+ {
+  "id": "kdc-proxy",
+  "product": "Windows Server KDC Proxy",
+  "function": "KDC Proxy (Kerberos over HTTPS)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "direction_note": "External clients -> KDC proxy server; proxy -> DC on 88.",
+  "description_en": "KDC Proxy service (kpssvc) forwards Kerberos over HTTPS on TCP 443 for clients without DC line of sight.",
+  "source_url": "https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-over-quic",
+  "confidence": "high",
+  "notes": "Service name kpssvc from SMB over QUIC doc (Set-Service -Name kpssvc)."
+ },
+ {
+  "id": "wsus-client",
+  "product": "Windows Server Update Services",
+  "function": "WSUS client and downstream sync",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8530
+   },
+   {
+    "proto": "tcp",
+    "port": 8531
+   }
+  ],
+  "direction_note": "Clients / downstream WSUS -> upstream WSUS.",
+  "description_en": "WSUS default HTTP 8530 (content) and HTTPS 8531 (metadata) since Windows Server 2012; clients and downstream WSUS servers connect to it.",
+  "source_url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-server-update-services/deploy/2-configure-wsus",
+  "confidence": "high",
+  "notes": "If installed on the default web site, ports are 80/443 instead (MECM docs: if HTTP is 80, HTTPS must be 443; otherwise HTTPS = HTTP+1). HTTP port must stay open even with TLS (EULAs/payloads)."
+ },
+ {
+  "id": "wsus-upstream-internet",
+  "product": "Windows Server Update Services",
+  "function": "WSUS to Microsoft Update",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 80
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "direction_note": "Top WSUS -> internet (Microsoft Update URLs).",
+  "description_en": "Top-level WSUS server downloads from Microsoft Update over TCP 80 and 443.",
+  "source_url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-server-update-services/deploy/2-configure-wsus",
+  "confidence": "high",
+  "notes": "Use FQDN allowlists; Microsoft says not to use IP ranges because they change."
+ },
+ {
+  "id": "mecm-mp",
+  "product": "Microsoft Configuration Manager (current branch)",
+  "function": "Client to management point",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 80
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 10123
+   }
+  ],
+  "direction_note": "Client -> MP.",
+  "description_en": "Clients reach the management point over HTTP 80/HTTPS 443 and client notification TCP 10123.",
+  "source_url": "https://learn.microsoft.com/en-us/intune/configmgr/core/plan-design/hierarchy/ports",
+  "confidence": "high",
+  "notes": "All three are configurable (alternate port available). Client notification falls back to 80/443 if 10123 fails."
+ },
+ {
+  "id": "mecm-dp",
+  "product": "Microsoft Configuration Manager",
+  "function": "Client to distribution point",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 80
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 8005
+   }
+  ],
+  "direction_note": "Client / pull-DP -> DP.",
+  "description_en": "Clients and pull DPs download content from distribution points over HTTP 80/HTTPS 443; express update delta content on TCP 8005.",
+  "source_url": "https://learn.microsoft.com/en-us/intune/configmgr/core/plan-design/hierarchy/ports",
+  "confidence": "high",
+  "notes": "Ports configurable. State migration point also uses 80/443/445."
+ },
+ {
+  "id": "mecm-sup",
+  "product": "Microsoft Configuration Manager",
+  "function": "Client to software update point",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8530
+   },
+   {
+    "proto": "tcp",
+    "port": 8531
+   },
+   {
+    "proto": "tcp",
+    "port": 80
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "direction_note": "Client -> SUP; SUP -> upstream WSUS.",
+  "description_en": "Clients scan the software update point (WSUS) on 8530/8531, or 80/443 when WSUS uses the default web site.",
+  "source_url": "https://learn.microsoft.com/en-us/intune/configmgr/core/plan-design/hierarchy/ports",
+  "confidence": "high",
+  "notes": "Pick the pair actually configured on WSUS."
+ },
+ {
+  "id": "mecm-remote-control",
+  "product": "Microsoft Configuration Manager",
+  "function": "Remote control",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2701
+   }
+  ],
+  "direction_note": "Console -> client (inbound to client).",
+  "description_en": "Configuration Manager remote control from the console to the client on TCP 2701.",
+  "source_url": "https://learn.microsoft.com/en-us/intune/configmgr/core/plan-design/hierarchy/ports",
+  "confidence": "high",
+  "notes": "Only TCP 2701 since ConfigMgr 2012; TCP 2702 and TCP 135 are no longer used (https://learn.microsoft.com/en-us/previous-versions/system-center/system-center-2012-r2/gg699366(v=technet.10)). Client firewall page: inbound TCP 2701. Not available through CMG."
+ },
+ {
+  "id": "mecm-remote-control-process",
+  "product": "Microsoft Configuration Manager",
+  "function": "Remote control (service-scoped)",
+  "kind": "process",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2701
+   }
+  ],
+  "windows_services": [
+   {
+    "process_name": null,
+    "service_name": "CmRcService",
+    "proto": "tcp",
+    "port": 2701,
+    "shared_process": false
+   }
+  ],
+  "direction_note": "Console -> client.",
+  "description_en": "Configuration Manager Remote Control service (CmRcService) listener on TCP 2701, service-scoped.",
+  "source_url": "https://learn.microsoft.com/en-us/intune/configmgr/core/clients/manage/client-health-checks",
+  "confidence": "medium",
+  "notes": "Service short name CmRcService is documented in client health checks. The executable name/path (commonly CmRcService.exe) is NOT documented on the Microsoft pages read, so process_name is left null."
+ },
+ {
+  "id": "mecm-remote-assistance",
+  "product": "Microsoft Configuration Manager",
+  "function": "Remote Assistance / Remote Desktop from console",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 3389
+   },
+   {
+    "proto": "tcp",
+    "port": 135
+   }
+  ],
+  "direction_note": "Console -> client.",
+  "description_en": "Remote Assistance and Remote Desktop from the console: RDP/RTC TCP 3389 and TCP 135 with program Helpsvc.exe on the client.",
+  "source_url": "https://learn.microsoft.com/en-us/intune/configmgr/core/clients/deploy/windows-firewall-and-port-settings-for-clients",
+  "confidence": "high",
+  "notes": "Also enable the Remote Assistance and Remote Desktop firewall groups."
+ },
+ {
+  "id": "mecm-client-agent-process",
+  "product": "Microsoft Configuration Manager",
+  "function": "SMS Agent Host (CcmExec)",
+  "kind": "process",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 10123
+   }
+  ],
+  "windows_services": [
+   {
+    "process_name": null,
+    "service_name": "CcmExec",
+    "proto": "tcp",
+    "port": 10123,
+    "shared_process": false
+   }
+  ],
+  "direction_note": "Client -> MP (outbound).",
+  "description_en": "SMS Agent Host client service (CcmExec); client notification channel is client-initiated outbound TCP 10123 to the MP.",
+  "source_url": "https://learn.microsoft.com/en-us/intune/configmgr/core/clients/manage/client-health-checks",
+  "confidence": "low",
+  "notes": "Service name CcmExec from client health checks. Process path not documented in the sources read. Useful mainly as an outbound process qualifier on clients."
+ },
+ {
+  "id": "mecm-pxe",
+  "product": "Microsoft Configuration Manager / WDS",
+  "function": "PXE boot to PXE-enabled DP",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 67
+   },
+   {
+    "proto": "udp",
+    "port": 68
+   },
+   {
+    "proto": "udp",
+    "port": 69
+   },
+   {
+    "proto": "udp",
+    "port": 4011
+   },
+   {
+    "proto": "udp",
+    "port": 547
+   },
+   {
+    "proto": "udp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "direction_note": "PXE client <-> PXE-enabled DP (bidirectional).",
+  "description_en": "PXE boot: DHCP UDP 67/68, TFTP UDP 69, BINL UDP 4011, DHCPv6 UDP 547 (PXE responder without WDS), and TFTP data on dynamic UDP ports.",
+  "source_url": "https://learn.microsoft.com/en-us/intune/configmgr/core/plan-design/hierarchy/ports",
+  "confidence": "high",
+  "notes": "TFTP listens on 69 but responds from a dynamically allocated high port; the DP and WinPE side use 49152-65535, while the PXE NIC firmware may use any port 0-65535.",
+  "range_required": true,
+  "range_why": "TFTP data transfer is on dynamic UDP ports chosen by the server (49152-65535) and the client NIC.",
+  "listener": "WDS / ConfigMgr PXE responder (TFTP) on the DP.",
+  "narrowing": "No Microsoft-documented way to fix TFTP data ports; scope to PXE subnets. (A stateful firewall can learn TFTP; PCE rules need the UDP range.)"
+ },
+ {
+  "id": "mecm-multicast",
+  "product": "Microsoft Configuration Manager",
+  "function": "OS deployment multicast",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 445
+   },
+   {
+    "proto": "udp",
+    "port": 63000,
+    "to_port": 64000
+   }
+  ],
+  "direction_note": "Client <-> multicast DP.",
+  "description_en": "Multicast OS image download from a multicast-enabled DP on UDP 63000-64000, plus SMB 445.",
+  "source_url": "https://learn.microsoft.com/en-us/intune/configmgr/core/plan-design/hierarchy/ports",
+  "confidence": "high",
+  "notes": "Range per the current ports page is 63000-64000 (not 65000).",
+  "range_required": true,
+  "range_why": "Multicast sessions use the DP's configured UDP port range.",
+  "listener": "WDS multicast on the DP.",
+  "narrowing": "UDP port range is set on the DP's multicast properties (not verified in the sources read); scope to OSD subnets."
+ },
+ {
+  "id": "mecm-wol-peercache",
+  "product": "Microsoft Configuration Manager",
+  "function": "Wake On LAN, wake-up proxy, WinPE peer cache",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 9
+   },
+   {
+    "proto": "udp",
+    "port": 25536
+   },
+   {
+    "proto": "udp",
+    "port": 8004
+   },
+   {
+    "proto": "tcp",
+    "port": 8003
+   }
+  ],
+  "direction_note": "Client <-> client (same subnet); site server -> client (WoL).",
+  "description_en": "Wake On LAN UDP 9, wake-up proxy UDP 25536, Windows PE peer cache broadcast UDP 8004 and download TCP 8003.",
+  "source_url": "https://learn.microsoft.com/en-us/intune/configmgr/core/plan-design/hierarchy/ports",
+  "confidence": "high",
+  "notes": "9 and 25536 configurable in Power Management client settings. Wake-up proxy also uses ICMP echo."
+ },
+ {
+  "id": "mecm-site-system-rpc",
+  "product": "Microsoft Configuration Manager",
+  "function": "Site server <-> site systems / SMS Provider / remote SQL install",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 445
+   },
+   {
+    "proto": "tcp",
+    "port": 135
+   },
+   {
+    "proto": "udp",
+    "port": 135
+   },
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "direction_note": "Site server <-> site systems (mostly bidirectional, Note 5).",
+  "description_en": "Site server to site systems (DP, MP, SUP, SMP, reporting, SMS Provider, remote SQL during setup) over SMB 445, RPC endpoint mapper TCP/UDP 135 and dynamic RPC.",
+  "source_url": "https://learn.microsoft.com/en-us/intune/configmgr/core/plan-design/hierarchy/ports",
+  "confidence": "high",
+  "notes": "Remote Registry service must be running on site systems. Console -> SMS Provider also uses 135 + dynamic and HTTPS 443 for the administration service.",
+  "range_required": true,
+  "range_why": "WMI/DCOM and RPC between site components use dynamic ports defined by the OS (Note 6).",
+  "listener": "WMI (SMS Provider), RPC servers on site systems, Remote Registry.",
+  "narrowing": "Microsoft RPC configuration tool (rpccfg.exe) or RPC 'Ports' registry to limit RPC ports (MECM ports page cites the 'configure RPC to use certain ports' KB). Scope to site server sources."
+ },
+ {
+  "id": "mecm-sql",
+  "product": "Microsoft Configuration Manager",
+  "function": "Site database and intersite replication",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 1433
+   },
+   {
+    "proto": "tcp",
+    "port": 4022
+   },
+   {
+    "proto": "udp",
+    "port": 1434
+   }
+  ],
+  "direction_note": "Site server/MP/SMS Provider/RSP -> site SQL; SQL <-> parent/child SQL.",
+  "description_en": "Site systems to the site database on TCP 1433; SQL-to-SQL intersite replication via Service Broker TCP 4022; SQL Browser UDP 1434 for named instances.",
+  "source_url": "https://learn.microsoft.com/en-us/intune/configmgr/core/plan-design/hierarchy/ports",
+  "confidence": "high",
+  "notes": "ConfigMgr does not support dynamic SQL ports - named instances must be set to a static port. Same ports apply to each AG replica."
+ },
+ {
+  "id": "mecm-ad",
+  "product": "Microsoft Configuration Manager",
+  "function": "Discovery/publishing to AD",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 389
+   },
+   {
+    "proto": "udp",
+    "port": 389
+   },
+   {
+    "proto": "tcp",
+    "port": 636
+   },
+   {
+    "proto": "tcp",
+    "port": 3268
+   },
+   {
+    "proto": "tcp",
+    "port": 135
+   },
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "direction_note": "Site server / MP / clients -> DCs.",
+  "description_en": "Site server and management point query AD over LDAP 389, LDAPS 636, GC 3268 and RPC; clients query GC 3268.",
+  "source_url": "https://learn.microsoft.com/en-us/intune/configmgr/core/plan-design/hierarchy/ports",
+  "confidence": "high",
+  "notes": "MECM page lists LDAPS as 636 TCP and UDP; UDP 636 is not a real AD transport (see ad-ldaps) and is omitted here.",
+  "range_required": true,
+  "range_why": "RPC to DCs uses the AD dynamic range.",
+  "listener": "lsass.exe on DCs.",
+  "narrowing": "NTDS 'TCP/IP Port' / Netlogon 'DCTcpipPort' on DCs."
+ },
+ {
+  "id": "mecm-cmg",
+  "product": "Microsoft Configuration Manager",
+  "function": "CMG connection point to CMG",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 10124,
+    "to_port": 10139
+   },
+   {
+    "proto": "tcp",
+    "port": 10140,
+    "to_port": 10155
+   }
+  ],
+  "direction_note": "CMG connection point -> Azure (outbound).",
+  "description_en": "CMG connection point builds the channel to the cloud management gateway on 443 (one VM), 10124-10139 (two or more VMs), and TCP-TLS 10140-10155 (classic cloud service).",
+  "source_url": "https://learn.microsoft.com/en-us/intune/configmgr/core/plan-design/hierarchy/ports",
+  "confidence": "high",
+  "notes": "Clients reach CMG on 443 only.",
+  "range_required": true,
+  "range_why": "One port per CMG VM instance.",
+  "listener": "Azure CMG instances (outbound from on-prem).",
+  "narrowing": "A single-VM CMG needs only 443; VM scale set deployment needs 10124-10139 only for 2+ VMs."
+ },
+ {
+  "id": "scom-agent",
+  "product": "System Center Operations Manager 2019/2022/2025",
+  "function": "Agent / gateway to management server",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5723
+   }
+  ],
+  "direction_note": "Agent/Gateway -> Management server.",
+  "description_en": "Windows agents and gateway servers connect to management servers on TCP 5723.",
+  "source_url": "https://learn.microsoft.com/en-us/system-center/scom/plan-security-config-firewall",
+  "confidence": "high",
+  "notes": "Configurable at setup for agents."
+ },
+ {
+  "id": "scom-sdk",
+  "product": "System Center Operations Manager",
+  "function": "Console / web console / reporting to management server (SDK)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5724
+   }
+  ],
+  "direction_note": "Console/Web console server -> Management server.",
+  "description_en": "Operations console, web console server, reporting server and connected management groups use TCP 5724 to the management server.",
+  "source_url": "https://learn.microsoft.com/en-us/system-center/scom/plan-security-config-firewall",
+  "confidence": "high",
+  "notes": "Management server <-> management server uses 5723 and 5724 (5724 can be closed after install)."
+ },
+ {
+  "id": "scom-db",
+  "product": "System Center Operations Manager",
+  "function": "Management server to OpsMgr / DW databases",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 1433
+   },
+   {
+    "proto": "udp",
+    "port": 1434
+   },
+   {
+    "proto": "tcp",
+    "port": 135
+   },
+   {
+    "proto": "udp",
+    "port": 137
+   },
+   {
+    "proto": "tcp",
+    "port": 445
+   },
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "direction_note": "Management server -> SQL.",
+  "description_en": "Management server to the operational and data warehouse databases on SQL 1433/1434; RPC 135, UDP 137, SMB 445 and 49152-65535 only during initial installation.",
+  "source_url": "https://learn.microsoft.com/en-us/system-center/scom/plan-security-config-firewall",
+  "confidence": "high",
+  "notes": "SCOM docs: ports 135/137/445/49152-65535 only during initial MS installation to validate SQL services.",
+  "range_required": true,
+  "range_why": "Setup validates SQL services via WMI/RPC (install-time only).",
+  "listener": "WMI/RPC on the SQL server.",
+  "narrowing": "Open only during setup; afterwards 1433 (custom static SQL port) and 1434 suffice."
+ },
+ {
+  "id": "scom-misc",
+  "product": "System Center Operations Manager",
+  "function": "ACS, UNIX/Linux agents, web console, connectors",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 51909
+   },
+   {
+    "proto": "tcp",
+    "port": 1270
+   },
+   {
+    "proto": "tcp",
+    "port": 22
+   },
+   {
+    "proto": "tcp",
+    "port": 80
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 51905
+   },
+   {
+    "proto": "tcp",
+    "port": 51906
+   },
+   {
+    "proto": "tcp",
+    "port": 51907
+   },
+   {
+    "proto": "tcp",
+    "port": 8886
+   },
+   {
+    "proto": "udp",
+    "port": 161
+   },
+   {
+    "proto": "udp",
+    "port": 162
+   }
+  ],
+  "direction_note": "Varies: forwarders -> ACS collector (51909); MS/GW -> UNIX agents (1270/22); browser -> web console (80/443); MS <-> network devices (SNMP).",
+  "description_en": "ACS forwarder 51909, UNIX/Linux agent 1270 and SSH 22, web console 80/443, connector framework 51905, AEM 51906, CEIP 51907, OMED 8886, SNMP 161/162 to network devices.",
+  "source_url": "https://learn.microsoft.com/en-us/system-center/scom/plan-security-config-firewall",
+  "confidence": "high",
+  "notes": "Split into individual services when building PCE objects. Operations Manager doesn't support LDAPS. Push install from MS/GW to Windows agents needs 5723, 135, 137, 138, 139, 445 and 49152-65535."
+ },
+ {
+  "id": "exchange-client-web",
+  "product": "Exchange Server 2019 / Subscription Edition",
+  "function": "Client access (HTTPS/HTTP)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 80
+   }
+  ],
+  "direction_note": "Clients -> Mailbox servers (Client Access services).",
+  "description_en": "Outlook (MAPI/HTTP, Outlook Anywhere), OWA, EWS, ActiveSync, OAB and Autodiscover on HTTPS 443; HTTP 80 for redirects/calendar publishing/Autodiscover fallback.",
+  "source_url": "https://learn.microsoft.com/en-us/exchange/plan-and-deploy/deployment-ref/network-ports",
+  "confidence": "high",
+  "notes": "Page applies to 2016, 2019 and SE."
+ },
+ {
+  "id": "exchange-client-pop-imap-smtp",
+  "product": "Exchange Server 2019 / SE",
+  "function": "POP3 / IMAP4 / authenticated SMTP",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 143
+   },
+   {
+    "proto": "tcp",
+    "port": 993
+   },
+   {
+    "proto": "tcp",
+    "port": 110
+   },
+   {
+    "proto": "tcp",
+    "port": 995
+   },
+   {
+    "proto": "tcp",
+    "port": 587
+   }
+  ],
+  "direction_note": "Clients -> Mailbox servers.",
+  "description_en": "IMAP4 143/993, POP3 110/995 (disabled by default) and authenticated SMTP submission 587.",
+  "source_url": "https://learn.microsoft.com/en-us/exchange/plan-and-deploy/deployment-ref/network-ports",
+  "confidence": "high",
+  "notes": "Only open what is enabled."
+ },
+ {
+  "id": "exchange-smtp-inbound",
+  "product": "Exchange Server 2019 / SE",
+  "function": "Inbound/outbound SMTP and Edge",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 25
+   }
+  ],
+  "direction_note": "Internet/Edge -> Mailbox Front End Transport; Mailbox -> Edge; Edge/Mailbox -> internet.",
+  "description_en": "SMTP on TCP 25: internet -> Mailbox (Default Frontend) or Edge; Edge <-> Mailbox; Mailbox/Edge -> internet.",
+  "source_url": "https://learn.microsoft.com/en-us/exchange/plan-and-deploy/deployment-ref/network-ports",
+  "confidence": "high",
+  "notes": "Front End Transport 'Default Frontend' receive connector listens on 25 (Receive connectors doc)."
+ },
+ {
+  "id": "exchange-edgesync",
+  "product": "Exchange Server 2019 / SE",
+  "function": "EdgeSync (AD LDS on Edge)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 50636
+   }
+  ],
+  "direction_note": "Mailbox servers -> Edge Transport.",
+  "description_en": "EdgeSync replication from subscribed Mailbox servers to Edge Transport AD LDS over secure LDAP TCP 50636.",
+  "source_url": "https://learn.microsoft.com/en-us/exchange/plan-and-deploy/deployment-ref/network-ports",
+  "confidence": "high",
+  "notes": "Edge AD LDS instance service ADAM_MSExchange (services overview)."
+ },
+ {
+  "id": "exchange-internal-transport",
+  "product": "Exchange Server 2019 / SE",
+  "function": "Intra-org transport connectors",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2525
+   },
+   {
+    "proto": "tcp",
+    "port": 465
+   },
+   {
+    "proto": "tcp",
+    "port": 717
+   },
+   {
+    "proto": "tcp",
+    "port": 475
+   }
+  ],
+  "direction_note": "Exchange server <-> Exchange server. The 'Default <server>' 2525 connector also lists Edge Transport servers as accepted sources, while the network-ports page shows Edge -> Mailbox on 25.",
+  "description_en": "Internal transport listeners: Transport 'Default' 2525, 'Client Proxy' 465, Front End 'Outbound Proxy Frontend' 717, Mailbox Transport Delivery implicit connector 475.",
+  "source_url": "https://learn.microsoft.com/en-us/exchange/mail-flow/connectors/receive-connectors",
+  "confidence": "high",
+  "notes": "Microsoft does not support restricting traffic between internal Exchange servers (see exchange-internal-unrestricted); listed for documentation/process mapping."
+ },
+ {
+  "id": "exchange-backend-444",
+  "product": "Exchange Server 2016/2019/SE",
+  "function": "Exchange Back End website",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 444
+   }
+  ],
+  "direction_note": "Front-end (Default Web Site, any Mailbox server) -> back end on the mailbox server hosting the mailbox.",
+  "description_en": "IIS 'Exchange Back End' website HTTPS binding on TCP 444, to which the Default Web Site (front end) proxies client requests.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/exchange/client-connectivity/owa-ecp-ems-cannot-connect-after-self-signed-certificate-removed",
+  "confidence": "medium",
+  "notes": "Bound with the self-signed 'Microsoft Exchange' certificate at setup (KB2779694 states 2013/2016; 2019/SE assumed same front-end/back-end architecture - not stated on the page read, hence medium). Internal Exchange-to-Exchange traffic must be unrestricted anyway."
+ },
+ {
+  "id": "exchange-internal-unrestricted",
+  "product": "Exchange Server 2019 / SE",
+  "function": "Exchange-to-Exchange and Exchange-to-DC traffic (all ports incl. RPC dynamic)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 135
+   },
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "direction_note": "Exchange <-> Exchange, Exchange <-> DCs/GCs, Exchange <-> Skype/Lync servers.",
+  "description_en": "Microsoft requires free, unrestricted communication on any port (including random RPC ports) and protocol between internal Exchange servers, and between Exchange servers and domain controllers.",
+  "source_url": "https://learn.microsoft.com/en-us/exchange/plan-and-deploy/deployment-ref/network-ports",
+  "confidence": "high",
+  "notes": "This is a supportability statement, not a port list; the ports here are only the 'random RPC ports' the page names (135 + 49152-65535). The full requirement is ANY port/protocol, so in Illumio implement as an all-services rule between the Exchange server label and itself/DC label instead of trying to enumerate ports. Edge Transport is the exception (restricted per the page).",
+  "range_required": true,
+  "range_why": "Microsoft does not support restricting or altering internal Exchange traffic; Exchange uses RPC dynamic ports (DAG replication, Information Store, management) among others.",
+  "listener": "Many Exchange services (MSExchangeIS, MSExchangeRepl, MSExchangeRPC, MSExchangeTransport, IIS, etc.) and lsass.exe on DCs.",
+  "narrowing": "Not supported by Microsoft between internal Exchange servers/DCs - narrow by workload scope (labels), not by port."
+ },
+ {
+  "id": "exchange-transport-process",
+  "product": "Exchange Server 2019 / SE",
+  "function": "Exchange transport services (service-scoped)",
+  "kind": "process",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 25
+   },
+   {
+    "proto": "tcp",
+    "port": 587
+   },
+   {
+    "proto": "tcp",
+    "port": 717
+   },
+   {
+    "proto": "tcp",
+    "port": 2525
+   },
+   {
+    "proto": "tcp",
+    "port": 465
+   },
+   {
+    "proto": "tcp",
+    "port": 475
+   }
+  ],
+  "windows_services": [
+   {
+    "process_name": null,
+    "service_name": "MSExchangeFrontEndTransport",
+    "proto": "tcp",
+    "port": 25,
+    "shared_process": false
+   },
+   {
+    "process_name": null,
+    "service_name": "MSExchangeFrontEndTransport",
+    "proto": "tcp",
+    "port": 587,
+    "shared_process": false
+   },
+   {
+    "process_name": null,
+    "service_name": "MSExchangeFrontEndTransport",
+    "proto": "tcp",
+    "port": 717,
+    "shared_process": false
+   },
+   {
+    "process_name": null,
+    "service_name": "MSExchangeTransport",
+    "proto": "tcp",
+    "port": 2525,
+    "shared_process": false
+   },
+   {
+    "process_name": null,
+    "service_name": "MSExchangeTransport",
+    "proto": "tcp",
+    "port": 465,
+    "shared_process": false
+   },
+   {
+    "process_name": null,
+    "service_name": "MSExchangeDelivery",
+    "proto": "tcp",
+    "port": 475,
+    "shared_process": false
+   }
+  ],
+  "direction_note": "Inbound to Mailbox servers.",
+  "description_en": "Mapping of SMTP listeners to Exchange services: Front End Transport (25, 587, 717), Transport (2525, 465), Mailbox Transport Delivery (475).",
+  "source_url": "https://learn.microsoft.com/en-us/exchange/mail-flow/connectors/receive-connectors",
+  "confidence": "medium",
+  "notes": "Mapping derived from connector TransportRole (FrontendTransport/HubTransport/Mailbox Transport Delivery) in the Receive connectors doc combined with service short names in the services overview (https://learn.microsoft.com/en-us/exchange/plan-and-deploy/deployment-ref/services-overview). Executable names are not documented in the sources read."
+ },
+ {
+  "id": "sql-engine-default",
+  "product": "SQL Server 2019/2022 Database Engine",
+  "function": "Default instance TDS",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 1433
+   }
+  ],
+  "direction_note": "Clients/app servers -> SQL Server.",
+  "description_en": "SQL Server Database Engine default instance listens on TCP 1433.",
+  "source_url": "https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access",
+  "confidence": "high",
+  "notes": "Port configurable in SQL Server Configuration Manager."
+ },
+ {
+  "id": "sql-engine-process",
+  "product": "SQL Server 2019/2022 Database Engine",
+  "function": "Database Engine (process-scoped, any instance)",
+  "kind": "process",
+  "ports": [],
+  "windows_services": [
+   {
+    "process_name": "%ProgramFiles%\\Microsoft SQL Server\\MSSQL<VersionNumber>.<InstanceName>\\MSSQL\\Binn\\sqlservr.exe",
+    "service_name": null,
+    "shared_process": false
+   }
+  ],
+  "direction_note": "Clients -> SQL Server.",
+  "description_en": "Process-scoped rule for the SQL Server Database Engine executable sqlservr.exe, covering default/named instances on whatever TCP port they listen.",
+  "source_url": "https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access",
+  "confidence": "high",
+  "notes": "Microsoft documents a program exception for sqlservr.exe at C:\\Program Files\\Microsoft SQL Server\\MSSQL<VersionNumber>.<InstanceName>\\MSSQL\\Binn\\sqlservr.exe (MSSQL15 = 2019, MSSQL16 = 2022). Caveat from Microsoft: a CU/service pack can change the path. Process-only qualifier also admits the AG endpoint, Service Broker and DAC owned by the same process. Windows service names (MSSQLSERVER / MSSQL$<instance>) are not stated in the sources read."
+ },
+ {
+  "id": "sql-engine-named-dynamic",
+  "product": "SQL Server 2019/2022 Database Engine",
+  "function": "Named instance dynamic port",
+  "kind": "process",
+  "ports": [],
+  "windows_services": [
+   {
+    "process_name": "%ProgramFiles%\\Microsoft SQL Server\\MSSQL<VersionNumber>.<InstanceName>\\MSSQL\\Binn\\sqlservr.exe",
+    "service_name": null,
+    "shared_process": false
+   }
+  ],
+  "direction_note": "Clients -> SQL Browser (UDP 1434) then -> instance port.",
+  "description_en": "Named instances use a dynamic TCP port chosen at each start; clients find it through SQL Server Browser on UDP 1434.",
+  "source_url": "https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access",
+  "confidence": "high",
+  "notes": "Process-only entry (no ports): Microsoft does not state the numeric range of the dynamic port, so no range is given. Clients locate the port via SQL Browser UDP 1434 (see sql-browser). ConfigMgr and SharePoint guidance require static ports for named instances.",
+  "range_required": true,
+  "range_why": "Named instance TCP port is chosen dynamically at service start and may change on restart.",
+  "listener": "sqlservr.exe of that instance.",
+  "narrowing": "Set a static TCP port per instance in SQL Server Configuration Manager (TCP/IP > IPAll > TCP Port, clear TCP Dynamic Ports), or use the sqlservr.exe process-based rule."
+ },
+ {
+  "id": "sql-browser",
+  "product": "SQL Server 2019/2022",
+  "function": "SQL Server Browser (SSRP)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 1434
+   }
+  ],
+  "direction_note": "Clients -> SQL Server host.",
+  "description_en": "SQL Server Browser answers SSRP instance-resolution requests on UDP 1434.",
+  "source_url": "https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/sql-server-browser-service-database-engine-and-ssas",
+  "confidence": "high",
+  "notes": "Needed only for named instances without explicit ports, DAC to named instances, and instance enumeration. SharePoint hardening recommends blocking UDP 1434 and using client aliases."
+ },
+ {
+  "id": "sql-browser-process",
+  "product": "SQL Server 2019/2022",
+  "function": "SQL Server Browser (process-scoped)",
+  "kind": "process",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 1434
+   },
+   {
+    "proto": "tcp",
+    "port": 2382
+   }
+  ],
+  "windows_services": [
+   {
+    "process_name": "%ProgramFiles(x86)%\\Microsoft SQL Server\\<nn>\\Shared\\sqlbrowser.exe",
+    "service_name": "SQLBrowser",
+    "proto": "udp",
+    "port": 1434,
+    "shared_process": false
+   },
+   {
+    "process_name": "%ProgramFiles(x86)%\\Microsoft SQL Server\\<nn>\\Shared\\sqlbrowser.exe",
+    "service_name": "SQLBrowser",
+    "proto": "tcp",
+    "port": 2382,
+    "shared_process": false
+   }
+  ],
+  "direction_note": "Clients -> SQL host.",
+  "description_en": "sqlbrowser.exe listening on UDP 1434 (Database Engine) and TCP 2382 (Analysis Services named instances).",
+  "source_url": "https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/sql-server-browser-service-database-engine-and-ssas",
+  "confidence": "high",
+  "notes": "Path from SQL Browser doc: <drive>:\\Program Files (x86)\\Microsoft SQL Server\\<nn>\\Shared\\sqlbrowser.exe. Doc writes the service as 'sqlbrowser' (service short name SQLBrowser; Windows service names are case-insensitive). TCP 2382 from the SSAS firewall doc."
+ },
+ {
+  "id": "sql-dac",
+  "product": "SQL Server 2019/2022",
+  "function": "Dedicated Admin Connection (remote DAC)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 1434
+   }
+  ],
+  "direction_note": "DBA workstation -> SQL Server.",
+  "description_en": "Remote Dedicated Administrator Connection on TCP 1434 for the default instance (named instances use other ports, see error log).",
+  "source_url": "https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access",
+  "confidence": "high",
+  "notes": "Remote DAC disabled by default."
+ },
+ {
+  "id": "sql-service-broker",
+  "product": "SQL Server 2019/2022",
+  "function": "Service Broker endpoint",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4022
+   }
+  ],
+  "direction_note": "SQL <-> SQL.",
+  "description_en": "SQL Server Service Broker endpoint, conventionally TCP 4022 (no fixed default).",
+  "source_url": "https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access",
+  "confidence": "high",
+  "notes": "Microsoft: there is no default port; Books Online examples use 4022; verify via sys.tcp_endpoints. MECM intersite replication uses 4022."
+ },
+ {
+  "id": "sql-ag-endpoint",
+  "product": "SQL Server 2019/2022 Always On availability groups",
+  "function": "Database mirroring endpoint (AG replica traffic)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5022
+   }
+  ],
+  "direction_note": "Replica <-> replica, both directions.",
+  "description_en": "Always On availability group / database mirroring endpoint, conventionally TCP 5022, used for replica-to-replica data movement.",
+  "source_url": "https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access",
+  "confidence": "high",
+  "notes": "No default port - administrator-chosen; the SQL firewall page says Books Online examples use 5022 or 7022. The mirroring-endpoint page (https://learn.microsoft.com/en-us/sql/database-engine/database-mirroring/the-database-mirroring-endpoint-sql-server) confirms it is a dedicated TCP endpoint and the firewall must allow incoming and outgoing. Client connections (and the AG listener, admin-configured, often 1433) do not use this endpoint. Cluster ports (cluster-heartbeat) also required for AG."
+ },
+ {
+  "id": "sql-ag-endpoint-process",
+  "product": "SQL Server Always On",
+  "function": "AG endpoint (process-scoped)",
+  "kind": "process",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5022
+   }
+  ],
+  "windows_services": [
+   {
+    "process_name": "%ProgramFiles%\\Microsoft SQL Server\\MSSQL<VersionNumber>.<InstanceName>\\MSSQL\\Binn\\sqlservr.exe",
+    "service_name": null,
+    "proto": "tcp",
+    "port": 5022,
+    "shared_process": false
+   }
+  ],
+  "direction_note": "Replica <-> replica.",
+  "description_en": "AG/mirroring endpoint owned by sqlservr.exe.",
+  "source_url": "https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access",
+  "confidence": "medium",
+  "notes": "Endpoint is part of the instance (sqlservr.exe); port 5022 is the conventional example (SQL firewall page), path per https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access"
+ },
+ {
+  "id": "ssas",
+  "product": "SQL Server Analysis Services 2019/2022",
+  "function": "Analysis Services",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2383
+   },
+   {
+    "proto": "tcp",
+    "port": 2382
+   }
+  ],
+  "direction_note": "Clients (Excel, SSMS, SSRS, Power BI gateway) -> SSAS.",
+  "description_en": "SSAS default instance (and clustered instances) on TCP 2383; SQL Browser for SSAS named instances on TCP 2382.",
+  "source_url": "https://learn.microsoft.com/en-us/analysis-services/instances/configure-the-windows-firewall-to-allow-analysis-services-access",
+  "confidence": "high",
+  "notes": "Named instances use dynamic ports unless fixed in msmdsrv.ini 'Port'. SSAS failover cluster always listens on 2383. SSAS over HTTP via IIS uses 80/443. UDP is not used by SSAS."
+ },
+ {
+  "id": "ssas-process",
+  "product": "SQL Server Analysis Services",
+  "function": "Analysis Services (process-scoped)",
+  "kind": "process",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2383
+   }
+  ],
+  "windows_services": [
+   {
+    "process_name": "msmdsrv.exe",
+    "service_name": "MSSQLServerOLAPService",
+    "proto": "tcp",
+    "port": 2383,
+    "shared_process": false
+   },
+   {
+    "process_name": "msmdsrv.exe",
+    "service_name": "MSOLAP$<InstanceName>",
+    "shared_process": false
+   }
+  ],
+  "direction_note": "Clients -> SSAS.",
+  "description_en": "SSAS engine msmdsrv.exe (service MSSQLServerOLAPService for default, MSOLAP$<instance> for named).",
+  "source_url": "https://learn.microsoft.com/en-us/analysis-services/instances/configure-the-windows-firewall-to-allow-analysis-services-access",
+  "confidence": "medium",
+  "notes": "SSAS doc names msmdsrv.exe and the services MSSQLServerOLAPService / MSOLAP$InstanceName but not the full path; typical path %ProgramFiles%\\Microsoft SQL Server\\MSAS<ver>.<instance>\\OLAP\\bin\\msmdsrv.exe is NOT verified. Named instances use a dynamic port (range undocumented); the MSOLAP$<InstanceName> row is process-only - or fix the port via 'Port' in msmdsrv.ini / SSMS server properties."
+ },
+ {
+  "id": "ssrs",
+  "product": "SQL Server Reporting Services 2019/2022",
+  "function": "Report server web service / portal",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 80
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "direction_note": "Users / SCOM console / MECM console -> report server; report server -> SQL 1433/1434.",
+  "description_en": "SSRS web service and portal on HTTP 80 (default) or HTTPS 443.",
+  "source_url": "https://learn.microsoft.com/en-us/sql/reporting-services/report-server/configure-a-firewall-for-report-server-access",
+  "confidence": "high",
+  "notes": "Ports set by report server URL reservations (HTTP.SYS). Microsoft advises not to rely on the IIS predefined WWW rules."
+ },
+ {
+  "id": "ssis",
+  "product": "SQL Server Integration Services 2019/2022",
+  "function": "SSIS service (remote DCOM)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 135
+   },
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "direction_note": "SSMS/app -> SSIS server.",
+  "description_en": "Remote connection to the Integration Services service via DCOM on TCP 135 (required only for remote SSMS/custom app access).",
+  "source_url": "https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access",
+  "confidence": "medium",
+  "notes": "SQLFW lists only TCP 135 (non-changeable); DCOM implies a dynamic follow-on port, which the SQL doc does not list explicitly.",
+  "range_required": true,
+  "range_why": "DCOM call after the 135 lookup lands on a dynamic RPC port.",
+  "listener": "SSIS service (MsDtsServer<ver>; name not verified in sources read).",
+  "narrowing": "RPC 'Ports' registry restriction."
+ },
+ {
+  "id": "msdtc",
+  "product": "Distributed Transaction Coordinator (SQL Server, COM+, MSMQ)",
+  "function": "MSDTC",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 135
+   },
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "direction_note": "Both directions between all DTC participants (Microsoft: open in both directions).",
+  "description_en": "MSDTC (service MSDTC) uses TCP 135 and an RPC dynamic port in 49152-65535 for distributed transactions between DTC instances and resource managers such as SQL Server.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/application-management/configure-dtc-to-work-through-firewalls",
+  "confidence": "high",
+  "notes": "Also requires name resolution of each other by NetBIOS or DNS. SQL FCI with a shared clustered DTC: add sqlservr.exe as firewall exception (SQLFW).",
+  "range_required": true,
+  "range_why": "DTC uses RPC dynamic port allocation by default.",
+  "listener": "MSDTC service (local) or clustered DTC resource.",
+  "narrowing": "HKLM\\Software\\Microsoft\\MSDTC  ServerTcpPort (REG_DWORD, e.g. 40001) on each participant (WS2008 R2+); clustered DTC: HKLM\\Cluster\\Resources\\<GUID>\\MSDTCPRIVATE\\MSDTC ServerTcpPort, different port per instance; then allow TCP 135 + that port both ways. Microsoft recommends keeping the default RPC range even when DTC is fixed, because other RPC subsystems still need it."
+ },
+ {
+  "id": "sharepoint-web",
+  "product": "SharePoint Server Subscription Edition",
+  "function": "Web applications",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 80
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "direction_note": "Users -> SharePoint front ends.",
+  "description_en": "SharePoint web applications on HTTP 80 / HTTPS 443.",
+  "source_url": "https://learn.microsoft.com/en-us/sharepoint/security-for-sharepoint-server/security-hardening",
+  "confidence": "high",
+  "notes": "Page applies to 2013/2016/2019/SE."
+ },
+ {
+  "id": "sharepoint-service-apps",
+  "product": "SharePoint Server Subscription Edition",
+  "function": "Service application endpoints",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 32843
+   },
+   {
+    "proto": "tcp",
+    "port": 32844
+   },
+   {
+    "proto": "tcp",
+    "port": 32845
+   }
+  ],
+  "direction_note": "SharePoint server <-> SharePoint server (intra-farm).",
+  "description_en": "Server-to-service-application communication: HTTP 32843 (default), HTTPS 32844, net.tcp 32845 (only for third-party service apps).",
+  "source_url": "https://learn.microsoft.com/en-us/sharepoint/security-for-sharepoint-server/security-hardening",
+  "confidence": "high",
+  "notes": "View/change with Get-/Set-SPServiceHostConfig."
+ },
+ {
+  "id": "sharepoint-user-code",
+  "product": "SharePoint Server Subscription Edition",
+  "function": "User Code Service (sandbox)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 32846
+   }
+  ],
+  "direction_note": "Outbound from all front-end servers; inbound on servers where the service runs.",
+  "description_en": "Microsoft SharePoint Foundation User Code Service for sandbox solutions on TCP 32846.",
+  "source_url": "https://learn.microsoft.com/en-us/sharepoint/security-for-sharepoint-server/security-hardening",
+  "confidence": "medium",
+  "notes": "Listed on the shared 2013-SE hardening page; sandboxed code is deprecated, so likely unused in SE."
+ },
+ {
+  "id": "sharepoint-search-index",
+  "product": "SharePoint Server Subscription Edition",
+  "function": "Search index component",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 16500,
+    "to_port": 16519
+   }
+  ],
+  "direction_note": "Search servers <-> search servers.",
+  "description_en": "Search index component ports TCP 16500-16519, intra-farm only.",
+  "source_url": "https://learn.microsoft.com/en-us/sharepoint/security-for-sharepoint-server/security-hardening",
+  "confidence": "high",
+  "notes": "Fixed range, intra-farm.",
+  "range_required": true,
+  "range_why": "Search index component instances use ports from this fixed range.",
+  "listener": "SharePoint Search Host Controller / SharePoint Server Search on search servers (names from the hardening page services list).",
+  "narrowing": "No Microsoft-documented way to shrink it; scope to search-role servers."
+ },
+ {
+  "id": "sharepoint-distributed-cache",
+  "product": "SharePoint Server Subscription Edition",
+  "function": "Distributed Cache (AppFabric Caching)",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 22233,
+    "to_port": 22236
+   }
+  ],
+  "direction_note": "Farm servers <-> Distributed Cache servers.",
+  "description_en": "AppFabric Caching Service (Distributed Cache) on TCP 22233-22236 between farm servers.",
+  "source_url": "https://learn.microsoft.com/en-us/sharepoint/security-for-sharepoint-server/security-hardening",
+  "confidence": "high",
+  "notes": "Each Distributed Cache server also needs ICMP echo in/out.",
+  "range_required": true,
+  "range_why": "Cache cluster uses four fixed ports.",
+  "listener": "AppFabric Caching Service",
+  "narrowing": "Fixed range; scope to farm servers."
+ },
+ {
+  "id": "sharepoint-wcf-sql-smtp",
+  "product": "SharePoint Server Subscription Edition",
+  "function": "WCF, SQL and SMTP dependencies",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 808
+   },
+   {
+    "proto": "tcp",
+    "port": 1433
+   },
+   {
+    "proto": "udp",
+    "port": 1434
+   },
+   {
+    "proto": "tcp",
+    "port": 25
+   }
+  ],
+  "direction_note": "Farm servers -> SQL / mail; farm-internal WCF.",
+  "description_en": "WCF TCP 808, SQL Server 1433/1434 (or custom), and SMTP 25 for e-mail integration.",
+  "source_url": "https://learn.microsoft.com/en-us/sharepoint/security-for-sharepoint-server/security-hardening",
+  "confidence": "high",
+  "notes": "SharePoint hardening recommends blocking UDP 1434 and using SQL client aliases."
+ },
+ {
+  "id": "sharepoint-rpc-dynamic",
+  "product": "SharePoint Server Subscription Edition",
+  "function": "Farm RPC dynamic ports",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "direction_note": "Farm servers <-> farm servers / DCs.",
+  "description_en": "SharePoint hardening lists the high port range 49152-65535 (plus 1025-5000 in mixed legacy OS environments) between farm servers.",
+  "source_url": "https://learn.microsoft.com/en-us/sharepoint/security-for-sharepoint-server/security-hardening",
+  "confidence": "medium",
+  "notes": "The page frames this as an OS-mixing statement; treat as farm-internal RPC.",
+  "range_required": true,
+  "range_why": "Farm servers use RPC/DCOM (timer jobs, SharePoint Administration service, WMI) over dynamic ports.",
+  "listener": "Various (SharePoint Administration, Timer, WMI).",
+  "narrowing": "RPC 'Ports' registry restriction; scope to farm servers."
+ },
+ {
+  "id": "adfs",
+  "product": "AD FS (Windows Server 2019/2022/2025)",
+  "function": "Federation service and WAP",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 49443
+   }
+  ],
+  "direction_note": "Clients -> WAP (443, 49443); WAP -> federation servers (443 only).",
+  "description_en": "AD FS / Web Application Proxy HTTPS on TCP 443; TCP 49443 for client user-certificate authentication when the certauth endpoint on 443 is not used.",
+  "source_url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/overview/ad-fs-requirements",
+  "confidence": "high",
+  "notes": "Load balancer health probe is HTTP /adfs/probe (port 80). AD FS service virtual account 'NT Service\\adfssrv'. Entra Connect -> AD FS/WAP also uses WinRM 5985."
+ },
+ {
+  "id": "entra-connect-to-ad",
+  "product": "Microsoft Entra Connect Sync",
+  "function": "Connect server to on-prem AD",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 53
+   },
+   {
+    "proto": "udp",
+    "port": 53
+   },
+   {
+    "proto": "tcp",
+    "port": 88
+   },
+   {
+    "proto": "udp",
+    "port": 88
+   },
+   {
+    "proto": "tcp",
+    "port": 135
+   },
+   {
+    "proto": "tcp",
+    "port": 389
+   },
+   {
+    "proto": "udp",
+    "port": 389
+   },
+   {
+    "proto": "tcp",
+    "port": 445
+   },
+   {
+    "proto": "tcp",
+    "port": 636
+   },
+   {
+    "proto": "tcp",
+    "port": 3268
+   },
+   {
+    "proto": "tcp",
+    "port": 5985
+   },
+   {
+    "proto": "tcp",
+    "port": 9389
+   },
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "direction_note": "Entra Connect server -> DCs.",
+  "description_en": "Entra Connect to AD: DNS 53, Kerberos 88, RPC 135 + dynamic, LDAP 389, SMB 445 (Seamless SSO/password writeback), LDAPS 636, GC 3268, WinRM 5985 and ADWS 9389 (only for AD FS gMSA install).",
+  "source_url": "https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/reference-connect-ports",
+  "confidence": "high",
+  "notes": "Page lists 636 as TCP/UDP; only TCP 636 is real (see ad-ldaps).",
+  "range_required": true,
+  "range_why": "RPC used during initial configuration and password synchronization binds to dynamic AD RPC ports.",
+  "listener": "lsass.exe on DCs.",
+  "narrowing": "NTDS 'TCP/IP Port' / Netlogon 'DCTcpipPort' on DCs (page references KB224196, KB929851)."
+ },
+ {
+  "id": "entra-connect-to-cloud",
+  "product": "Microsoft Entra Connect Sync / Connect Health",
+  "function": "Connect server to Entra ID",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 80
+   },
+   {
+    "proto": "tcp",
+    "port": 5671
+   }
+  ],
+  "direction_note": "Entra Connect / Health agent -> Microsoft cloud (outbound).",
+  "description_en": "Entra Connect sync over HTTPS 443, CRL download HTTP 80; Connect Health agent 5671 (optional, falls back to 443).",
+  "source_url": "https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/reference-connect-ports",
+  "confidence": "high",
+  "notes": "Latest Health agents need only 443. PTA agent: 80/443 outbound."
+ },
+ {
+  "id": "entra-cloud-sync",
+  "product": "Microsoft Entra Cloud Sync",
+  "function": "Provisioning agent",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 80
+   },
+   {
+    "proto": "tcp",
+    "port": 8080
+   },
+   {
+    "proto": "tcp",
+    "port": 389
+   },
+   {
+    "proto": "tcp",
+    "port": 3268
+   }
+  ],
+  "direction_note": "Agent -> Entra ID (outbound only; no inbound); agent -> DCs.",
+  "description_en": "Cloud Sync provisioning agent: outbound 443 (all service traffic), 80 (CRL), optional 8080 (status); TCP 389 and 3268 to DCs for group provisioning to AD.",
+  "source_url": "https://learn.microsoft.com/en-us/entra/identity/hybrid/cloud-sync/how-to-prerequisites",
+  "confidence": "high",
+  "notes": "Agent also uses normal DC locator (DNS, Kerberos). Agent runs as gMSA domain\\provAgentgMSA$."
+ },
+ {
+  "id": "mdi-sensor",
+  "product": "Microsoft Defender for Identity sensor (v2.x)",
+  "function": "Sensor network requirements",
+  "kind": "port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 53
+   },
+   {
+    "proto": "udp",
+    "port": 53
+   },
+   {
+    "proto": "udp",
+    "port": 1813
+   },
+   {
+    "proto": "tcp",
+    "port": 444
+   },
+   {
+    "proto": "tcp",
+    "port": 135
+   },
+   {
+    "proto": "udp",
+    "port": 137
+   },
+   {
+    "proto": "tcp",
+    "port": 3389
+   }
+  ],
+  "direction_note": "Sensor -> cloud; sensor -> DNS; RADIUS -> sensor; sensor -> every device (NNR, only one NNR method required).",
+  "description_en": "MDI sensor: outbound 443 to *.atp.azure.com; DNS 53; RADIUS accounting UDP 1813 inbound; localhost 444 (sensor <-> updater); network name resolution via TCP 135 (NTLM over RPC), UDP 137 (NetBIOS), TCP 3389 (RDP first packet only) to all devices.",
+  "source_url": "https://learn.microsoft.com/en-us/defender-for-identity/deploy/prerequisites-sensor-version-2",
+  "confidence": "high",
+  "notes": "v2.x-ONLY entry. Applies to sensor v2.x (DCs on WS2016 or earlier, AD FS/AD CS/Entra Connect servers). For WS2019+ DCs Microsoft recommends sensor v3.x (uses Defender for Endpoint); v3 port requirements were not researched. Multi-forest: LDAP 389 TCP/UDP, 636, 3268, 3269 to DCs. Localhost 444 normally needs no rule."
+ }
+]

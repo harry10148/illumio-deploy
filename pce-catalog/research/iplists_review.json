@@ -1,0 +1,122 @@
+[
+  {
+    "topic": "lab:PrivateIP",
+    "finding": "INCORRECT as a 'private' list. Contains 192.168.0.0/16, 10.0.0.0/8 but only 172.16.15.0/24 of RFC 1918's 172.16.0.0/12. Mechanically missing: 172.16.0.0/21, 172.16.8.0/22, 172.16.12.0/23, 172.16.14.0/24, 172.16.16.0/20, 172.16.32.0/19, 172.16.64.0/18, 172.16.128.0/17, 172.17.0.0/16, 172.18.0.0/15, 172.20.0.0/14, 172.24.0.0/13 (= 172.16.0.0-172.31.255.255 except one /24, i.e. 4,095 of 4,096 /24s). Also no CGNAT 100.64.0.0/10 and no IPv6 ULA fc00::/7. If 172.16.15.0/24 is the lab's real subnet, rename the list (e.g. 'Lab internal networks') and keep a separate generic 'RFC1918 private' = 10/8, 172.16/12, 192.168/16.",
+    "source": "RFC 1918 section 3; IANA IPv4 Special-Purpose Registry; mechanical check (python ipaddress)"
+  },
+  {
+    "topic": "lab:PublicIP",
+    "finding": "INCORRECT. (1) Excludes 172.16.0.0/16 instead of 172.16.0.0/12, so RFC 1918 space 172.17.0.0/16, 172.18.0.0/15, 172.20.0.0/14, 172.24.0.0/13 is classified as PUBLIC - incl. Docker default bridge 172.17.0.0/16 and docker networks 172.18-172.31. (2) Inconsistent with PrivateIP: 172.16.0.0/21, 172.16.8.0/22, 172.16.12.0/23, 172.16.14.0/24, 172.16.16.0/20, 172.16.32.0/19, 172.16.64.0/18, 172.16.128.0/17 is in neither list (excluded from PublicIP, absent from PrivateIP). (3) Missing exclusions for non-globally-reachable space, so these count as 'public': 172.17.0.1, 172.31.255.1, 100.64.0.1, 169.254.169.254, 127.0.0.1, 224.0.0.251, 239.255.255.250, 255.255.255.255, 192.0.2.1, 198.18.0.1. Notably 169.254.169.254 (cloud IMDS) and multicast/limited broadcast are inside PublicIP, so an 'allow to PublicIP' egress rule also allows metadata access and SSDP/mDNS. (4) IPv4 only: IPv6 internet is not represented - fail-closed in allow rules but a silent gap if used in Deny rules. Replace with public-internet from iplists.json.",
+    "source": "IANA IPv4/IPv6 Special-Purpose Registries (Globally Reachable column); RFC 6890; mechanical check"
+  },
+  {
+    "topic": "lab:multicast",
+    "finding": "CORRECT for IPv4 (224.0.0.0-239.255.255.255 == 224.0.0.0/4); prefer CIDR form. Missing IPv6 multicast ff00::/8.",
+    "source": "RFC 5771; RFC 4291 section 2.7; IANA multicast registries"
+  },
+  {
+    "topic": "lab:link local",
+    "finding": "CORRECT for IPv4 (169.254.0.0/16, RFC 3927). Missing IPv6 link-local fe80::/10. Contains cloud IMDS 169.254.169.254 and AWS 169.254.169.123/.253 - allowing this list allows metadata access.",
+    "source": "RFC 3927; RFC 4291 section 2.5.6; IANA special-purpose registries"
+  },
+  {
+    "topic": "lab:IST Microsoft Multicast LLMNR",
+    "finding": "224.0.0.252 is correct (IANA, RFC 4795). IPv6 counterpart is ff02::1:3 (IANA IPv6 multicast registry, RFC 4795) - add it or the IPv6 LLMNR leg is uncovered. LLMNR uses UDP 5355; it is a poisoning vector (Responder) - recommended treatment is deny + disable via GPO 'Turn off multicast name resolution'.",
+    "source": "IANA multicast-addresses (224.0.0.252); IANA ipv6-multicast-addresses (FF02::1:3); RFC 4795"
+  },
+  {
+    "topic": "lab:IST Microsoft NetBIOS Broadcast",
+    "finding": "NOT template-safe: hard-coded subnet-directed broadcast addresses are site-specific and depend on each subnet's prefix length (not always x.x.x.255). For a generic template ship limited-broadcast 255.255.255.255 (static) plus an empty placeholder 'site-directed-broadcasts' filled per deployment. NetBIOS (UDP 137/138) has no IPv6 equivalent. Prefer disabling NetBIOS over TCP/IP.",
+    "source": "RFC 919 / RFC 922 (directed broadcast); IANA IPv4 registry (255.255.255.255/32)"
+  },
+  {
+    "topic": "kb:ip-list-contents",
+    "finding": "IP lists accept single IPs, IP ranges and CIDR blocks, plus FQDN entries. The 26.1 Security Policy guide: 'add IP addresses, IP address ranges, or CIDR blocks'.",
+    "source": "Security_Policy_26_1.pdf; Illumio-RFI_Zero Trust Segmentation Solution_Dec2024.xlsx; docs: product-docs-repo.illumio.com/Tech-Docs/Core/26.1/Security-Policy/.../ip-lists.html"
+  },
+  {
+    "topic": "kb:api-fields",
+    "finding": "REST: GET/POST [api_version][org_href]/sec_policy/draft/ip_lists; GET/PUT/DELETE [ip_list_href]; write only to draft. Properties: name (required, unique), description, external_data_set, external_data_reference, fqdns[] (each requires 'fqdn'), ip_ranges[] with from_ip / to_ip / description (+ exclusion boolean, per SDK). Bulk CSV upsert PUT [org_href]/sec_policy/ip_lists_bulk_upload (26.1; array maxItems 1000). GET collection returns max 500 lists (async GET beyond). 24.2 doc example 'to_ip: \"24\"' is a doc bug - put CIDR in from_ip.",
+    "source": "REST_APIs_26_1.pdf; REST_APIs_25_2.pdf; product-docs-repo.illumio.com/Tech-Docs/Core/24.2/REST-APIs/.../ip-lists-reference.html; illumio-py IPRange"
+  },
+  {
+    "topic": "kb:limits",
+    "finding": "No documented per-list cap on IP entries, and no documented name/description length limit. Workloader ipl-import CSV header: name,description,include,exclude,fqdns,external_data_set,external_data_ref,href.",
+    "source": "REST_APIs_26_1.pdf; Workloader User Guide.pdf"
+  },
+  {
+    "topic": "kb:exclusion-semantics",
+    "finding": "Effective list = included ranges minus excluded ranges. UI syntax: prefix '!' to an IP, CIDR or range (e.g. 10.0.0.0/8 !10.1.0.0/24). 'The excluded IP addresses must be within the included IP range' (partial overlap not allowed). An address marked excluded is removed even if also included. Exclusions are list-local: they are NOT a global block and do not override another list/rule that allows the IP. Documented only for Allow rules; behaviour in Deny / Override Deny rules, Enforcement Boundaries and NEN is not documented.",
+    "source": "Security_Policy_26_1.pdf"
+  },
+  {
+    "topic": "kb:all-ips-except",
+    "finding": "Rule-level 'All IPs Except' (replaces All Workloads on one side; only one side; cannot use IP lists on both sides). KB reports it was 'added in 26.3.3' but cites Whats_New_Release_Notes_26_1.pdf - version inconsistent, verify on target PCE.",
+    "source": "Security_Policy_26_1.pdf; Whats_New_Release_Notes_26_1.pdf"
+  },
+  {
+    "topic": "kb:any-builtin",
+    "finding": "Built-in 'Any (0.0.0.0/0 and ::/0)' covers all IPv4 and IPv6. Docs do not say whether it can be modified/deleted (treat as immutable; do not include in template). IPv6 enforcement depends on PCE setting Settings > Security > General (VEN 20.2.0+: allow per policy, or block IPv6 only in Full Enforcement; AIX/Solaris always allow IPv6).",
+    "source": "Security_Policy_26_1.pdf; Admin_25_2.pdf; Admin_26_1.pdf"
+  },
+  {
+    "topic": "kb:ipv4-ipv6-mixing",
+    "finding": "IPv6 CIDR is accepted (doc example ::/0). Mixing IPv4 and IPv6 in one custom list is NOT explicitly documented; only the built-in Any list is shown with both, and an exclusion example lists 0.0.0.0/0 and ::/0 together. IPv6 from_ip/to_ip ranges are not documented either. -> Verify on target PCE before relying on dual-stack lists (fallback: split -v4/-v6 objects).",
+    "source": "Security_Policy_26_1.pdf"
+  },
+  {
+    "topic": "kb:fqdn-mechanism",
+    "finding": "FQDN entries are for outbound allowlists. VEN does Distributed DNS Snooping: it watches DNS responses to the workload's own queries, caches them, maps FQDN to outbound flows (reported to PCE), and PCE adjusts policy when the FQDN resolves to new IPs. VEN never issues DNS queries itself. TTL/cache expiry, CNAME-chain handling and behaviour before the first observed lookup are NOT documented.",
+    "source": "Security_Policy_26_1.pdf; Admin_26_1.pdf"
+  },
+  {
+    "topic": "kb:fqdn-wildcards",
+    "finding": "'*.example.com' supported; '*' does not cross '.', so it matches api.example.com but not api.dev.example.com (and not the apex). In-label wildcards allowed (www.server*.mycorp.com). A bare '*' is not allowed. (Inference, not stated by KB: whether '*.example.com' also matches the apex example.com is undocumented, so the template lists apexes separately.) -> Vendor lists that use '*.' for any depth (Microsoft) must be expanded per depth.",
+    "source": "Security_Policy_26_1.pdf"
+  },
+  {
+    "topic": "kb:fqdn-platforms",
+    "finding": "Supported on Linux and Windows with VEN 19.1.0+ and macOS endpoint VEN 23.2.0+. Not supported: Solaris, AIX, any container technology used with the VEN. 19.3.0 added FQDN policy for DC/DNS servers; 19.3.5 FQDN rule enhancements.",
+    "source": "Security_Policy_26_1.pdf; Admin_26_1.pdf"
+  },
+  {
+    "topic": "kb:fqdn-limits",
+    "finding": "Recommend ~100 FQDN entries per IP list for performance; problems may occur above 100 FQDN rules in a single IP list (not a per-workload cap). Virtual services take only 1 FQDN. FQDNs cannot be set on unmanaged workload interfaces. FQDN as traffic SOURCE: no visibility/enforcement.",
+    "source": "Security_Policy_26_1.pdf"
+  },
+  {
+    "topic": "kb:fqdn-deny-nen",
+    "finding": "Deny Rules do not support FQDN: when policy is sent to the VEN, any IP list containing an FQDN is removed from the Deny Rule ENTIRELY (not just the FQDN entries). NEN: PCE omits the ENTIRE IP list from NEN policy if it contains any FQDN. -> Never mix FQDN and IP entries in a list that may be used in Deny rules or NEN; keep FQDN lists separate.",
+    "source": "Security_Policy_26_1.pdf; Install_Upgrade_Admin_26_1.pdf; Install_Upgrade_Admin_25_2.pdf"
+  },
+  {
+    "topic": "kb:implicit-rules",
+    "finding": "VEN implicit system rules allow outbound DHCP and DNS (C-VEN: outbound DNS always). Loopback and ICMPv6 NDP are not documented as implicit. VEN->PCE is not documented as implicitly allowed (SaaS migration requires a rule or visibility mode). Draft View may mis-simulate implicit rules; use Reported View.",
+    "source": "Visualization_25_2.pdf; Illumio_Core_for_Kubernetes.pdf; Install_Upgrade_Admin_26_1.pdf; Admin_26_1.pdf"
+  },
+  {
+    "topic": "kb:ven-pce-ports",
+    "finding": "SaaS PCE: VEN outbound TCP 443 only. On-prem default: TCP 8443 (HTTPS) and 8444 (long-lived TLS). Only scp1.illum.io is cited as a SaaS PCE FQDN example; no documented 'scp*.illum.io' pattern. TLS 1.2 default; NTP required.",
+    "source": "Admin_26_1.pdf; REST_APIs_25_2.pdf; Illumio Partner POC Training Guide.pdf; Install_Upgrade_Admin_26_1.pdf"
+  },
+  {
+    "topic": "kb:recommended-lists",
+    "finding": "Illumio docs provide NO standard/recommended IP list set (RFC1918, Internet, DNS, NTP, VEN-to-PCE). Only related items: PCE 'Corporate Public IPs' for endpoint NLA (interface classification, not a policy IP list) and an FQDN IP list containing the PCE URL for C-VEN (Kubernetes).",
+    "source": "Endpoint_Concepts_Guide.pdf; Illumio_Core_for_Kubernetes.pdf; Install_Upgrade_Admin_26_1.pdf"
+  },
+  {
+    "topic": "kb:broadcast-multicast",
+    "finding": "No documented global VEN switch for broadcast/multicast. Syslog examples show 'Allowed Broadcast NetBIOS Request' and 'Allowed Multicast DHCP Request'. IGMP can be a service (all IGMP types, no per-group control). Traffic Collector drop/aggregate affect flow records only, not enforcement.",
+    "source": "Illumio PCE Traffic Log Format - Syslog.pdf; Security_Policy_26_1.pdf; REST_APIs_26_1.pdf"
+  },
+  {
+    "topic": "open:empty-ip-list",
+    "finding": "OPEN ITEM: no source found on whether the PCE accepts an IP list with neither ip_ranges nor fqdns. The 11 placeholder lists in iplists.json are entry-less; if the PCE rejects them, seed each with a single TEST-NET address (e.g. 192.0.2.1/32 'PLACEHOLDER - replace') that is harmless in allow rules and documented as non-routable.",
+    "source": "not documented in REST_APIs_26_1.pdf / Security_Policy_26_1.pdf excerpts; test on PCE"
+  },
+  {
+    "topic": "design:split-rule",
+    "finding": "Derived rule for the template: every list is either pure-IP or pure-FQDN; deny-capable lists (bogons, public-dns-resolvers, cloud-instance-metadata, transition tunnels) are pure-IP; FQDN lists <=100 entries; Microsoft-style '*.' expanded per label depth.",
+    "source": "derived from kb:fqdn-deny-nen, kb:fqdn-wildcards, kb:fqdn-limits"
+  }
+]

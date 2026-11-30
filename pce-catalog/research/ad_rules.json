@@ -1,0 +1,53 @@
+{
+  "_comment": "AD rule module (API-only). Rulesets are created disabled; every label is a TPL- placeholder, so creating or even provisioning them changes nothing until the customer swaps the TPL- labels in the rules for the real DC / admin-host labels (a workload has one label per key, so relabelling a DC would replace its role) and enables ONE of the two rulesets. Services, IP lists and labels are referenced by name.",
+  "module": "ad-rules",
+  "labels": [
+    {"key": "role", "value": "TPL-AD-DC"},
+    {"key": "role", "value": "TPL-AD-ADMIN"}
+  ],
+  "ip_lists": [
+    {"name": "IPL-TPL-AD-UNMANAGED-CLIENTS",
+     "description": "Placeholder (RFC 5737 192.0.2.0/24): replace with the unmanaged subnets whose hosts use AD (domain-joined PCs without a VEN, NAS, printers). [ops-catalog v1]",
+     "ip_ranges": [{"from_ip": "192.0.2.0/24"}]}
+  ],
+  "rule_sets": [
+    {"name": "RS-AD-DOMAIN-SERVICES",
+     "description": "AD domain services, port-based. Placeholder labels TPL-AD-DC / TPL-AD-ADMIN; created disabled. Enable this OR RS-AD-DOMAIN-SERVICES-PROCESS, not both. [ops-catalog v1]",
+     "rules": [
+       {"description": "Domain members -> DC: DNS, Kerberos, kpasswd, LDAP/CLDAP/LDAPS, Global Catalog, SMB (SYSVOL/NETLOGON), RPC endpoint mapper + dynamic, NTP",
+        "consumers": [{"actors": "ams"}, {"ip_list": "IPL-TPL-AD-UNMANAGED-CLIENTS"}],
+        "providers": [{"label": "TPL-AD-DC"}],
+        "ingress_services": ["SVC-DNS", "SVC-KERBEROS", "SVC-KPASSWD", "SVC-LDAP", "SVC-CLDAP", "SVC-LDAPS", "SVC-AD-GC", "SVC-SMB", "SVC-MS-RPC-EPM", "SVC-MS-RPC-DYNAMIC-HIGH", "SVC-NTP"]},
+       {"description": "DC <-> DC replication: same services as members (DRS and DFSR ride RPC dynamic)",
+        "consumers": [{"label": "TPL-AD-DC"}],
+        "providers": [{"label": "TPL-AD-DC"}],
+        "ingress_services": ["SVC-DNS", "SVC-KERBEROS", "SVC-KPASSWD", "SVC-LDAP", "SVC-CLDAP", "SVC-LDAPS", "SVC-AD-GC", "SVC-SMB", "SVC-MS-RPC-EPM", "SVC-MS-RPC-DYNAMIC-HIGH", "SVC-NTP"]},
+       {"description": "Admin hosts -> DC management: RDP, WinRM, AD Web Services",
+        "consumers": [{"label": "TPL-AD-ADMIN"}],
+        "providers": [{"label": "TPL-AD-DC"}],
+        "ingress_services": ["SVC-RDP", "SVC-WINRM", "SVC-AD-ADWS"]}
+     ]},
+    {"name": "RS-AD-DOMAIN-SERVICES-PROCESS",
+     "description": "AD domain services, narrowed to the DC process that owns each port (Windows VEN), admin access limited to mstsc / PowerShell on the admin host. Placeholder labels; created disabled. Enable this OR RS-AD-DOMAIN-SERVICES, not both. [ops-catalog v1]",
+     "rules": [
+       {"description": "Domain members -> DC, process-qualified: dns.exe, lsass.exe (KDC, LDAP/GC, RPC), System (SMB), svchost.exe (RPC EPM, W32Time)",
+        "consumers": [{"actors": "ams"}, {"ip_list": "IPL-TPL-AD-UNMANAGED-CLIENTS"}],
+        "providers": [{"label": "TPL-AD-DC"}],
+        "ingress_services": ["PROC-WIN-DNS-SERVER-PROCESS", "PROC-WIN-AD-KDC-PROCESS", "PROC-WIN-AD-LDAP-PROCESS", "PROC-WIN-SMB-SERVER-PROCESS", "PROC-WIN-RPC-EPM-PROCESS", "PROC-WIN-AD-RPC-LSASS-PROCESS", "PROC-WIN-AD-W32TIME-PROCESS"]},
+       {"description": "DC <-> DC replication, process-qualified: member services plus dfsrs.exe (SYSVOL DFSR)",
+        "consumers": [{"label": "TPL-AD-DC"}],
+        "providers": [{"label": "TPL-AD-DC"}],
+        "ingress_services": ["PROC-WIN-DNS-SERVER-PROCESS", "PROC-WIN-AD-KDC-PROCESS", "PROC-WIN-AD-LDAP-PROCESS", "PROC-WIN-SMB-SERVER-PROCESS", "PROC-WIN-RPC-EPM-PROCESS", "PROC-WIN-AD-RPC-LSASS-PROCESS", "PROC-WIN-AD-W32TIME-PROCESS", "PROC-WIN-DFSR-PROCESS"]},
+       {"description": "Admin hosts -> DC RDP, only from mstsc.exe on the admin host",
+        "consumers": [{"label": "TPL-AD-ADMIN"}],
+        "providers": [{"label": "TPL-AD-DC"}],
+        "ingress_services": ["PROC-WIN-RDS-RDP-PROCESS"],
+        "egress_services": ["PROC-WIN-OUT-MSTSC"]},
+       {"description": "Admin hosts -> DC WinRM and AD Web Services, only from powershell.exe / pwsh.exe on the admin host",
+        "consumers": [{"label": "TPL-AD-ADMIN"}],
+        "providers": [{"label": "TPL-AD-DC"}],
+        "ingress_services": ["PROC-WIN-WINRM-PROCESS", "PROC-WIN-ADWS-PROCESS"],
+        "egress_services": ["PROC-WIN-OUT-POWERSHELL", "PROC-WIN-OUT-PWSH"]}
+     ]}
+  ]
+}

@@ -1,0 +1,3194 @@
+[
+ {
+  "id": "dns",
+  "protocol_name": "DNS",
+  "category": "name-resolution",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 53
+   },
+   {
+    "proto": "tcp",
+    "port": 53
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp,udp",
+  "description_en": "Domain Name System queries and zone transfers.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc7766",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=53",
+  "confidence": "high",
+  "notes": "RFC 7766 makes TCP support mandatory (truncation, large responses, AXFR); both transports are on the wire.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "dns-over-tls",
+  "protocol_name": "DNS over TLS (DoT)",
+  "category": "name-resolution",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 853
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "DNS queries carried over TLS.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc7858",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=853",
+  "confidence": "high",
+  "notes": "RFC 7858: servers accept TCP connections on port 853. IANA udp/853 is for DTLS (RFC 8094, experimental) and DoQ.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "dns-over-quic",
+  "protocol_name": "DNS over QUIC (DoQ)",
+  "category": "name-resolution",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 853
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "DNS queries carried over QUIC.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc9250",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=853",
+  "confidence": "high",
+  "notes": "RFC 9250: clients MUST establish a QUIC connection to UDP port 853. DNS-over-DTLS (RFC 8094, experimental) also uses udp/853.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "dns-over-https",
+  "protocol_name": "DNS over HTTPS (DoH)",
+  "category": "name-resolution",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "udp",
+    "port": 443
+   }
+  ],
+  "iana_registered": "tcp,udp (https)",
+  "used_on_wire": "tcp,udp",
+  "description_en": "DNS queries carried in HTTPS requests.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc8484",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=443",
+  "confidence": "high",
+  "notes": "DoH uses ordinary https URIs (default TCP 443, RFC 9110) and HTTP/3 over QUIC on udp/443 (RFC 9114). On the wire it is indistinguishable from HTTPS by port; usually no separate service needed.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "bind-rndc",
+  "protocol_name": "BIND rndc control channel",
+  "category": "name-resolution",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 953
+   }
+  ],
+  "iana_registered": "tcp (udp reserved)",
+  "used_on_wire": "tcp",
+  "description_en": "BIND 9 remote name daemon control channel.",
+  "source_url": "https://bind9.readthedocs.io/en/stable/reference.html",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=953",
+  "confidence": "high",
+  "notes": "BIND ARM: an inet control channel is a TCP socket; if no port is specified, 953 is used. Normally bound to loopback only.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "llmnr",
+  "protocol_name": "LLMNR",
+  "category": "name-resolution",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 5355
+   },
+   {
+    "proto": "tcp",
+    "port": 5355
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp,tcp",
+  "description_en": "Link-Local Multicast Name Resolution (Windows link-local name lookup).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc4795",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=5355",
+  "confidence": "high",
+  "notes": "RFC 4795: responders MUST listen on UDP 5355 (multicast 224.0.0.252 / FF02::1:3) and on TCP 5355 for unicast retries of truncated answers. TCP is rare in practice.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "mdns",
+  "protocol_name": "Multicast DNS",
+  "category": "name-resolution",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 5353
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "Multicast DNS on the local link (224.0.0.251 / FF02::FB).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc6762",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=5353",
+  "confidence": "high",
+  "notes": "RFC 6762 specifies UDP port 5353; IANA tcp/5353 is unused by mDNS.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "netbios-ns",
+  "protocol_name": "NetBIOS Name Service",
+  "category": "name-resolution",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 137
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "NetBIOS over TCP/IP name registration and resolution (WINS/broadcast).",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=137",
+  "confidence": "high",
+  "notes": "RFC 1002 does define NAME_SERVICE_TCP_PORT 137 and Microsoft KB 204279 lists 137/TCP as 'traditional', but Microsoft's port-requirements table lists only 137/UDP; tcp/137 is effectively unused. Legacy: SMB2+ does not need NetBIOS ports.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "netbios-dgm",
+  "protocol_name": "NetBIOS Datagram Service",
+  "category": "name-resolution",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 138
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "NetBIOS datagram distribution (Browser service).",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=138",
+  "confidence": "high",
+  "notes": "Microsoft lists 138/UDP only; IANA tcp/138 unused.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "netbios-ssn",
+  "protocol_name": "NetBIOS Session Service",
+  "category": "file-sharing",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 139
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "NetBIOS session transport for legacy SMB1/CIFS.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=139",
+  "confidence": "high",
+  "notes": "Microsoft lists 139/TCP only; IANA udp/139 unused. Windows 11 24H2/Server 2025 built-in firewall rules no longer open 137-139.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "ws-discovery",
+  "protocol_name": "WS-Discovery",
+  "category": "discovery",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 3702
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "Web Services Dynamic Discovery multicast probes (239.255.255.250 / FF02::C).",
+  "source_url": "https://docs.oasis-open.org/ws-dd/discovery/1.1/os/wsdd-discovery-1.1-spec-os.html",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=3702",
+  "confidence": "high",
+  "notes": "OASIS WS-Discovery 1.1 s3.1.1: ad-hoc mode uses UDP port 3702 (SOAP-over-UDP). Managed mode is unicast HTTP to a discovery proxy endpoint (not a fixed port). IANA tcp/3702 not used by the ad-hoc protocol.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "ssdp",
+  "protocol_name": "SSDP (UPnP discovery)",
+  "category": "discovery",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 1900
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "Simple Service Discovery Protocol for UPnP (239.255.255.250:1900).",
+  "source_url": "https://openconnectivity.org/upnp-specs/UPnP-arch-DeviceArchitecture-v2.0-20200417.pdf",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=1900",
+  "confidence": "high",
+  "notes": "UPnP Device Architecture 2.0: discovery is multicast to 239.255.255.250:1900 (UDP). Subsequent description/control is HTTP on device-chosen TCP ports (dynamic, advertised in LOCATION).",
+  "range_required": false,
+  "narrowing": "Follow-up UPnP HTTP control ports are device-chosen and cannot be predicted; only the discovery port is static.",
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "ntp",
+  "protocol_name": "NTP",
+  "category": "time",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 123
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "Network Time Protocol.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc5905",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=123",
+  "confidence": "high",
+  "notes": "RFC 5905: 'The NTP packet is a UDP datagram'; it notes UDP/TCP 123 was previously assigned by IANA, but NTP never uses TCP.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "nts-ke",
+  "protocol_name": "NTS Key Establishment",
+  "category": "time",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4460
+   }
+  ],
+  "iana_registered": "tcp (udp reserved)",
+  "used_on_wire": "tcp",
+  "description_en": "Network Time Security key establishment for authenticated NTP.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc8915",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=4460",
+  "confidence": "high",
+  "notes": "RFC 8915: NTS-KE is conducted via TCP port 4460; the resulting NTP traffic still uses udp/123.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "ptp",
+  "protocol_name": "PTP (IEEE 1588)",
+  "category": "time",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 319
+   },
+   {
+    "proto": "udp",
+    "port": 320
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "Precision Time Protocol event (319) and general (320) messages.",
+  "source_url": "https://wiki.wireshark.org/Protocols/ptp",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=ptp-event",
+  "confidence": "medium",
+  "notes": "IEEE 1588 Annex D/E (not freely readable; corroborated by Wireshark wiki and Huawei docs): UDP 319 event, UDP 320 general. Layer-2 PTP uses EtherType 0x88F7 (not IP, cannot be expressed as an Illumio service). IANA tcp/319-320 unused.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "dhcpv4",
+  "protocol_name": "DHCP / BOOTP (IPv4)",
+  "category": "addressing",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 67
+   },
+   {
+    "proto": "udp",
+    "port": 68
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "IPv4 address assignment: server on 67, client on 68.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc951",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=67",
+  "confidence": "high",
+  "notes": "RFC 951 defines BOOTP server 67 / client 68 over UDP; DHCP (RFC 2131) reuses them. Broadcast-based; relays (ip helper) unicast to udp/67.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "dhcpv4-leasequery-tcp",
+  "protocol_name": "DHCPv4 Bulk/Active Leasequery",
+  "category": "addressing",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 67
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "Bulk/Active Leasequery from requestors (e.g. relays, BNG) to a DHCPv4 server over TCP.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc6926",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=67",
+  "confidence": "high",
+  "notes": "RFC 6926: the requestor opens a TCP connection to the DHCPv4 server on port 67 (RFC 7724 Active Leasequery also uses TCP). Only for these management functions, not for client address assignment. tcp/68 is never used.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "dhcpv6",
+  "protocol_name": "DHCPv6",
+  "category": "addressing",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 546
+   },
+   {
+    "proto": "udp",
+    "port": 547
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "IPv6 DHCP: clients listen on 546, servers/relays on 547.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc8415",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=546",
+  "confidence": "high",
+  "notes": "RFC 8415 s7.2: clients listen on UDP 546, servers and relay agents on UDP 547 (IANA now cites RFC 9915, the 8415 successor).",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "dhcpv6-bulk-leasequery",
+  "protocol_name": "DHCPv6 Bulk Leasequery",
+  "category": "addressing",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 547
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "Bulk Leasequery over TCP to a DHCPv6 server.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc5460",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=547",
+  "confidence": "high",
+  "notes": "RFC 5460: client opens a TCP connection to the server's DHCPv6 port 547. tcp/546 is unused.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "tftp",
+  "protocol_name": "TFTP",
+  "category": "file-transfer",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 69
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "Trivial File Transfer Protocol (boot images, network device configs).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc1350",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=69",
+  "confidence": "high",
+  "notes": "RFC 1350: runs over UDP only. Only the initial request goes to udp/69.",
+  "range_required": true,
+  "narrowing": "Server answers from a NEW randomly chosen port (TID) and the transfer continues between the two ephemeral ports. Stateful firewalls need a TFTP helper (nf_conntrack_tftp); otherwise allow the server's data range. tftpd-hpa can pin it with -R/--port-range min:max (e.g. 50000:50100). VEN helper support is unverified - test in lab.",
+  "import_policy": "import",
+  "do_not_import": false,
+  "dynamic_range": [
+   {
+    "proto": "udp",
+    "from": 1,
+    "to": 65535,
+    "basis": "unpinned (server-chosen TID)",
+    "pin_option": "tftpd-hpa -R/--port-range min:max",
+    "pin_source": "https://manpages.debian.org/testing/tftpd-hpa/in.tftpd.8.en.html"
+   }
+  ],
+  "range_why": "RFC 1350: server replies from a randomly chosen TID (port) for the transfer",
+  "pinnable": "yes (tftpd-hpa --port-range)"
+ },
+ {
+  "id": "pxe-proxydhcp",
+  "protocol_name": "PXE ProxyDHCP / Boot Service Discovery",
+  "category": "addressing",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 4011
+   }
+  ],
+  "iana_registered": "tcp,udp (altserviceboot)",
+  "used_on_wire": "udp",
+  "description_en": "PXE ProxyDHCP and boot-server discovery requests.",
+  "source_url": "http://docs.smoe.org/misc/pxe-2.1-spec.pdf",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=4011",
+  "confidence": "high",
+  "notes": "Intel PXE 2.1 spec s2.2.3: ProxyDHCP listens on UDP 4011 because it cannot share 67 with DHCP. A full PXE boot also needs dhcpv4 (67/68) and tftp (69 + data range) or HTTP. IANA name is 'altserviceboot'.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "snmp",
+  "protocol_name": "SNMP (polling)",
+  "category": "management",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 161
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "SNMP get/set to agents.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc3417",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=161",
+  "confidence": "high",
+  "notes": "RFC 3417: command responders listen on UDP 161. RFC 3430 SNMP-over-TCP is Experimental and rarely implemented.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "snmp-trap",
+  "protocol_name": "SNMP traps/informs",
+  "category": "management",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 162
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "SNMP notifications sent from agents to a manager.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc3417",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=162",
+  "confidence": "high",
+  "notes": "RFC 3417: notification receivers listen on UDP 162. Direction is reversed versus polling: the MANAGER is the provider of udp/162, agents are consumers. Agent source port is ephemeral, but destination is fixed, so no range needed.",
+  "range_required": false,
+  "narrowing": "No range needed: fixed destination udp/162 on the manager; agent source port is ephemeral and irrelevant to destination-port rules.",
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "snmp-tls",
+  "protocol_name": "SNMP over TLS/DTLS",
+  "category": "management",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 10161
+   },
+   {
+    "proto": "udp",
+    "port": 10161
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp,udp",
+  "description_en": "SNMPv3 with TLS (tcp) or DTLS (udp) transport.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc6353",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=10161",
+  "confidence": "high",
+  "notes": "RFC 6353 assigns snmptls 10161/tcp and snmpdtls 10161/udp; traps on 10162 (see snmp-tls-trap). Low adoption.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "snmp-tls-trap",
+  "protocol_name": "SNMP traps over TLS/DTLS",
+  "category": "management",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 10162
+   },
+   {
+    "proto": "udp",
+    "port": 10162
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp,udp",
+  "description_en": "SNMP notifications over TLS/DTLS.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc6353",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=10162",
+  "confidence": "high",
+  "notes": "RFC 6353: snmptls-trap 10162/tcp, snmpdtls-trap 10162/udp.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "syslog-udp",
+  "protocol_name": "Syslog (UDP)",
+  "category": "logging",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 514
+   }
+  ],
+  "iana_registered": "udp (tcp/514 is 'shell')",
+  "used_on_wire": "udp",
+  "description_en": "Classic syslog over UDP.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc5426",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=514",
+  "confidence": "high",
+  "notes": "RFC 5426: receivers listen on UDP 514. IANA registers only udp/514 for syslog; tcp/514 belongs to rsh.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "syslog-tcp",
+  "protocol_name": "Syslog over plain TCP (convention)",
+  "category": "logging",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 514
+   }
+  ],
+  "iana_registered": "none (tcp/514 = rsh 'shell')",
+  "used_on_wire": "tcp",
+  "description_en": "Non-standard but common plain-TCP syslog (rsyslog imtcp, syslog-ng).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc6587",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=514",
+  "confidence": "medium",
+  "notes": "RFC 6587 (Category: Historic): 'there is no consistent TCP port assigned ... The most frequently observed port for this has been TCP/514, which is actually assigned to the Shell protocol.' Collides with rsh in a port-only firewall - a rule for this service also permits rsh. Port is user-configurable; confirm per site.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "syslog-tls",
+  "protocol_name": "Syslog over TLS",
+  "category": "logging",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 6514
+   }
+  ],
+  "iana_registered": "tcp,udp,dccp",
+  "used_on_wire": "tcp",
+  "description_en": "Syslog transported over TLS.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc5425",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=6514",
+  "confidence": "high",
+  "notes": "RFC 5425: TCP 6514. IANA udp/dccp 6514 is syslog over DTLS (RFC 6012), rarely deployed - add udp/6514 only if DTLS syslog is in use.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "syslog-reliable-beep",
+  "protocol_name": "Reliable Syslog (BEEP, RFC 3195)",
+  "category": "logging",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 601
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "Legacy reliable syslog over BEEP.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc3195",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=601",
+  "confidence": "low",
+  "notes": "IANA syslog-conn 601 references RFC 3195 (BEEP, a TCP protocol). Almost no current deployments; include only on demand.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "syslog-relp",
+  "protocol_name": "RELP (rsyslog Reliable Event Logging)",
+  "category": "logging",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2514
+   }
+  ],
+  "iana_registered": "none (2514 = facsys-ntp)",
+  "used_on_wire": "tcp",
+  "description_en": "rsyslog RELP reliable log forwarding.",
+  "source_url": "https://docs.rsyslog.com/doc/configuration/modules/imrelp.html",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=2514",
+  "confidence": "low",
+  "notes": "RELP has no assigned port and no default: imrelp 'port' is required. 2514 is only the value used in rsyslog's examples; IANA 2514 is 'facsys-ntp'. Confirm the actual port per site.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "netflow",
+  "protocol_name": "NetFlow export (v5/v9)",
+  "category": "flow-telemetry",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 2055
+   }
+  ],
+  "iana_registered": "none (2055 = iop)",
+  "used_on_wire": "udp",
+  "description_en": "Cisco NetFlow export to a collector.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc3954",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=2055",
+  "confidence": "low",
+  "notes": "RFC 3954 (v9): export is encapsulated in UDP and assigns no port. 2055 is a collector convention (e.g. LogicMonitor default netflow.ports=2055). IANA 2055 is 'iop'. Confirm collector port.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "ipfix",
+  "protocol_name": "IPFIX",
+  "category": "flow-telemetry",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 4739
+   },
+   {
+    "proto": "tcp",
+    "port": 4739
+   }
+  ],
+  "iana_registered": "tcp,udp,sctp",
+  "used_on_wire": "udp,tcp,sctp",
+  "description_en": "IP Flow Information Export to collectors.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc7011",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=4739",
+  "confidence": "high",
+  "notes": "RFC 7011: collectors listen on SCTP, TCP and/or UDP 4739; TLS/DTLS on 4740 (ipfixs). SCTP (IP proto 132) omitted here; add if used.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "sflow",
+  "protocol_name": "sFlow",
+  "category": "flow-telemetry",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 6343
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "sFlow packet-sampling datagrams to a collector.",
+  "source_url": "https://sflow.org/sflow_version_5.txt",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=6343",
+  "confidence": "high",
+  "notes": "sFlow v5 spec: samples are sent as UDP; assigned/default port 6343. IANA tcp/6343 unused.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "radius-auth",
+  "protocol_name": "RADIUS authentication",
+  "category": "aaa",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 1812
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "RADIUS access requests.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc2865",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=1812",
+  "confidence": "high",
+  "notes": "RFC 2865: UDP 1812. RADIUS/TCP (RFC 6613) is Experimental and MUST NOT be used without TLS in practice.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "radius-acct",
+  "protocol_name": "RADIUS accounting",
+  "category": "aaa",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 1813
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "RADIUS accounting records.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc2866",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=1813",
+  "confidence": "high",
+  "notes": "RFC 2866: UDP 1813.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "radius-legacy",
+  "protocol_name": "RADIUS legacy ports",
+  "category": "aaa",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 1645
+   },
+   {
+    "proto": "udp",
+    "port": 1646
+   }
+  ],
+  "iana_registered": "none (1645=sightline, 1646=sa-msg-port)",
+  "used_on_wire": "udp",
+  "description_en": "Pre-standard RADIUS auth (1645) and accounting (1646) still defaulted by some Cisco gear.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc2865",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=1645",
+  "confidence": "high",
+  "notes": "RFC 2865: 'Early deployment of RADIUS was done using UDP port number 1645, which conflicts with the datametrics service'. IANA now assigns 1645/1646 to other services.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "radius-coa",
+  "protocol_name": "RADIUS Dynamic Authorization (CoA/Disconnect)",
+  "category": "aaa",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 3799
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "Change-of-Authorization and Disconnect messages sent TO the NAS.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc5176",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=3799",
+  "confidence": "high",
+  "notes": "RFC 5176: UDP 3799 on the NAS. Direction: the RADIUS server is the consumer, the NAS (switch/WLC/VPN) is the provider.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "radsec",
+  "protocol_name": "RadSec (RADIUS over TLS)",
+  "category": "aaa",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2083
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "RADIUS over TLS.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc6614",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=2083",
+  "confidence": "high",
+  "notes": "RFC 6614: default destination TCP/2083. RADIUS over DTLS uses udp/2083 (RFC 7360) - add only if DTLS is used.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "radius-dtls",
+  "protocol_name": "RADIUS over DTLS",
+  "category": "aaa",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 2083
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "RADIUS over DTLS.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc7360",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=2083",
+  "confidence": "high",
+  "notes": "RFC 7360: default destination UDP/2083.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "tacacs-plus",
+  "protocol_name": "TACACS+",
+  "category": "aaa",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 49
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "Device administration AAA.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc8907",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=49",
+  "confidence": "high",
+  "notes": "RFC 8907: 'TACACS+ uses TCP for its transport. TCP Server port 49'. IANA udp/49 was for original UDP TACACS (obsolete).",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "tacacs-plus-tls",
+  "protocol_name": "TACACS+ over TLS",
+  "category": "aaa",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 300
+   }
+  ],
+  "iana_registered": "tcp (udp reserved)",
+  "used_on_wire": "tcp",
+  "description_en": "TACACS+ secured with TLS 1.3.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc9887",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=300",
+  "confidence": "high",
+  "notes": "RFC 9887 assigns tcp/300 (tacacss). New; check device support.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "ldap",
+  "protocol_name": "LDAP",
+  "category": "directory",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 389
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "Lightweight Directory Access Protocol (incl. StartTLS).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc4511",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=389",
+  "confidence": "high",
+  "notes": "RFC 4511 defines LDAP over TCP. udp/389 is CLDAP - see 'cldap'.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "cldap",
+  "protocol_name": "Connectionless LDAP (CLDAP)",
+  "category": "directory",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 389
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "UDP LDAP used by Active Directory DC locator ('LDAP ping').",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc1798",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=389",
+  "confidence": "medium",
+  "notes": "RFC 1798: CLDAP over UDP port 389. Microsoft RDS port doc lists 'UDP and TCP 389' for LDAP. Needed for AD domain members to locate DCs.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "ldaps",
+  "protocol_name": "LDAPS (LDAP over TLS)",
+  "category": "directory",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 636
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "LDAP with implicit TLS.",
+  "source_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=ldaps",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=636",
+  "confidence": "medium",
+  "notes": "IANA ldaps 636 (tcp,udp); there is no LDAP-over-DTLS, so only TCP is used. Implicit TLS on 636 is de-facto (no standards-track RFC defines it).",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "kerberos",
+  "protocol_name": "Kerberos KDC",
+  "category": "authentication",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 88
+   },
+   {
+    "proto": "tcp",
+    "port": 88
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp,udp",
+  "description_en": "Kerberos v5 ticket requests to the KDC.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc4120",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=88",
+  "confidence": "high",
+  "notes": "RFC 4120 s7.2: KDCs MUST accept UDP and TCP requests on port 88; large tickets (PAC) force TCP.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "kpasswd",
+  "protocol_name": "Kerberos password change (kpasswd)",
+  "category": "authentication",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 464
+   },
+   {
+    "proto": "tcp",
+    "port": 464
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp,udp",
+  "description_en": "Kerberos set/change password protocol.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc3244",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=464",
+  "confidence": "high",
+  "notes": "RFC 3244: service accepts requests on UDP 464 and TCP 464. This is NOT the Kerberos v5 KDC port.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "kerberos-adm",
+  "protocol_name": "Kerberos kadmin (MIT)",
+  "category": "authentication",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 749
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "MIT Kerberos administration server (kadmind RPC).",
+  "source_url": "https://web.mit.edu/kerberos/krb5-current/doc/admin/conf_files/kdc_conf.html",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=749",
+  "confidence": "high",
+  "notes": "MIT docs: standard kadmin port 749; SRV record is _kerberos-adm._tcp. Not used by Active Directory.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "kerberos-iv",
+  "protocol_name": "Kerberos v4",
+  "category": "authentication",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 750
+   }
+  ],
+  "iana_registered": "udp (tcp/750 = rfile)",
+  "used_on_wire": "udp",
+  "description_en": "Legacy Kerberos version 4 KDC.",
+  "source_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=kerberos-iv",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=750",
+  "confidence": "low",
+  "notes": "IANA registers kerberos-iv on udp/750 only. Kerberos v4 is obsolete; include only for legacy MIT/Heimdal sites.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "klogin-kshell",
+  "protocol_name": "Kerberized rlogin/rsh (klogin, kshell)",
+  "category": "remote-access",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 543
+   },
+   {
+    "proto": "tcp",
+    "port": 544
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "Kerberos-authenticated BSD rlogin (543) and rsh (544).",
+  "source_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=klogin",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=543",
+  "confidence": "medium",
+  "notes": "IANA klogin 543 / kshell 544 (tcp,udp). They are Kerberized variants of the TCP-only r-commands (RFC 1282), so only TCP is used. Obsolete/insecure.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "ssh",
+  "protocol_name": "SSH",
+  "category": "remote-access",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 22
+   }
+  ],
+  "iana_registered": "tcp,udp,sctp",
+  "used_on_wire": "tcp",
+  "description_en": "Secure Shell (also carries SCP and SFTP).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc4253",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=22",
+  "confidence": "high",
+  "notes": "RFC 4253 s4.1: server listens on TCP port 22. IANA also lists udp/sctp, unused.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "sftp-over-ssh",
+  "protocol_name": "SFTP (SSH File Transfer Protocol)",
+  "category": "file-transfer",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 22
+   }
+  ],
+  "iana_registered": "tcp,udp,sctp (as ssh)",
+  "used_on_wire": "tcp",
+  "description_en": "File transfer as an SSH subsystem.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc4253",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=22",
+  "confidence": "high",
+  "notes": "SFTP is an SSH subsystem and uses the SSH connection on tcp/22. It is NOT IANA port 115 (see 'sftp-rfc913').",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "sftp-rfc913",
+  "protocol_name": "Simple File Transfer Protocol (RFC 913)",
+  "category": "file-transfer",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 115
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "1984 Simple File Transfer Protocol (historic, unrelated to SSH SFTP).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc913",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=115",
+  "confidence": "high",
+  "notes": "RFC 913: 'SFTP uses only one TCP connection ... SFTP port (115 decimal)'. Practically extinct; do not use as the SFTP service.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "telnet",
+  "protocol_name": "Telnet",
+  "category": "remote-access",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 23
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "Unencrypted remote terminal.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc854",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=23",
+  "confidence": "high",
+  "notes": "RFC 854: 'A TELNET connection is a Transmission Control Protocol (TCP) connection'.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "rexec",
+  "protocol_name": "rexec",
+  "category": "remote-access",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 512
+   }
+  ],
+  "iana_registered": "tcp (udp/512 = biff/comsat)",
+  "used_on_wire": "tcp",
+  "description_en": "BSD remote execution with password.",
+  "source_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=exec",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=512",
+  "confidence": "medium",
+  "notes": "IANA exec 512/tcp only; udp/512 is biff.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "rlogin",
+  "protocol_name": "rlogin",
+  "category": "remote-access",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 513
+   }
+  ],
+  "iana_registered": "tcp (udp/513 = who)",
+  "used_on_wire": "tcp",
+  "description_en": "BSD remote login.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc1282",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=513",
+  "confidence": "high",
+  "notes": "RFC 1282: 'requires the use of the TCP. The contact port is 513'. udp/513 is rwho.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "rsh",
+  "protocol_name": "rsh (shell)",
+  "category": "remote-access",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 514
+   }
+  ],
+  "iana_registered": "tcp (udp/514 = syslog)",
+  "used_on_wire": "tcp",
+  "description_en": "BSD remote shell.",
+  "source_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=shell",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=514",
+  "confidence": "medium",
+  "notes": "IANA shell 514/tcp. Same port as the plain-TCP syslog convention.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "rdp",
+  "protocol_name": "Remote Desktop Protocol",
+  "category": "remote-access",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 3389
+   },
+   {
+    "proto": "udp",
+    "port": 3389
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp,udp",
+  "description_en": "Windows Remote Desktop.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/remote/ports-used-by-rds",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=3389",
+  "confidence": "high",
+  "notes": "Microsoft: 'TCP and UDP 3389: Standard RDP port'. UDP is the MS-RDPEUDP transport extension (falls back to TCP if blocked).",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "vnc",
+  "protocol_name": "VNC / RFB",
+  "category": "remote-access",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5900,
+    "to_port": 5903
+   }
+  ],
+  "iana_registered": "tcp,udp (5900 only)",
+  "used_on_wire": "tcp",
+  "description_en": "Remote Framebuffer protocol, displays :0-:3.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc6143",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=5900",
+  "confidence": "high",
+  "notes": "RFC 6143: client contacts the server on TCP 5900; server N typically listens on 5900+N; only 5900 is IANA-assigned (5901-5902 unassigned, 5903 = ff-ice). firewalld 'vnc-server' covers 5900-5903.",
+  "range_required": true,
+  "narrowing": "Range exists only because each display gets its own port. Pin per host: one display -> tcp/5900 or 5901; TigerVNC -rfbport sets an explicit port.",
+  "import_policy": "import",
+  "do_not_import": false,
+  "dynamic_range": [
+   {
+    "proto": "tcp",
+    "from": 5900,
+    "to": 5903,
+    "basis": "firewalld vnc-server convention (displays :0-:3)",
+    "pin_option": "one display per host / Xvnc -rfbport",
+    "pin_source": "https://www.rfc-editor.org/rfc/rfc6143"
+   }
+  ],
+  "range_why": "RFC 6143: server N listens on 5900+N (one port per display)",
+  "pinnable": "yes (-rfbport/display)"
+ },
+ {
+  "id": "vnc-http",
+  "protocol_name": "VNC Java/HTTP viewer",
+  "category": "remote-access",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5800
+   }
+  ],
+  "iana_registered": "none (5799-5812 unassigned)",
+  "used_on_wire": "tcp",
+  "description_en": "Legacy web listener that serves a Java VNC viewer.",
+  "source_url": "https://uvnc.com/docs/ultravnc-server/49-ultravnc-server-configuration.html",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=5800",
+  "confidence": "medium",
+  "notes": "UltraVNC/TightVNC default JavaViewer HTTP port 5800 (display+5800). Not RFB. Historical; omit unless needed.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "ftp-control",
+  "protocol_name": "FTP control (and explicit FTPS)",
+  "category": "file-transfer",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 21
+   }
+  ],
+  "iana_registered": "tcp,udp,sctp",
+  "used_on_wire": "tcp",
+  "description_en": "FTP command channel; explicit FTPS (AUTH TLS) also uses 21.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc959",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=21",
+  "confidence": "high",
+  "notes": "RFC 959 assigns port 21 (L). Data connections are separate - see ftp-data-passive / ftp-data-active. Explicit FTPS per RFC 4217 starts on 21.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "ftp-data-passive",
+  "protocol_name": "FTP passive data range",
+  "category": "file-transfer",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 1024,
+    "to_port": 65535
+   }
+  ],
+  "iana_registered": "n/a (server-chosen)",
+  "used_on_wire": "tcp",
+  "description_en": "Passive-mode data connections from client to a server-chosen port.",
+  "source_url": "https://linux.die.net/man/5/vsftpd.conf",
+  "iana_url": null,
+  "confidence": "high",
+  "notes": "Worst case shown (unpinned). Client connects to the port the server announces in the 227/229 PASV/EPSV reply.",
+  "range_required": true,
+  "narrowing": "Pin on the server and use exactly that range: vsftpd pasv_min_port/pasv_max_port (default 0 = any port; RHEL docs: min not below 1024), e.g. 30000-31000 (~1 port per concurrent transfer). Other FTP servers have equivalent settings (not verified here). With FTPS (TLS) a firewall helper cannot read the PASV reply, so the pinned range MUST be opened explicitly. Whether the VEN tracks FTP via a conntrack helper is unverified - do not rely on it.",
+  "range_why": "RFC 959/2428: PASV/EPSV makes the server listen on a dynamic port per transfer",
+  "import_policy": "import-after-pin",
+  "do_not_import": false,
+  "dynamic_range": [
+   {
+    "proto": "tcp",
+    "from": 1024,
+    "to": 65535,
+    "basis": "unpinned worst case",
+    "pin_option": "vsftpd pasv_min_port/pasv_max_port",
+    "pin_source": "https://linux.die.net/man/5/vsftpd.conf"
+   }
+  ],
+  "pinnable": "yes (server config)"
+ },
+ {
+  "id": "ftp-data-active",
+  "protocol_name": "FTP active data (port 20)",
+  "category": "file-transfer",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 1024,
+    "to_port": 65535
+   }
+  ],
+  "iana_registered": "tcp,udp,sctp (ftp-data 20)",
+  "used_on_wire": "tcp",
+  "description_en": "Active-mode data connections from server source port 20 to a client-chosen port.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc959",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=20",
+  "confidence": "high",
+  "notes": "RFC 959: default server data port is L-1 = 20, used as the SOURCE port; the destination is the port the client sent in PORT/EPRT. A destination-port service of tcp/20 does not match this traffic. In Illumio terms the FTP CLIENT is the provider (inbound from the server) on its ephemeral range.",
+  "range_required": true,
+  "narrowing": "Client-side range cannot be pinned for most clients (follows client OS ephemeral range, Linux 32768-60999 / Windows 49152-65535). Prefer passive mode and do not template active FTP.",
+  "range_why": "RFC 959 PORT command: client announces an arbitrary listening port",
+  "import_policy": "do-not-import",
+  "do_not_import": true,
+  "dynamic_range": [
+   {
+    "proto": "tcp",
+    "from": 1024,
+    "to": 65535,
+    "basis": "client ephemeral (not pinnable)",
+    "pin_option": null,
+    "pin_source": "https://www.rfc-editor.org/rfc/rfc959"
+   }
+  ],
+  "pinnable": "no (client-side)"
+ },
+ {
+  "id": "ftps-implicit",
+  "protocol_name": "FTPS implicit TLS",
+  "category": "file-transfer",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 990
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "FTP over implicit TLS control channel (990).",
+  "source_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=ftps",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=990",
+  "confidence": "medium",
+  "notes": "IANA ftps 990 / ftps-data 989 (tcp,udp); no RFC standardises implicit FTPS (RFC 4217 covers explicit AUTH TLS on 21). UDP never used. ftps-data 989 is the server SOURCE port of active-mode data (like ftp-data 20), so it is not a destination-port service. Passive data needs the pinned pasv range (see ftp-data-passive).",
+  "range_required": true,
+  "narrowing": "Pair with the pinned passive range; TLS hides PASV from any helper.",
+  "import_policy": "import",
+  "do_not_import": false,
+  "dynamic_range": [
+   {
+    "proto": "tcp",
+    "from": 1024,
+    "to": 65535,
+    "basis": "unpinned passive data worst case",
+    "pin_option": "vsftpd pasv_min_port/pasv_max_port",
+    "pin_source": "https://linux.die.net/man/5/vsftpd.conf"
+   }
+  ],
+  "range_why": "passive data ports are server-chosen per transfer (as FTP)",
+  "pinnable": "yes (server pasv config)"
+ },
+ {
+  "id": "smtp",
+  "protocol_name": "SMTP",
+  "category": "mail",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 25
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "Server-to-server mail relay.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc5321",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=25",
+  "confidence": "high",
+  "notes": "RFC 5321 Appendix A: SMTP over TCP port 25. udp/25 unused.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "smtp-submission",
+  "protocol_name": "SMTP Submission",
+  "category": "mail",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 587
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "Client mail submission (STARTTLS).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc6409",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=587",
+  "confidence": "high",
+  "notes": "RFC 6409: port 587 over TCP.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "smtps-submissions",
+  "protocol_name": "SMTP Submission over implicit TLS",
+  "category": "mail",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 465
+   }
+  ],
+  "iana_registered": "tcp (udp/465 = igmpv3lite)",
+  "used_on_wire": "tcp",
+  "description_en": "Client mail submission over implicit TLS.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc8314",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=465",
+  "confidence": "high",
+  "notes": "RFC 8314: Implicit TLS submission on port 465.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "pop3",
+  "protocol_name": "POP3",
+  "category": "mail",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 110
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "Post Office Protocol v3.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc1939",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=110",
+  "confidence": "high",
+  "notes": "RFC 1939: 'TCP port 110'.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "pop3s",
+  "protocol_name": "POP3S",
+  "category": "mail",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 995
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "POP3 over implicit TLS.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc8314",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=995",
+  "confidence": "high",
+  "notes": "RFC 8314: implicit TLS on port 995.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "imap",
+  "protocol_name": "IMAP",
+  "category": "mail",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 143
+   }
+  ],
+  "iana_registered": "tcp (udp reserved)",
+  "used_on_wire": "tcp",
+  "description_en": "Internet Message Access Protocol.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc9051",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=143",
+  "confidence": "high",
+  "notes": "RFC 9051: port 143 (cleartext/STARTTLS).",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "imaps",
+  "protocol_name": "IMAPS",
+  "category": "mail",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 993
+   }
+  ],
+  "iana_registered": "tcp (udp reserved)",
+  "used_on_wire": "tcp",
+  "description_en": "IMAP over implicit TLS.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc9051",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=993",
+  "confidence": "high",
+  "notes": "RFC 9051 / RFC 8314: implicit TLS port 993.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "http",
+  "protocol_name": "HTTP",
+  "category": "web",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 80
+   }
+  ],
+  "iana_registered": "tcp,udp,sctp",
+  "used_on_wire": "tcp",
+  "description_en": "Hypertext Transfer Protocol.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc9110",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=80",
+  "confidence": "high",
+  "notes": "RFC 9110 s4.2.1: http URI default TCP port 80. udp/80 is not used by any HTTP version.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "https",
+  "protocol_name": "HTTPS",
+  "category": "web",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "iana_registered": "tcp,udp,sctp",
+  "used_on_wire": "tcp",
+  "description_en": "HTTP over TLS (HTTP/1.1, HTTP/2).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc9110",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=443",
+  "confidence": "high",
+  "notes": "RFC 9110 s4.2.2: https default TCP port 443.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "http3-quic",
+  "protocol_name": "HTTP/3 (QUIC)",
+  "category": "web",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 443
+   }
+  ],
+  "iana_registered": "tcp,udp (https)",
+  "used_on_wire": "udp",
+  "description_en": "HTTP/3 over QUIC; also used by SMB over QUIC.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc9114",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=443",
+  "confidence": "high",
+  "notes": "RFC 9114: HTTP/3 runs over QUIC/UDP; servers MAY use any UDP port (advertised via Alt-Svc) but 443 is normal. Microsoft: SMB over QUIC uses UDP 443. Block it and clients fall back to TCP.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "http-alt-8080",
+  "protocol_name": "HTTP alternate 8080",
+  "category": "web",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8080
+   }
+  ],
+  "iana_registered": "tcp,udp (http-alt)",
+  "used_on_wire": "tcp",
+  "description_en": "Common alternate HTTP / proxy / app-server port.",
+  "source_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=8080",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=8080",
+  "confidence": "low",
+  "notes": "IANA http-alt 8080 (tcp,udp); usage is convention only (Tomcat, proxies, cAdvisor). UDP unused.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "http-alt-8000",
+  "protocol_name": "HTTP alternate 8000",
+  "category": "web",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8000
+   }
+  ],
+  "iana_registered": "none (8000 = irdmi)",
+  "used_on_wire": "tcp",
+  "description_en": "Common development/app HTTP port.",
+  "source_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=8000",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=8000",
+  "confidence": "low",
+  "notes": "Convention only; IANA 8000 is 'irdmi'.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "http-alt-8008",
+  "protocol_name": "HTTP alternate 8008",
+  "category": "web",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8008
+   }
+  ],
+  "iana_registered": "tcp,udp (http-alt)",
+  "used_on_wire": "tcp",
+  "description_en": "Alternate HTTP port.",
+  "source_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=8008",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=8008",
+  "confidence": "low",
+  "notes": "IANA http-alt 8008; convention only.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "https-alt-8443",
+  "protocol_name": "HTTPS alternate 8443",
+  "category": "web",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8443
+   }
+  ],
+  "iana_registered": "none (8443 = pcsync-https)",
+  "used_on_wire": "tcp",
+  "description_en": "Common alternate HTTPS port (application servers, appliances).",
+  "source_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=8443",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=8443",
+  "confidence": "low",
+  "notes": "Convention only; IANA 8443 is 'pcsync-https'.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "http-alt-8888",
+  "protocol_name": "HTTP alternate 8888",
+  "category": "web",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8888
+   }
+  ],
+  "iana_registered": "none (ddi-tcp-1)",
+  "used_on_wire": "tcp",
+  "description_en": "Common alternate HTTP port (Jupyter etc.).",
+  "source_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=8888",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=8888",
+  "confidence": "low",
+  "notes": "Convention only; IANA 8888 is ddi-tcp-1/ddi-udp-1.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "squid-proxy",
+  "protocol_name": "Squid web proxy",
+  "category": "web-proxy",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 3128
+   }
+  ],
+  "iana_registered": "none (3128 = ndl-aas)",
+  "used_on_wire": "tcp",
+  "description_en": "Forward HTTP proxy (Squid default).",
+  "source_url": "https://www.squid-cache.org/Doc/config/http_port/",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=3128",
+  "confidence": "high",
+  "notes": "Squid docs: 'Squid normally listens to port 3128' (http_port 3128). IANA 3128 is 'ndl-aas'. Many proxies use 8080 instead.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "socks",
+  "protocol_name": "SOCKS proxy",
+  "category": "web-proxy",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 1080
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "SOCKS v4/v5 proxy.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc1928",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=1080",
+  "confidence": "high",
+  "notes": "RFC 1928: 'conventionally located on TCP port 1080'. SOCKS5 UDP ASSOCIATE relays UDP on server-chosen ports (dynamic), rarely used.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "nfs",
+  "protocol_name": "NFS (v2/v3/v4 main port)",
+  "category": "file-sharing",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2049
+   },
+   {
+    "proto": "udp",
+    "port": 2049
+   }
+  ],
+  "iana_registered": "tcp,udp,sctp",
+  "used_on_wire": "tcp,udp",
+  "description_en": "NFS server port.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc1813",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=2049",
+  "confidence": "high",
+  "notes": "RFC 1813: NFSv3 'normally supported over the TCP and UDP protocols ... port 2049'. UDP only matters for NFSv2/v3 over UDP.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "nfsv4",
+  "protocol_name": "NFSv4 (only)",
+  "category": "file-sharing",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2049
+   }
+  ],
+  "iana_registered": "tcp,udp,sctp",
+  "used_on_wire": "tcp",
+  "description_en": "NFSv4.x - single port, no rpcbind/mountd/lockd needed.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc7530",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=2049",
+  "confidence": "high",
+  "notes": "RFC 7530: NFSv4 MUST support TCP and requires a congestion-controlled transport (TCP/SCTP); server SHOULD use 2049. No auxiliary RPC services. Preferred for templates.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "rpcbind",
+  "protocol_name": "rpcbind / portmapper (SunRPC)",
+  "category": "rpc",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 111
+   },
+   {
+    "proto": "udp",
+    "port": 111
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp,udp",
+  "description_en": "ONC RPC program-to-port mapper.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc1833",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=111",
+  "confidence": "high",
+  "notes": "RFC 1833: rpcbind on port 111 over TCP and UDP. Every other ONC RPC program (mountd, statd, lockd, rquotad, NIS ypserv, etc.) registers a dynamic port here unless pinned.",
+  "range_required": true,
+  "narrowing": "rpcbind itself is fixed; the programs it maps are dynamic. Pin each daemon (see nfsv3-aux) or move to NFSv4 to avoid ranges.",
+  "import_policy": "import",
+  "do_not_import": false,
+  "dynamic_range": [
+   {
+    "proto": "tcp/udp",
+    "from": 1,
+    "to": 65535,
+    "basis": "unpinned RPC programs (rpcbind-assigned)",
+    "pin_option": "per-daemon port options (see nfsv3-aux)",
+    "pin_source": "https://man7.org/linux/man-pages/man5/nfs.conf.5.html"
+   }
+  ],
+  "range_why": "RFC 1833: ONC RPC programs register dynamic ports with rpcbind",
+  "pinnable": "per program"
+ },
+ {
+  "id": "nfsv3-aux",
+  "protocol_name": "NFSv3 auxiliary RPC services (mountd, statd, lockd, rquotad)",
+  "category": "file-sharing",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 20048
+   },
+   {
+    "proto": "udp",
+    "port": 20048
+   },
+   {
+    "proto": "tcp",
+    "port": 662
+   },
+   {
+    "proto": "udp",
+    "port": 662
+   },
+   {
+    "proto": "tcp",
+    "port": 32803
+   },
+   {
+    "proto": "udp",
+    "port": 32769
+   },
+   {
+    "proto": "tcp",
+    "port": 875
+   },
+   {
+    "proto": "udp",
+    "port": 875
+   }
+  ],
+  "iana_registered": "mountd 20048 tcp,udp; others unassigned for this use (662=pftp)",
+  "used_on_wire": "tcp,udp",
+  "description_en": "Mount, status-monitor (NSM), lock-manager (NLM) and quota RPC daemons used by NFSv2/v3.",
+  "source_url": "https://man7.org/linux/man-pages/man5/nfs.conf.5.html",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=20048",
+  "confidence": "medium",
+  "notes": "Ports listed are the Red Hat KB example pins (mountd 892 in older RHEL; 20048 is the IANA/Fedora default for mountd), statd 662, lockd tcp 32803/udp 32769, rquotad 875. They are ONLY valid after pinning; unpinned daemons take random ports registered with rpcbind.",
+  "range_required": true,
+  "narrowing": "Pin in /etc/nfs.conf: [mountd] port=20048, [statd] port=662 (outgoing-port optional), [lockd] port=32803 udp-port=32769; rquotad is not among nfs.conf's documented sections (nfsd, mountd, statd, lockd) - pin via the distro's rquotad option (unverified). Then use these exact ports. Unpinned = whole dynamic range, not templatable.",
+  "range_why": "NFSv3 MOUNT/NLM/NSM are separate ONC RPC programs whose ports are assigned dynamically and discovered via rpcbind (RFC 1813/1833)",
+  "import_policy": "import-after-pin",
+  "do_not_import": false,
+  "dynamic_range": [
+   {
+    "proto": "tcp/udp",
+    "from": null,
+    "to": null,
+    "basis": "example pins (Red Hat KB values); unpinned = dynamic",
+    "pin_option": "/etc/nfs.conf [mountd] port, [statd] port, [lockd] port/udp-port",
+    "pin_source": "https://man7.org/linux/man-pages/man5/nfs.conf.5.html"
+   }
+  ],
+  "pinnable": "yes (/etc/nfs.conf)"
+ },
+ {
+  "id": "smb",
+  "protocol_name": "SMB / CIFS (direct-hosted)",
+  "category": "file-sharing",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 445
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "Windows file/print sharing, named pipes, AD.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=445",
+  "confidence": "high",
+  "notes": "Microsoft: SMB TCP 445; SMB2+ requires TCP 445 (NetBIOS 137-139 optional/legacy). udp/445 unused. SMB over QUIC uses udp/443 (see http3-quic).",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "iscsi",
+  "protocol_name": "iSCSI",
+  "category": "storage",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 3260
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "iSCSI initiator to target.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc7143",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=3260",
+  "confidence": "high",
+  "notes": "RFC 7143: default iSCSI port 3260 (TCP); 860 is the IANA system port, 'MUST NOT' be the default. udp unused.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "iscsi-system",
+  "protocol_name": "iSCSI system port",
+  "category": "storage",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 860
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "Alternate IANA system port for iSCSI.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc7143",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=860",
+  "confidence": "high",
+  "notes": "RFC 7143: implementations needing a system port may use 860; rare.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "ipp",
+  "protocol_name": "IPP / IPPS (CUPS)",
+  "category": "printing",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 631
+   }
+  ],
+  "iana_registered": "tcp,udp (ipp), tcp (ipps)",
+  "used_on_wire": "tcp",
+  "description_en": "Internet Printing Protocol over HTTP(S).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc8010",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=631",
+  "confidence": "high",
+  "notes": "RFC 8010: client opens a TCP connection to port 631 (ipps uses the same port). IANA udp/631 is not used by IPP.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "lpd",
+  "protocol_name": "LPD / LPR",
+  "category": "printing",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 515
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "Line Printer Daemon protocol.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc1179",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=515",
+  "confidence": "high",
+  "notes": "RFC 1179: 'LPR is a TCP-based protocol ... daemon listens is 515'; source port must be 721-731 (client side, irrelevant for destination-port services).",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "raw-printing-9100",
+  "protocol_name": "Raw printing (JetDirect / PDL datastream)",
+  "category": "printing",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9100
+   }
+  ],
+  "iana_registered": "tcp,udp (pdl-datastream)",
+  "used_on_wire": "tcp",
+  "description_en": "Raw print job stream to network printers.",
+  "source_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=9100",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=9100",
+  "confidence": "medium",
+  "notes": "IANA pdl-datastream/hp-pdl-datastr 9100. COLLISION: Prometheus node_exporter listens on HTTP 9100 by default (github.com/prometheus/node_exporter README). A 'print' service on 9100 also permits metrics scraping and vice versa - name/scope accordingly.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "stun-turn",
+  "protocol_name": "STUN / TURN",
+  "category": "nat-traversal",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 3478
+   },
+   {
+    "proto": "tcp",
+    "port": 3478
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp,tcp",
+  "description_en": "STUN binding and TURN allocation requests.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc8489",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=3478",
+  "confidence": "high",
+  "notes": "RFC 8489: default STUN port 3478 for both TCP and UDP; TURN (RFC 8656) shares it.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "stuns-turns",
+  "protocol_name": "STUN/TURN over TLS/DTLS",
+  "category": "nat-traversal",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5349
+   },
+   {
+    "proto": "udp",
+    "port": 5349
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp,udp",
+  "description_en": "STUN/TURN secured with TLS (tcp) or DTLS (udp).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc8656",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=5349",
+  "confidence": "high",
+  "notes": "RFC 8489/8656/7350: 5349 for TLS and DTLS.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "turn-relay",
+  "protocol_name": "TURN relay range",
+  "category": "nat-traversal",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "iana_registered": "n/a",
+  "used_on_wire": "udp",
+  "description_en": "Relayed transport addresses allocated by a TURN server for media.",
+  "source_url": "https://github.com/coturn/coturn/blob/master/examples/etc/turnserver.conf",
+  "iana_url": null,
+  "confidence": "high",
+  "notes": "coturn: 'Lower and upper bounds of the UDP relay endpoints (default values are 49152 and 65535)'. Peers send media to these.",
+  "range_required": true,
+  "narrowing": "Pin with coturn min-port/max-port (e.g. 49160-49200); size ~2 ports per relayed call leg.",
+  "range_why": "RFC 8656: server allocates a relayed transport address per allocation",
+  "import_policy": "import-after-pin",
+  "do_not_import": false,
+  "dynamic_range": [
+   {
+    "proto": "udp",
+    "from": 49152,
+    "to": 65535,
+    "basis": "vendor default (coturn)",
+    "pin_option": "coturn min-port/max-port",
+    "pin_source": "https://github.com/coturn/coturn/blob/master/examples/etc/turnserver.conf"
+   }
+  ],
+  "pinnable": "yes (coturn min-port/max-port)"
+ },
+ {
+  "id": "sip",
+  "protocol_name": "SIP",
+  "category": "voip-signaling",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 5060
+   },
+   {
+    "proto": "tcp",
+    "port": 5060
+   }
+  ],
+  "iana_registered": "tcp,udp,sctp",
+  "used_on_wire": "udp,tcp",
+  "description_en": "Session Initiation Protocol signaling.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc3261",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=5060",
+  "confidence": "high",
+  "notes": "RFC 3261: default 5060 for UDP, TCP and SCTP. Media is separate (rtp-media).",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "sips",
+  "protocol_name": "SIP over TLS",
+  "category": "voip-signaling",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5061
+   }
+  ],
+  "iana_registered": "tcp,udp,sctp",
+  "used_on_wire": "tcp",
+  "description_en": "SIP over TLS.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc3261",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=5061",
+  "confidence": "high",
+  "notes": "RFC 3261: 5061 for TLS (over TCP). IANA udp/5061 unused.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "rtp-media",
+  "protocol_name": "RTP/RTCP media (SIP, H.323, RTSP, WebRTC)",
+  "category": "voip-media",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 16384,
+    "to_port": 32767
+   }
+  ],
+  "iana_registered": "5004/5005 avt-profile (rarely used)",
+  "used_on_wire": "udp",
+  "description_en": "Audio/video media streams negotiated by signaling (SDP / H.245).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc3550",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=5004",
+  "confidence": "medium",
+  "notes": "RFC 3550 s11: RTP SHOULD use an even port and RTCP the next odd port; ports are negotiated per call, not fixed. Typical ranges: Cisco phones/CUCM 16384-32767 (ISR4K/ASR 8000-48200), Asterisk sample rtp.conf 10000-20000 (compiled default 5000-31000), MS Teams 49152-53247. Range shown = Cisco default; replace with the site's actual range.",
+  "range_required": true,
+  "narrowing": "Pin on PBX/SBC/endpoints: Asterisk rtp.conf rtpstart/rtpend; Cisco CUBE 'voice service voip / rtp-port range' (Cisco community answer). Use the union of ranges actually configured on media endpoints. rtcp-mux (RFC 5761) halves usage but does not remove the range.",
+  "range_why": "SDP/H.245 negotiate a fresh even/odd port pair per media stream",
+  "import_policy": "import-after-pin",
+  "do_not_import": false,
+  "dynamic_range": [
+   {
+    "proto": "udp",
+    "from": 16384,
+    "to": 32767,
+    "basis": "vendor default (Cisco phones/CUCM)",
+    "pin_option": "PBX/SBC/endpoint RTP range",
+    "pin_source": "https://www.cisco.com/c/en/us/td/docs/voice_ip_comm/cucm/admin/15/systemConfig/cucm_b_system-configuration-guide-15/cucm_m_tcp-and-udp-port-usage-12-0.html"
+   },
+   {
+    "proto": "udp",
+    "from": 10000,
+    "to": 20000,
+    "basis": "vendor default (Asterisk sample rtp.conf)",
+    "pin_option": "rtp.conf rtpstart/rtpend",
+    "pin_source": "https://github.com/asterisk/asterisk/blob/master/configs/samples/rtp.conf.sample"
+   }
+  ],
+  "pinnable": "yes (PBX/SBC/endpoint config)"
+ },
+ {
+  "id": "rtsp",
+  "protocol_name": "RTSP",
+  "category": "streaming",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 554
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "Real Time Streaming Protocol control (IP cameras, VMS).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc7826",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=554",
+  "confidence": "high",
+  "notes": "RFC 7826 (RTSP 2.0): messages are sent over a reliable transport (TCP/TLS); RTSP 1.0 (RFC 2326) allowed UDP but it was underspecified. Media flows via RTP on negotiated ports or interleaved in the TCP connection.",
+  "range_required": true,
+  "narrowing": "Use RTP-over-RTSP interleaved (TCP) to avoid a media range; otherwise add rtp-media with the camera/VMS client_port range.",
+  "import_policy": "import",
+  "do_not_import": false,
+  "dynamic_range": [
+   {
+    "proto": "udp",
+    "from": null,
+    "to": null,
+    "basis": "RTP client_port negotiated per SETUP",
+    "pin_option": "interleaved RTSP over TCP, or camera/VMS RTP range",
+    "pin_source": "https://www.rfc-editor.org/rfc/rfc7826"
+   }
+  ],
+  "range_why": "RTSP SETUP negotiates RTP client_port/server_port pairs",
+  "pinnable": "partly (interleaved TCP)"
+ },
+ {
+  "id": "h323",
+  "protocol_name": "H.323 (RAS + H.225 call signaling)",
+  "category": "voip-signaling",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 1719
+   },
+   {
+    "proto": "tcp",
+    "port": 1720
+   }
+  ],
+  "iana_registered": "tcp,udp (1718-1720)",
+  "used_on_wire": "udp,tcp",
+  "description_en": "H.323 gatekeeper RAS (udp/1719) and Q.931/H.225 call setup (tcp/1720).",
+  "source_url": "https://www.cisco.com/c/en/us/td/docs/security/asa/asa923/configuration/firewall/asa-923-firewall-config/inspect-voicevideo.html",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=1720",
+  "confidence": "high",
+  "notes": "Cisco ASA guide: 1718 gatekeeper discovery UDP (multicast), 1719 RAS UDP, 1720 TCP control. H.245 control channel and RTP/RTCP media use ports negotiated in H.225/H.245.",
+  "range_required": true,
+  "narrowing": "H.245 is dynamic TCP unless endpoints use H.245 tunneling / FastConnect (then only tcp/1720). Media needs rtp-media range. Vendors expose ranges (e.g. Cisco Expressway 15000-19999 TCP signaling, 36000-59999 media).",
+  "range_why": "H.245 port is supplied during call setup; media ports negotiated in H.245",
+  "import_policy": "import",
+  "do_not_import": false,
+  "dynamic_range": [
+   {
+    "proto": "tcp",
+    "from": 1024,
+    "to": 65535,
+    "basis": "H.245 negotiated (unpinned)",
+    "pin_option": "H.245 tunneling / FastConnect, or vendor range",
+    "pin_source": "https://www.cisco.com/c/en/us/td/docs/security/asa/asa923/configuration/firewall/asa-923-firewall-config/inspect-voicevideo.html"
+   }
+  ],
+  "pinnable": "partly (H.245 tunneling/FastConnect; vendor ranges)"
+ },
+ {
+  "id": "h323-gk-discovery",
+  "protocol_name": "H.323 gatekeeper discovery",
+  "category": "voip-signaling",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 1718
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "Multicast gatekeeper discovery (GRQ).",
+  "source_url": "https://www.cisco.com/c/en/us/td/docs/security/asa/asa923/configuration/firewall/asa-923-firewall-config/inspect-voicevideo.html",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=1718",
+  "confidence": "high",
+  "notes": "Cisco ASA: 1718 Gate Keeper Discovery UDP port.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "ike",
+  "protocol_name": "IKE / ISAKMP",
+  "category": "vpn",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 500
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "IPsec key exchange (IKEv1/IKEv2).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc7296",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=500",
+  "confidence": "high",
+  "notes": "RFC 7296: IKE messages over UDP 500 (and 4500 after NAT detection). tcp/500 is registered but not used; IKE over TCP uses tcp/4500 (RFC 9329).",
+  "range_required": false,
+  "narrowing": "No range needed. Companions: ipsec-nat-t udp/4500 (behind NAT) or esp proto 50 (no NAT); ah proto 51 rarely; ike-tcp tcp/4500 only if TCP encapsulation is configured.",
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "ipsec-nat-t",
+  "protocol_name": "IPsec NAT-T (UDP encapsulation)",
+  "category": "vpn",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 4500
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "IKE and ESP-in-UDP when NAT is detected.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc3948",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=4500",
+  "confidence": "high",
+  "notes": "RFC 3948 / RFC 7296: UDP 4500 with non-ESP marker.",
+  "range_required": false,
+  "narrowing": "No range needed; pair with ike udp/500.",
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "ike-tcp",
+  "protocol_name": "IKE/IPsec over TCP",
+  "category": "vpn",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4500
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "TCP encapsulation of IKE and ESP for UDP-hostile networks.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc9329",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=4500",
+  "confidence": "high",
+  "notes": "RFC 9329 (obsoletes RFC 8229): 'Compliant implementations MUST support TCP encapsulation on TCP port 4500'. Some vendors also run it on TCP 443.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "esp",
+  "protocol_name": "IPsec ESP",
+  "category": "vpn",
+  "ports": [
+   {
+    "proto": "50",
+    "port": null
+   }
+  ],
+  "iana_registered": "IP protocol 50",
+  "used_on_wire": "IP proto 50",
+  "description_en": "Encapsulating Security Payload (IP protocol 50).",
+  "source_url": "https://www.iana.org/assignments/protocol-numbers/protocol-numbers.xhtml",
+  "iana_url": null,
+  "confidence": "high",
+  "notes": "IANA protocol number 50 (RFC 4303). Not needed when NAT-T (udp/4500) is in use.",
+  "range_required": false,
+  "narrowing": "No ports (IP protocol). Pair with ike udp/500.",
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "ah",
+  "protocol_name": "IPsec AH",
+  "category": "vpn",
+  "ports": [
+   {
+    "proto": "51",
+    "port": null
+   }
+  ],
+  "iana_registered": "IP protocol 51",
+  "used_on_wire": "IP proto 51",
+  "description_en": "Authentication Header (IP protocol 51).",
+  "source_url": "https://www.iana.org/assignments/protocol-numbers/protocol-numbers.xhtml",
+  "iana_url": null,
+  "confidence": "high",
+  "notes": "IANA protocol number 51 (RFC 4302). Incompatible with NAT.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "l2tp",
+  "protocol_name": "L2TP (v2, over UDP)",
+  "category": "vpn",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 1701
+   }
+  ],
+  "iana_registered": "tcp,udp (l2tp, l2f)",
+  "used_on_wire": "udp",
+  "description_en": "Layer 2 Tunneling Protocol v2 (normally inside IPsec).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc2661",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=1701",
+  "confidence": "high",
+  "notes": "RFC 2661: 'L2TP uses the registered UDP port 1701'. The initiator may use any source port. L2TP/IPsec also needs ike, ipsec-nat-t and/or esp.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "l2tpv3-ip",
+  "protocol_name": "L2TPv3 over IP",
+  "category": "vpn",
+  "ports": [
+   {
+    "proto": "115",
+    "port": null
+   }
+  ],
+  "iana_registered": "IP protocol 115",
+  "used_on_wire": "IP proto 115",
+  "description_en": "L2TPv3 directly over IP (pseudowires).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc3931",
+  "iana_url": null,
+  "confidence": "high",
+  "notes": "RFC 3931: L2TPv3 IP protocol type 115.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "pptp",
+  "protocol_name": "PPTP",
+  "category": "vpn",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 1723
+   },
+   {
+    "proto": "47",
+    "port": null
+   }
+  ],
+  "iana_registered": "tcp,udp 1723; IP proto 47",
+  "used_on_wire": "tcp + IP proto 47",
+  "description_en": "Point-to-Point Tunneling Protocol: TCP 1723 control plus enhanced GRE data.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc2637",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=1723",
+  "confidence": "high",
+  "notes": "RFC 2637: control connection to TCP port 1723; data uses enhanced GRE (IP proto 47). udp/1723 unused. Broken crypto - deprecated.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "gre",
+  "protocol_name": "GRE",
+  "category": "tunnel",
+  "ports": [
+   {
+    "proto": "47",
+    "port": null
+   }
+  ],
+  "iana_registered": "IP protocol 47",
+  "used_on_wire": "IP proto 47",
+  "description_en": "Generic Routing Encapsulation (IP protocol 47).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc2784",
+  "iana_url": null,
+  "confidence": "high",
+  "notes": "IANA protocol 47.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "openvpn-udp",
+  "protocol_name": "OpenVPN (UDP)",
+  "category": "vpn",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 1194
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "OpenVPN default transport.",
+  "source_url": "https://openvpn.net/community-docs/creating-configuration-files-for-server-and-clients/",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=1194",
+  "confidence": "high",
+  "notes": "OpenVPN docs: sample server listens on UDP 1194 ('OpenVPN's official port number'). TCP is a separate instance - see openvpn-tcp.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "openvpn-tcp",
+  "protocol_name": "OpenVPN (TCP)",
+  "category": "vpn",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 1194
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "OpenVPN over TCP (proto tcp).",
+  "source_url": "https://openvpn.net/community-docs/creating-configuration-files-for-server-and-clients/",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=1194",
+  "confidence": "medium",
+  "notes": "Only when 'proto tcp' is configured; Access Server defaults TCP 443. Confirm per site.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "wireguard",
+  "protocol_name": "WireGuard",
+  "category": "vpn",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 51820
+   }
+  ],
+  "iana_registered": "none (dynamic range)",
+  "used_on_wire": "udp",
+  "description_en": "WireGuard tunnel (conventional listen port).",
+  "source_url": "https://www.wireguard.com/",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=51820",
+  "confidence": "medium",
+  "notes": "WireGuard encapsulates over UDP only; 51820 is the ListenPort used in its official examples, not an assignment (port is in the IANA dynamic range). Confirm per site.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "vxlan",
+  "protocol_name": "VXLAN",
+  "category": "overlay",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 4789
+   }
+  ],
+  "iana_registered": "udp (tcp reserved)",
+  "used_on_wire": "udp",
+  "description_en": "VXLAN overlay encapsulation.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc7348",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=4789",
+  "confidence": "high",
+  "notes": "RFC 7348: IANA-assigned UDP 4789. Some overlay stacks use other ports - confirm per platform.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "geneve",
+  "protocol_name": "Geneve",
+  "category": "overlay",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 6081
+   }
+  ],
+  "iana_registered": "udp (tcp reserved)",
+  "used_on_wire": "udp",
+  "description_en": "Generic Network Virtualization Encapsulation (OVN, NSX, AWS GWLB).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc8926",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=6081",
+  "confidence": "high",
+  "notes": "RFC 8926: UDP 6081.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "bgp",
+  "protocol_name": "BGP",
+  "category": "routing",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 179
+   }
+  ],
+  "iana_registered": "tcp,udp,sctp",
+  "used_on_wire": "tcp",
+  "description_en": "Border Gateway Protocol.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc4271",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=179",
+  "confidence": "high",
+  "notes": "RFC 4271: 'BGP listens on TCP port 179'.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "bfd",
+  "protocol_name": "BFD single-hop",
+  "category": "routing",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 3784
+   },
+   {
+    "proto": "udp",
+    "port": 3785
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "Bidirectional Forwarding Detection control (3784) and echo (3785).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc5881",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=3784",
+  "confidence": "high",
+  "notes": "RFC 5881: control UDP 3784, echo UDP 3785.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "bfd-multihop",
+  "protocol_name": "BFD multihop",
+  "category": "routing",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 4784
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "Multihop BFD control.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc5883",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=4784",
+  "confidence": "high",
+  "notes": "RFC 5883: UDP destination port MUST be 4784.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "rip",
+  "protocol_name": "RIP v1/v2",
+  "category": "routing",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 520
+   }
+  ],
+  "iana_registered": "udp (tcp/520 = efs)",
+  "used_on_wire": "udp",
+  "description_en": "Routing Information Protocol.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc2453",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=520",
+  "confidence": "high",
+  "notes": "RFC 2453: UDP port 520.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "ripng",
+  "protocol_name": "RIPng",
+  "category": "routing",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 521
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "RIP for IPv6.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc2080",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=521",
+  "confidence": "high",
+  "notes": "RFC 2080: port 521 (UDP).",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "ospf",
+  "protocol_name": "OSPF",
+  "category": "routing",
+  "ports": [
+   {
+    "proto": "89",
+    "port": null
+   }
+  ],
+  "iana_registered": "IP protocol 89",
+  "used_on_wire": "IP proto 89",
+  "description_en": "Open Shortest Path First (v2/v3).",
+  "source_url": "https://www.iana.org/assignments/protocol-numbers/protocol-numbers.xhtml",
+  "iana_url": null,
+  "confidence": "high",
+  "notes": "IANA protocol 89 'OSPFIGP' (RFC 2328, RFC 5340).",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "eigrp",
+  "protocol_name": "EIGRP",
+  "category": "routing",
+  "ports": [
+   {
+    "proto": "88",
+    "port": null
+   }
+  ],
+  "iana_registered": "IP protocol 88",
+  "used_on_wire": "IP proto 88",
+  "description_en": "Enhanced Interior Gateway Routing Protocol.",
+  "source_url": "https://www.iana.org/assignments/protocol-numbers/protocol-numbers.xhtml",
+  "iana_url": null,
+  "confidence": "high",
+  "notes": "IANA protocol 88 (RFC 7868). Note: protocol number 88 is unrelated to Kerberos port 88.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "pim",
+  "protocol_name": "PIM",
+  "category": "routing",
+  "ports": [
+   {
+    "proto": "103",
+    "port": null
+   }
+  ],
+  "iana_registered": "IP protocol 103",
+  "used_on_wire": "IP proto 103",
+  "description_en": "Protocol Independent Multicast.",
+  "source_url": "https://www.iana.org/assignments/protocol-numbers/protocol-numbers.xhtml",
+  "iana_url": null,
+  "confidence": "high",
+  "notes": "IANA protocol 103 (RFC 7761).",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "vrrp",
+  "protocol_name": "VRRP",
+  "category": "routing",
+  "ports": [
+   {
+    "proto": "112",
+    "port": null
+   }
+  ],
+  "iana_registered": "IP protocol 112",
+  "used_on_wire": "IP proto 112",
+  "description_en": "Virtual Router Redundancy Protocol (also used by keepalived).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc9568",
+  "iana_url": null,
+  "confidence": "high",
+  "notes": "RFC 9568: IPv4/IPv6 protocol number 112.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "hsrp",
+  "protocol_name": "HSRP",
+  "category": "routing",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 1985
+   }
+  ],
+  "iana_registered": "tcp,udp",
+  "used_on_wire": "udp",
+  "description_en": "Cisco Hot Standby Router Protocol.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc2281",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=1985",
+  "confidence": "high",
+  "notes": "RFC 2281: 'runs on top of UDP, and uses port number 1985'.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "igmp",
+  "protocol_name": "IGMP",
+  "category": "multicast",
+  "ports": [
+   {
+    "proto": "2",
+    "port": null
+   }
+  ],
+  "iana_registered": "IP protocol 2",
+  "used_on_wire": "IP proto 2",
+  "description_en": "Internet Group Management Protocol.",
+  "source_url": "https://www.iana.org/assignments/protocol-numbers/protocol-numbers.xhtml",
+  "iana_url": null,
+  "confidence": "high",
+  "notes": "IANA protocol 2 (RFC 1112 et seq.). IPv6 uses MLD inside ICMPv6.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "icmp",
+  "protocol_name": "ICMP (IPv4)",
+  "category": "diagnostics",
+  "ports": [
+   {
+    "proto": "1",
+    "port": null
+   }
+  ],
+  "iana_registered": "IP protocol 1",
+  "used_on_wire": "IP proto 1",
+  "description_en": "Internet Control Message Protocol for IPv4.",
+  "source_url": "https://www.iana.org/assignments/protocol-numbers/protocol-numbers.xhtml",
+  "iana_url": null,
+  "confidence": "high",
+  "notes": "IANA protocol 1 (RFC 792). Blocking all ICMP breaks path-MTU discovery. (Whether to narrow by ICMP type/code in the Illumio service is a PCE API question - not verified here.)",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "icmpv6",
+  "protocol_name": "ICMPv6",
+  "category": "diagnostics",
+  "ports": [
+   {
+    "proto": "58",
+    "port": null
+   }
+  ],
+  "iana_registered": "IP protocol 58",
+  "used_on_wire": "IP proto 58",
+  "description_en": "ICMP for IPv6 (also carries ND and MLD).",
+  "source_url": "https://www.iana.org/assignments/protocol-numbers/protocol-numbers.xhtml",
+  "iana_url": null,
+  "confidence": "high",
+  "notes": "IANA protocol 58 (RFC 4443). Neighbor Discovery depends on it.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "traceroute-udp",
+  "protocol_name": "Traceroute (classic UDP probes)",
+  "category": "diagnostics",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 33434,
+    "to_port": 33534
+   }
+  ],
+  "iana_registered": "tcp,udp (traceroute 33434)",
+  "used_on_wire": "udp",
+  "description_en": "Unix traceroute UDP probes to 'unlikely' ports.",
+  "source_url": "https://man7.org/linux/man-pages/man8/traceroute.8.html",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=33434",
+  "confidence": "high",
+  "notes": "Linux traceroute: first probe port 33434, incremented per probe; OpenBSD: base..base+nhops*nqueries-1 (30x3 -> 33434-33523). 33434-33534 is the customary allowance. Replies are ICMP (time-exceeded / port-unreachable) - allow icmp back. Windows tracert uses ICMP echo only. IANA registers only 33434 'traceroute'.",
+  "range_required": true,
+  "narrowing": "Use 'traceroute -I' (ICMP) or '-T' (TCP to a fixed port) to avoid the range; -p sets the base port.",
+  "import_policy": "import",
+  "do_not_import": false,
+  "dynamic_range": [
+   {
+    "proto": "udp",
+    "from": 33434,
+    "to": 33534,
+    "basis": "customary allowance (base 33434 + probes)",
+    "pin_option": "-p base, or -I / -T",
+    "pin_source": "https://man7.org/linux/man-pages/man8/traceroute.8.html"
+   }
+  ],
+  "range_why": "traceroute increments the UDP destination port per probe",
+  "pinnable": "yes (-p base or -I/-T)"
+ },
+ {
+  "id": "irc",
+  "protocol_name": "IRC",
+  "category": "chat",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 6667
+   }
+  ],
+  "iana_registered": "6665-6669 tcp 'ircu' (udp reserved); 194 tcp,udp",
+  "used_on_wire": "tcp",
+  "description_en": "Internet Relay Chat plaintext (de-facto port).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc7194",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=6667",
+  "confidence": "medium",
+  "notes": "RFC 7194 notes cleartext IRC was registered on TCP/UDP 194 and TLS on 994, but 6667 is what servers use; IANA covers 6665-6669 as 'ircu' (tcp). IANA tcp/194 is rarely used.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "ircs",
+  "protocol_name": "IRC over TLS",
+  "category": "chat",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 6697
+   }
+  ],
+  "iana_registered": "tcp (udp reserved)",
+  "used_on_wire": "tcp",
+  "description_en": "IRC over TLS.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc7194",
+  "iana_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=6697",
+  "confidence": "high",
+  "notes": "RFC 7194: default port for IRC via TLS is TCP 6697.",
+  "range_required": false,
+  "narrowing": null,
+  "import_policy": "import",
+  "do_not_import": false
+ },
+ {
+  "id": "ephemeral-linux",
+  "protocol_name": "Linux ephemeral port range (reference)",
+  "category": "reference-range",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 32768,
+    "to_port": 60999
+   },
+   {
+    "proto": "udp",
+    "port": 32768,
+    "to_port": 60999
+   }
+  ],
+  "iana_registered": "n/a",
+  "used_on_wire": "tcp,udp",
+  "description_en": "Default Linux local port range used for client source ports and many 'dynamic' server ports.",
+  "source_url": "https://docs.kernel.org/networking/ip-sysctl.html",
+  "iana_url": null,
+  "confidence": "high",
+  "notes": "Kernel docs: ip_local_port_range default 32768 60999. Reference only - do not import as an allow service; use to size active-FTP/RPC fallbacks.",
+  "range_required": true,
+  "narrowing": "Tunable via net.ipv4.ip_local_port_range; reserve fixed service ports with ip_local_reserved_ports.",
+  "import_policy": "do-not-import",
+  "do_not_import": true,
+  "dynamic_range": [
+   {
+    "proto": "tcp/udp",
+    "from": 32768,
+    "to": 60999,
+    "basis": "kernel default",
+    "pin_option": "net.ipv4.ip_local_port_range",
+    "pin_source": "https://docs.kernel.org/networking/ip-sysctl.html"
+   }
+  ],
+  "range_why": "OS picks client source ports (and helper-less dynamic listeners) from this range",
+  "pinnable": "yes (sysctl)"
+ },
+ {
+  "id": "ephemeral-iana-windows",
+  "protocol_name": "IANA dynamic/private range (Windows default)",
+  "category": "reference-range",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 49152,
+    "to_port": 65535
+   },
+   {
+    "proto": "udp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "iana_registered": "n/a (never assigned)",
+  "used_on_wire": "tcp,udp",
+  "description_en": "IANA dynamic ports; also the Windows Vista/2008+ default dynamic range (MS RPC high ports).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc6335",
+  "iana_url": null,
+  "confidence": "high",
+  "notes": "RFC 6335: Dynamic Ports 49152-65535 are never assigned. Microsoft: Windows 2008+ dynamic range 49152-65535 (MS RPC needs this unless restricted). Reference only.",
+  "range_required": true,
+  "narrowing": "Windows dynamic range and MS RPC ports can be restricted (see Microsoft RPC dynamic port allocation article; not verified here).",
+  "import_policy": "do-not-import",
+  "do_not_import": true,
+  "dynamic_range": [
+   {
+    "proto": "tcp/udp",
+    "from": 49152,
+    "to": 65535,
+    "basis": "RFC 6335 dynamic range / Windows default",
+    "pin_option": null,
+    "pin_source": "https://www.rfc-editor.org/rfc/rfc6335"
+   }
+  ],
+  "range_why": "RFC 6335 dynamic range; Windows dynamic/RPC high ports",
+  "pinnable": "yes (netsh/registry)"
+ }
+]

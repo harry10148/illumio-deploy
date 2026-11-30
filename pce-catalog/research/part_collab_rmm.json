@@ -1,0 +1,545 @@
+[
+  {
+    "id": "apple-apns-device",
+    "product": "Apple Push Notification service (APNs)",
+    "function": "Device-to-APNs persistent push connection",
+    "use": "allow",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 5223
+      },
+      {
+        "proto": "tcp",
+        "port": 443
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Apple devices keep a persistent TCP 5223 connection to APNs and fall back to TCP 443 when 5223 is unreachable.",
+    "source_url": "https://support.apple.com/en-us/102266",
+    "confidence": "high",
+    "notes": "Apple: 'TCP port 5223 to communicate with APNs'; 443 used at activation and as fallback. Destination is Apple 17.0.0.0/8 (or listed sub-ranges). Enterprise host list https://support.apple.com/en-us/101555 (formerly HT210060) lists *.push.apple.com on TCP 443, 80, 5223, 2197. TCP 443 alone is generic HTTPS; pair with an Apple 17.0.0.0/8 IP list if used as an allow rule."
+  },
+  {
+    "id": "apple-apns-provider",
+    "product": "Apple Push Notification service (APNs)",
+    "function": "Provider/MDM server sending notifications to APNs (HTTP/2 API)",
+    "use": "allow",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 443
+      },
+      {
+        "proto": "tcp",
+        "port": 2197
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Provider and MDM servers send notifications to api.push.apple.com over HTTP/2 on TCP 443, or alternatively TCP 2197.",
+    "source_url": "https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns",
+    "confidence": "high",
+    "notes": "Apple: 'You can also use port 2197 (instead of port 443)... to allow APNs traffic through your firewall but to block other HTTPS traffic.' Also confirmed by support.apple.com/en-us/102266 ('TCP port 443 or 2197 to send notifications to APNs') and Apple TCP/UDP port list support.apple.com/en-us/103229 (2197 tcp APNS). Ports 2195/2196 (legacy binary provider API) are not listed on the Apple pages read, though a Jamf article still mentions them; omitted."
+  },
+  {
+    "id": "google-fcm-device",
+    "product": "Google Firebase Cloud Messaging (FCM)",
+    "function": "Android device push connection to mtalk.google.com",
+    "use": "allow",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 5228,
+        "to_port": 5230
+      },
+      {
+        "proto": "tcp",
+        "port": 443
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Android devices receive FCM pushes over outbound TCP 5228-5230, with TCP 443 also listed for port-based firewall filtering.",
+    "source_url": "https://firebase.google.com/docs/cloud-messaging/network-configuration",
+    "confidence": "high",
+    "notes": "Firebase 'Port based filtering': TCP 5228, 5229, 5230, 443. FCM troubleshooting page says FCM usually uses 5228 and sometimes 5229/5230. Google recommends NAT/SPI timeout of 30 min+ on 5228-5230; FCM cannot be proxied. Server-side sending (fcm.googleapis.com) is plain HTTPS 443."
+  },
+  {
+    "id": "ms-teams-media-relay",
+    "product": "Microsoft Teams",
+    "function": "Real-time media (audio/video/screen share) to Microsoft transport relays",
+    "use": "allow",
+    "ports": [
+      {
+        "proto": "udp",
+        "port": 3478,
+        "to_port": 3481
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Teams clients send real-time media to Microsoft media relays on UDP 3478-3481 (endpoint set 11, Optimize Required).",
+    "source_url": "https://learn.microsoft.com/en-us/microsoft-365/enterprise/urls-and-ip-address-ranges?view=o365-worldwide",
+    "confidence": "high",
+    "notes": "Endpoint ID 11: 52.112.0.0/14, 52.122.0.0/15, 2603:1063::/38 on UDP 3478-3481. Endpoint ID 12 (signaling) uses TCP 443, 80 and UDP 443 to *.teams.microsoft.com etc. Pair with Microsoft IP list for precise allow rules."
+  },
+  {
+    "id": "ms-teams-media-high-ports",
+    "product": "Microsoft Teams",
+    "function": "Media to Microsoft media processors on high ports (VDI scenarios / Direct Routing)",
+    "use": "allow",
+    "ports": [
+      {
+        "proto": "udp",
+        "port": 49152,
+        "to_port": 53247
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "In some environments such as VDI, Teams clients also send media to destination UDP 49152-53247, which Direct Routing media processors also use.",
+    "source_url": "https://learn.microsoft.com/en-us/microsoftteams/prepare-network",
+    "confidence": "high",
+    "notes": "Prepare-network: 'Teams media prefers UDP ports 3478-3481. In some environments, such as VDI, Teams clients might also send media to UDP ports 49152-53247.' Plan Direct Routing lists media processor ports 3478-3481 and 49152-53247 (52.112.0.0/14, 52.120.0.0/14). Overlaps the IANA dynamic range, so only use with Microsoft destination IP lists."
+  },
+  {
+    "id": "ms-teams-qos-client-ports",
+    "product": "Microsoft Teams",
+    "function": "Recommended client SOURCE port ranges for QoS/DSCP marking",
+    "use": "allow",
+    "ports": [
+      {
+        "proto": "udp",
+        "port": 50000,
+        "to_port": 50059
+      },
+      {
+        "proto": "tcp",
+        "port": 50000,
+        "to_port": 50059
+      },
+      {
+        "proto": "udp",
+        "port": 50070,
+        "to_port": 50089
+      }
+    ],
+    "default_or_convention": "configurable",
+    "description_en": "Microsoft's recommended Teams client source port ranges are audio 50000-50019, video 50020-50039, sharing 50040-50059 (TCP/UDP), and signaling 50070-50089 (UDP).",
+    "source_url": "https://learn.microsoft.com/en-us/microsoftteams/qos-in-teams",
+    "confidence": "high",
+    "notes": "CORRECTION to brief: Microsoft does not document a 50000-59999 range; the documented defaults are the four sub-ranges above (signaling range not configurable). These are CLIENT SOURCE ports used for DSCP classification, not destination service ports. Microsoft recommends QoS policies on these client source ports with source and destination IP 'any', which catches both incoming and outgoing media on the internal network. Admin center 'Automatically use any available ports' would use 1024-65535. Browser clients use dynamic ports."
+  },
+  {
+    "id": "zoom-meetings",
+    "product": "Zoom Meetings and Webinars",
+    "function": "Zoom client signaling and media to Zoom data centers",
+    "use": "allow",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 443
+      },
+      {
+        "proto": "tcp",
+        "port": 8801,
+        "to_port": 8802
+      },
+      {
+        "proto": "udp",
+        "port": 3478,
+        "to_port": 3479
+      },
+      {
+        "proto": "udp",
+        "port": 8801,
+        "to_port": 8810
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Zoom clients connect outbound to Zoom meeting ranges on TCP 443, 8801-8802 and UDP 3478-3479, 8801-8810.",
+    "source_url": "https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060548",
+    "confidence": "high",
+    "notes": "CORRECTION to brief: TCP is only 443, 8801, 8802 (not 8801-8810); UDP 8801-8810 is the media range. Also TCP 80/443 and UDP 443 to *.zoom.us/*.zoom.com. Zoom Phone uses different ports (TCP 5091, 390; UDP 3478, 20000-64000) and is not included. Zoom IP ranges change; Zoom publishes txt lists."
+  },
+  {
+    "id": "webex-media",
+    "product": "Cisco Webex App / Meetings",
+    "function": "Encrypted media (SRTP) to Webex media services",
+    "use": "allow",
+    "ports": [
+      {
+        "proto": "udp",
+        "port": 5004
+      },
+      {
+        "proto": "udp",
+        "port": 9000
+      },
+      {
+        "proto": "tcp",
+        "port": 5004
+      },
+      {
+        "proto": "tcp",
+        "port": 443
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Webex apps and Cisco video devices send SRTP media on UDP 5004 and 9000, falling back to TCP 5004 and then TLS 443; signaling is TLS 443.",
+    "source_url": "https://help.webex.com/en-us/article/WBX000028782/Network-Requirements-for-Webex-Services",
+    "confidence": "high",
+    "notes": "Network Requirements for Webex Services table: 443 TLS signaling; 5004 and 9000 SRTP/UDP; 5004 SRTP/TCP fallback; 443 SRTP/TLS last fallback. Video Mesh Node additionally uses UDP 50000-53000. WBX264 (Webex Meetings) lists UDP 9000 primary and TCP 5004/443/80 alternates."
+  },
+  {
+    "id": "sip",
+    "product": "SIP (Session Initiation Protocol)",
+    "function": "VoIP/video call signaling (unencrypted)",
+    "use": "allow",
+    "ports": [
+      {
+        "proto": "udp",
+        "port": 5060
+      },
+      {
+        "proto": "tcp",
+        "port": 5060
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "SIP signaling defaults to port 5060 over UDP and TCP.",
+    "source_url": "https://www.rfc-editor.org/rfc/rfc3261.html",
+    "confidence": "high",
+    "notes": "RFC 3261 s18.2.1: 'default SIP ports (5060 for TCP and UDP, 5061 for TLS over TCP)'. IANA service name 'sip' 5060 tcp/udp/sctp (RFC 3263, RFC 4168). Plaintext; heavily scanned for toll fraud when exposed. Media (RTP) is negotiated separately in SDP."
+  },
+  {
+    "id": "sip-tls",
+    "product": "SIP over TLS (SIPS)",
+    "function": "Encrypted VoIP/video call signaling",
+    "use": "allow",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 5061
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "SIP over TLS (sips:) defaults to TCP 5061.",
+    "source_url": "https://www.rfc-editor.org/rfc/rfc3261.html",
+    "confidence": "high",
+    "notes": "RFC 3261 Table 1: 'The default is 5061 for sip: using TLS over TCP and sips: over TCP.' IANA 'sips' 5061 is also listed for udp/sctp but TLS runs over TCP in practice."
+  },
+  {
+    "id": "rtp-avt-profile",
+    "product": "RTP / RTCP (RFC 3551 A/V profile)",
+    "function": "Registered default RTP media / RTCP control ports",
+    "use": "allow",
+    "ports": [
+      {
+        "proto": "udp",
+        "port": 5004
+      },
+      {
+        "proto": "udp",
+        "port": 5005
+      }
+    ],
+    "default_or_convention": "convention",
+    "description_en": "IANA registers 5004 (avt-profile-1, RTP media) and 5005 (avt-profile-2, RTCP), but most RTP sessions use dynamic ports negotiated in SDP.",
+    "source_url": "https://www.iana.org/assignments/service-names-port-numbers?search=avt-profile",
+    "confidence": "high",
+    "notes": "RTP has no single fixed port; each PBX/SBC/product configures its own UDP range (e.g., Webex 5004/9000, Zoom 8801-8810, Teams 3478-3481). Do not treat this object as covering VoIP media in general; build product-specific RTP ranges instead. Registered also for tcp/dccp."
+  },
+  {
+    "id": "h323-call-signalling",
+    "product": "ITU-T H.323",
+    "function": "H.225.0 call control signalling (Q.931)",
+    "use": "allow",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 1720
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "H.323 call setup signalling uses TCP 1720 (IANA h323hostcall).",
+    "source_url": "https://www.iana.org/assignments/service-names-port-numbers?search=323",
+    "confidence": "high",
+    "notes": "IANA h323hostcall 1720 tcp/udp/sctp, assignee ITU-T. Cisco 'Understanding H.323 Gatekeepers' confirms TCP 1720 for H.225 call control. H.245 and media use dynamic ports."
+  },
+  {
+    "id": "h323-ras",
+    "product": "ITU-T H.323",
+    "function": "H.225.0 RAS gatekeeper signalling and multicast gatekeeper discovery",
+    "use": "allow",
+    "ports": [
+      {
+        "proto": "udp",
+        "port": 1719
+      },
+      {
+        "proto": "udp",
+        "port": 1718
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "H.323 RAS between endpoints and gatekeepers uses UDP 1719, with UDP 1718 for multicast gatekeeper discovery.",
+    "source_url": "https://www.iana.org/assignments/service-names-port-numbers?search=323",
+    "confidence": "high",
+    "notes": "IANA h323gatestat 1719 (Unicast Gatekeeper Signaling) and h323gatedisc 1718 (Multicast Gatekeeper Discover), tcp+udp, ITU-T. Cisco gatekeeper doc: 'RAS uses UDP ports 1719 (H.225 RAS messages) and 1718 (multicast gatekeeper discovery).' Drop 1718 if only unicast RAS is needed."
+  },
+  {
+    "id": "xmpp-client",
+    "product": "XMPP (Jabber)",
+    "function": "Client-to-server connections",
+    "use": "allow",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 5222
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "XMPP clients connect to servers on TCP 5222 (IANA xmpp-client).",
+    "source_url": "https://www.rfc-editor.org/rfc/rfc6120",
+    "confidence": "high",
+    "notes": "RFC 6120 s14.7 registers xmpp-client TCP 5222; DNS SRV may point elsewhere. IANA confirms 5222/tcp xmpp-client (5222/udp reserved). Note TCP 5223 (legacy XMPP over TLS) overlaps Apple APNs; not included here."
+  },
+  {
+    "id": "xmpp-server",
+    "product": "XMPP (Jabber)",
+    "function": "Server-to-server federation",
+    "use": "allow",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 5269
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "XMPP servers federate with each other on TCP 5269 (IANA xmpp-server).",
+    "source_url": "https://www.rfc-editor.org/rfc/rfc6120",
+    "confidence": "high",
+    "notes": "RFC 6120 s14.7 registers xmpp-server TCP 5269. Federation is optional per server policy."
+  },
+  {
+    "id": "goto-logmein-pro-central",
+    "product": "GoTo LogMeIn Pro / LogMeIn Central",
+    "function": "Remote access host/client to GoTo cloud",
+    "use": "both",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 443
+      },
+      {
+        "proto": "tcp",
+        "port": 80
+      },
+      {
+        "proto": "tcp",
+        "port": 8200
+      },
+      {
+        "proto": "udp",
+        "port": 8200
+      },
+      {
+        "proto": "udp",
+        "port": 1853
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "LogMeIn Pro/Central services communicate on TCP 443 and 80, and GoTo lists TCP 8200, UDP 8200 and UDP 1853 for explicit firewall exceptions.",
+    "source_url": "https://support.logmein.com/pro/help/whitelisting-and-logmein",
+    "confidence": "high",
+    "notes": "GoTo: 'The services themselves communicate using port 443 (HTTPS/SSL) and port 80, so no additional ports need to be opened'; if explicit rules are required, 'outbound TCP ports 8200, 443, and 80 as well as UDP ports 8200 and 1853'. Domains *.logmein.com, *.logmein.eu, *.accounts.logme.in, *.logmeininc.com; IP list goto-ipblocks.live.gtc.goto.com. Central page adds *.hamachi.cc and 212.118.234.0/24, 63.251.34.0/24, 63.251.46.0/23. CISA Guide to Securing Remote Access Software names LogMeIn and GoToMyPC. Port 443/80 are generic, so detection needs domain/process context. CISA AA23-025A (https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a, read via search excerpts) warns legitimate RMM software is abused as a backdoor for persistence and C2; NSA's companion release recommends blocking inbound and outbound connections on common RMM ports. The advisory names no ports."
+  },
+  {
+    "id": "goto-resolve",
+    "product": "GoTo Resolve (LogMeIn Resolve)",
+    "function": "RMM/remote support agent and session traffic",
+    "use": "both",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 443
+      },
+      {
+        "proto": "udp",
+        "port": 3489
+      },
+      {
+        "proto": "udp",
+        "port": 15000
+      },
+      {
+        "proto": "tcp",
+        "port": 8883
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "GoTo Resolve uses TCP 443 to *.gotoresolve.com, UDP 3489 to its TURN servers, UDP 15000 for WebRTC, and TCP 8883 for the Android unattended app.",
+    "source_url": "https://support.logmein.com/resolve/help/allowlisting-and-goto-resolve",
+    "confidence": "medium",
+    "notes": "Required domains table: *.gotoresolve.com UDP/15000 TCP/443; turn-media.gotoresolve.com UDP/3489 TCP/443; turn.gotoresolve.com UDP/3489; devices-iot.console.gotoresolve.com TCP/8883 (Android unattended). GoToAssist Service Desk page lists STUN/TURN as TCP and UDP 3489. TCP 8883 is also MQTT-over-TLS (shared with Atera), so it is not unique to GoTo. Medium confidence because the page mixes required and feature-specific ports. CISA AA23-025A (https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a, read via search excerpts) warns legitimate RMM software is abused as a backdoor for persistence and C2; NSA's companion release recommends blocking inbound and outbound connections on common RMM ports. The advisory names no ports."
+  },
+  {
+    "id": "ninjaone-agent",
+    "product": "NinjaOne (NinjaRMM) agent",
+    "function": "Agent check-in and always-on WebSocket to NinjaOne cloud",
+    "use": "both",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 443
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "The NinjaOne agent talks to its cloud outbound over TCP 443 and keeps an always-on WebSocket (WAMP) connection.",
+    "source_url": "https://www.ninjaone.com/docs/remote-and-quick-connect/getting-started-with-remote-access",
+    "confidence": "medium",
+    "notes": "NinjaOne docs: 'NinjaOne Remote operates with the NinjaOne RMM agent ... over port 443'; Agent FAQ (ninjaone.com/docs/.../ninjaone-agent-help-frequently-asked-questions-faq) describes an always-on WAMP connection. The vendor Global Allowlist article (ninjarmm.zendesk.com/hc/articles/211406886) could not be read (region-selector page); MSP-hosted copies say 443, with port 80 only for redirects and third-party patch downloads. Domains *.ninjarmm.com, *.ninjarmm.net, *.rmmservice.com. Port 443 alone is generic; detection needs domain/process context. CISA AA23-025A (https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a, read via search excerpts) warns legitimate RMM software is abused as a backdoor for persistence and C2; NSA's companion release recommends blocking inbound and outbound connections on common RMM ports. The advisory names no ports."
+  },
+  {
+    "id": "ninjaone-remote",
+    "product": "NinjaOne Remote",
+    "function": "Remote control session relay (player/streamer to NinjaOne relays)",
+    "use": "both",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 443
+      },
+      {
+        "proto": "tcp",
+        "port": 7075
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "NinjaOne Remote uses TCP 443 primarily and falls back to TCP 7075 when 443 does not respond.",
+    "source_url": "https://www.ninjaone.com/docs/remote-and-quick-connect/getting-started-with-remote-access",
+    "confidence": "high",
+    "notes": "NinjaOne: 'primarily uses port 443 ... will use TCP port 7075 as a backup if port 443 does not respond'. Outbound only; no inbound rules needed. Relays nc-N-<region>.ninjarmm.net. TCP 7075 is the distinctive port for watchlisting. CISA AA23-025A (https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a, read via search excerpts) warns legitimate RMM software is abused as a backdoor for persistence and C2; NSA's companion release recommends blocking inbound and outbound connections on common RMM ports. The advisory names no ports."
+  },
+  {
+    "id": "atera-agent",
+    "product": "Atera agent",
+    "function": "Agent communication to Atera backend (HTTPS and MQTT/IoT channel)",
+    "use": "both",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 443
+      },
+      {
+        "proto": "tcp",
+        "port": 8883
+      },
+      {
+        "proto": "udp",
+        "port": 8883
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "The Atera agent needs outbound TCP 443 and TCP/UDP 8883 to Atera, AWS IoT and PubNub endpoints.",
+    "source_url": "https://support.atera.com/hc/en-us/articles/360015461139-Firewall-settings-for-Atera-s-integrations",
+    "confidence": "high",
+    "notes": "Atera: 'Allow outbound traffic over port 443 (TCP) and 8883 (TCP/UDP)'. Domains *.atera.com, a32dl55qcodech-ats.iot.eu-west-1.amazonaws.com, ps.pndsn.com, pubsub.pubnub.com, atera.pubnubapi.com, atera-agent-heartbeat*.servicebus.windows.net; whitelisting must be by name, not IP. 8883 is the standard MQTT-over-TLS port, shared with other IoT software. Atera is named in CISA's Guide to Securing Remote Access Software and Proofpoint detections cited by CIS; CISA AA23-025A (https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a, read via search excerpts) warns legitimate RMM software is abused as a backdoor for persistence and C2; NSA's companion release recommends blocking inbound and outbound connections on common RMM ports. The advisory names no ports."
+  },
+  {
+    "id": "ammyy-admin",
+    "product": "Ammyy Admin",
+    "function": "Direct TCP (by IP) remote desktop connection",
+    "use": "both",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 5931
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Ammyy Admin's direct IP connections use TCP 5931, while ID-based connections go through Ammyy routers on TCP 80, 443 or 8080.",
+    "source_url": "https://www.ammyy.com/en/admin_manual.html",
+    "confidence": "medium",
+    "notes": "Vendor manual example connection info: 'Transport: Direct TCP with 192.168.1.5:5931'. Vendor security page (ammyy.com/en/admin_security.html) says router connections are outbound TCP 80, 443 or 8080; those are generic and left out of this object. LOLRMM (lolrmm.io/tools/ammyy-admin) lists network ports 5931, 80, 443, 8080 and router IPs 136.243.104.235/.242, 136.243.18.122:443. IANA registry CSV (downloaded this session) shows 5915-5962 as Unassigned, so 5931 is not IANA-registered despite some third-party lists calling it 'Official'. 'default' rests on a single example line in the vendor manual plus LOLRMM; no CISA or port-specific threat-intel source was found. Heavily abused (tech-support scams; ASEC 2025 MS-SQL intrusions; FlawedAmmyy RAT lineage); consider deny-watchlist unless it is sanctioned. CISA AA23-025A (https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a, read via search excerpts) warns legitimate RMM software is abused as a backdoor for persistence and C2; NSA's companion release recommends blocking inbound and outbound connections on common RMM ports. The advisory names no ports."
+  },
+  {
+    "id": "connectwise-automate-agent",
+    "product": "ConnectWise Automate (LabTech) agent",
+    "function": "Agent to Automate server: web, heartbeat, redirector/tunnel",
+    "use": "both",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 443
+      },
+      {
+        "proto": "tcp",
+        "port": 80
+      },
+      {
+        "proto": "tcp",
+        "port": 70
+      },
+      {
+        "proto": "udp",
+        "port": 70,
+        "to_port": 75
+      },
+      {
+        "proto": "udp",
+        "port": 40000,
+        "to_port": 41000
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "Automate agents connect outbound to the server on TCP 443 (80 if not HTTPS), UDP 70-75 and 40000-41000 for STUN/redirectors, and TCP 70 for basic-mode redirector.",
+    "source_url": "https://docs.connectwise.com/ConnectWise_Automate_Documentation/070/260",
+    "confidence": "high",
+    "notes": "docs.connectwise.com 'Security in ConnectWise Automate' Ports section. ConnectWise Comprehensive Security Best Practice Guide (university.connectwise.com, Feb 2024) recommends only UDP 75 (Enhanced Heartbeat), TCP 443, TCP 8484 (Solution Center) open on the server and closing TCP 70, UDP 70-74, TCP/UDP 8002 (mediator.labtechsoftware.com), 40000+ ranges. Agent also uses UDP 42000 locally for wake-up and tray. Minimal modern object: tcp 443 + udp 75. CISA AA23-025A (https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a, read via search excerpts) warns legitimate RMM software is abused as a backdoor for persistence and C2; NSA's companion release recommends blocking inbound and outbound connections on common RMM ports. The advisory names no ports."
+  },
+  {
+    "id": "nable-ncentral-agent",
+    "product": "N-able N-central agent/probe",
+    "function": "Agent/probe check-in, XMPP signaling and Modern Agent features to N-central server",
+    "use": "both",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 443
+      },
+      {
+        "proto": "tcp",
+        "port": 5280
+      },
+      {
+        "proto": "tcp",
+        "port": 8088
+      },
+      {
+        "proto": "tcp",
+        "port": 8443
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "N-central agents and probes check in over outbound TCP 443, use TCP 5280 for persistent XMPP signaling, Modern Agents also use TCP 8088, and TCP 8443 serves the UI and sis.n-able.com downloads.",
+    "source_url": "https://documentation.n-able.com/N-central/userguide/Content/ReleaseDocs/Install_Config/PortAccessRequirements.htm",
+    "confidence": "high",
+    "notes": "Port Access Requirements: TCP 443 agent check-in/command channel (also XMPP failover); 5280 XMPP (recommended, not required); 8088 Modern Agent/Ecoverse; Modern Agent table also lists TCP 5228/5280 XMPP conditional. TCP 8443 is the N-central web UI default port, and the Firewall Requirements page (documentation.n-able.com/.../FirewallRequirements.htm) also lists sis.n-able.com (server and agents fetch download/patch XML) on HTTP 80, HTTPS 443 and TCP 8443, so 8443 is included. LAN-only: 10004 probe cache, 15000 patch download. N-Able named in CISA Guide to Securing Remote Access Software; CISA AA23-025A (https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a, read via search excerpts) warns legitimate RMM software is abused as a backdoor for persistence and C2; NSA's companion release recommends blocking inbound and outbound connections on common RMM ports. The advisory names no ports."
+  },
+  {
+    "id": "beyondtrust-remote-support",
+    "product": "BeyondTrust Remote Support (formerly Bomgar)",
+    "function": "Rep console, customer client and Jump Client connections to the B Series appliance or cloud site",
+    "use": "both",
+    "ports": [
+      {
+        "proto": "tcp",
+        "port": 443
+      }
+    ],
+    "default_or_convention": "default",
+    "description_en": "All BeyondTrust Remote Support clients connect outbound to the site on TCP 443; cloud deployments need nothing else.",
+    "source_url": "https://docs.beyondtrust.com/rs/docs/remote-support-getting-started",
+    "confidence": "high",
+    "notes": "BeyondTrust: 'Every client makes an outbound connection to the site, so TCP 443 is required in all deployments. On-premises deployments also need ... STUN and TURN: UDP and TCP 3478 and 5349, plus UDP 49152-65535.' Port 443 is generic; detection needs appliance FQDN/IP context. Bomgar/BeyondTrust named in CISA Guide to Securing Remote Access Software; CISA AA23-025A (https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a, read via search excerpts) warns legitimate RMM software is abused as a backdoor for persistence and C2; NSA's companion release recommends blocking inbound and outbound connections on common RMM ports. The advisory names no ports."
+  }
+]

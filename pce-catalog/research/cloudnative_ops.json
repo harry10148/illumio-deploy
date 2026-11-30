@@ -1,0 +1,4675 @@
+[
+ {
+  "id": "k8s-apiserver",
+  "product": "Kubernetes",
+  "function": "kube-apiserver (control plane API)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 6443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Kubernetes API server endpoint used by all nodes, controllers and kubectl clients.",
+  "source_url": "https://kubernetes.io/docs/reference/networking/ports-and-protocols/",
+  "confidence": "high",
+  "notes": "Default can be overridden; often fronted by a load balancer on 443. k3s also serves its supervisor on 6443 (see k3s-supervisor)."
+ },
+ {
+  "id": "k8s-etcd",
+  "product": "Kubernetes / etcd",
+  "function": "etcd client (2379) and peer (2380) API",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2379,
+    "to_port": 2380
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "etcd client and peer ports used by kube-apiserver and etcd members.",
+  "source_url": "https://kubernetes.io/docs/reference/networking/ports-and-protocols/",
+  "confidence": "high",
+  "notes": "Cluster-internal only (apiserver and etcd members). RKE2/k3s add etcd metrics on 2381. Calico docs note etcd is IANA 2379 but can vary."
+ },
+ {
+  "id": "k8s-kubelet",
+  "product": "Kubernetes",
+  "function": "kubelet API",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 10250
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Authenticated kubelet API used by the control plane (logs, exec, metrics-server).",
+  "source_url": "https://kubernetes.io/docs/reference/networking/ports-and-protocols/",
+  "confidence": "high",
+  "notes": "Needed node-to-node for metrics-server per k3s/RKE2 docs."
+ },
+ {
+  "id": "k8s-kubelet-readonly",
+  "product": "Kubernetes",
+  "function": "kubelet read-only (unauthenticated) port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 10255
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Legacy unauthenticated read-only kubelet port; flag default 10255, set to 0 to disable.",
+  "source_url": "https://kubernetes.io/docs/reference/command-line-tools-reference/kubelet",
+  "confidence": "high",
+  "notes": "--read-only-port flag is DEPRECATED (should be set via config file). Not listed in the current K8s ports table; treat as legacy/insecure. Collision: OpenShift host-port registry assigns 10255 to kube-proxy healthz for third-party network plugins."
+ },
+ {
+  "id": "k8s-kube-scheduler",
+  "product": "Kubernetes",
+  "function": "kube-scheduler secure port (health/metrics)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 10259
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "kube-scheduler HTTPS endpoint for health and metrics, normally accessed by itself.",
+  "source_url": "https://kubernetes.io/docs/reference/networking/ports-and-protocols/",
+  "confidence": "high",
+  "notes": "Control-plane only."
+ },
+ {
+  "id": "k8s-kube-controller-manager",
+  "product": "Kubernetes",
+  "function": "kube-controller-manager secure port",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 10257
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "kube-controller-manager HTTPS endpoint for health and metrics.",
+  "source_url": "https://kubernetes.io/docs/reference/networking/ports-and-protocols/",
+  "confidence": "high",
+  "notes": "Control-plane only."
+ },
+ {
+  "id": "k8s-cloud-controller-manager",
+  "product": "Kubernetes",
+  "function": "cloud-controller-manager metrics/health",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 10258
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "cloud-controller-manager health and metrics endpoint.",
+  "source_url": "https://docs.k3s.io/installation/requirements",
+  "confidence": "medium",
+  "notes": "Listed in k3s 'Local Ports' (loopback) and OpenShift host-port registry (4.9+)."
+ },
+ {
+  "id": "k8s-kube-proxy-health",
+  "product": "Kubernetes",
+  "function": "kube-proxy health check",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 10256
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "kube-proxy healthz endpoint used by itself and external load balancers.",
+  "source_url": "https://kubernetes.io/docs/reference/networking/ports-and-protocols/",
+  "confidence": "high",
+  "notes": "kube-proxy metrics is 10249 on loopback (k3s Local Ports). In OpenShift 10256 is the ovnkube-node healthz."
+ },
+ {
+  "id": "k8s-nodeport",
+  "product": "Kubernetes",
+  "function": "NodePort Services range",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 30000,
+    "to_port": 32767
+   },
+   {
+    "proto": "udp",
+    "port": 30000,
+    "to_port": 32767
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Default port range for Service type NodePort on every node.",
+  "source_url": "https://kubernetes.io/docs/reference/networking/ports-and-protocols/",
+  "confidence": "high",
+  "notes": "Range is configurable (--service-node-port-range). OpenShift says block it if NodePort is unused."
+ },
+ {
+  "id": "coredns-dns",
+  "product": "CoreDNS (Kubernetes cluster DNS)",
+  "function": "DNS service",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 53
+   },
+   {
+    "proto": "tcp",
+    "port": 53
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Cluster DNS served by CoreDNS on the standard DNS port.",
+  "source_url": "https://coredns.io/plugins/metrics/",
+  "confidence": "high",
+  "notes": "CoreDNS metric labels show server dns://:53. OpenShift host-port registry also lists 53/coredns."
+ },
+ {
+  "id": "coredns-metrics",
+  "product": "CoreDNS (Kubernetes cluster DNS)",
+  "function": "Prometheus metrics",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9153
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "CoreDNS prometheus plugin metrics endpoint (/metrics).",
+  "source_url": "https://coredns.io/plugins/metrics/",
+  "confidence": "medium",
+  "notes": "Plugin default binds localhost:9153; Kubernetes deployments typically configure 'prometheus :9153' so it becomes reachable for scraping (verify Corefile). Also registered in Prometheus default port allocations."
+ },
+ {
+  "id": "openshift-mcs",
+  "product": "Red Hat OpenShift",
+  "function": "Machine Config Server",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 22623
+   },
+   {
+    "proto": "tcp",
+    "port": 22624
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Machine Config Server on control-plane nodes serving Ignition configs to joining machines.",
+  "source_url": "https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installation_configuration/configuring-firewall",
+  "confidence": "high",
+  "notes": "22623 via the API/ingress load balancer during install; 22624 also listed in the 4.20+/4.22 flow matrix. Control-plane only."
+ },
+ {
+  "id": "openshift-host-services",
+  "product": "Red Hat OpenShift",
+  "function": "Host-level services range",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9000,
+    "to_port": 9999
+   },
+   {
+    "proto": "udp",
+    "port": 9000,
+    "to_port": 9999
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Reserved range for OpenShift host-network components (node_exporter 9100-9101, CVO 9099, etcd metrics 9978-9980, OVN 9641-9644).",
+  "source_url": "https://docs.redhat.com/en/documentation/openshift_container_platform/4.15/html/installing_on_bare_metal/installing-bare-metal-network-customizations",
+  "confidence": "high",
+  "notes": "Must be open between nodes. Huge collision zone: SonarQube/Graylog/Keycloak-mgmt 9000, Prometheus 9090+, Illumio Kubelink 9000, PingFederate 9999. Do not place user workloads here."
+ },
+ {
+  "id": "openshift-ingress-metrics",
+  "product": "Red Hat OpenShift",
+  "function": "Ingress router metrics / healthz",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 1936
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Ingress Controller metrics and /healthz/ready probe port on nodes.",
+  "source_url": "https://docs.redhat.com/en/documentation/openshift_container_platform/4.15/html/installing_on_bare_metal/installing-bare-metal-network-customizations",
+  "confidence": "high",
+  "notes": "Do not expose through the ingress load balancer (leaks stats)."
+ },
+ {
+  "id": "openshift-ovn-geneve",
+  "product": "Red Hat OpenShift (OVN-Kubernetes)",
+  "function": "Geneve overlay",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 6081
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Geneve encapsulation between nodes for OVN-Kubernetes.",
+  "source_url": "https://docs.redhat.com/en/documentation/openshift_container_platform/4.15/html/installing_on_bare_metal/installing-bare-metal-network-customizations",
+  "confidence": "high",
+  "notes": "Same port as Cilium Geneve. OpenShift 4.15 doc also lists UDP 4789 VXLAN."
+ },
+ {
+  "id": "openshift-ipsec",
+  "product": "Red Hat OpenShift (OVN-Kubernetes)",
+  "function": "IPsec for pod traffic encryption",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 500
+   },
+   {
+    "proto": "udp",
+    "port": 4500
+   },
+   {
+    "proto": "50",
+    "port": null
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "IKE, NAT-T and ESP used when OVN-Kubernetes IPsec is enabled.",
+  "source_url": "https://docs.redhat.com/en/documentation/openshift_container_platform/4.15/html/installing_on_bare_metal/installing-bare-metal-network-customizations",
+  "confidence": "high",
+  "notes": "Only when IPsec encryption is enabled."
+ },
+ {
+  "id": "rke2-supervisor",
+  "product": "SUSE RKE2 / Rancher",
+  "function": "RKE2 supervisor API",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9345
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "RKE2 supervisor API on server nodes used by joining nodes.",
+  "source_url": "https://docs.rke2.io/install/requirements",
+  "confidence": "high",
+  "notes": "Kubernetes API remains on 6443."
+ },
+ {
+  "id": "rke2-canal-health",
+  "product": "SUSE RKE2 (Canal CNI)",
+  "function": "Canal health checks",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9099
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Canal CNI health check port between RKE2 nodes.",
+  "source_url": "https://docs.rke2.io/install/requirements",
+  "confidence": "high",
+  "notes": "Collision: OpenShift Cluster Version Operator uses 9099."
+ },
+ {
+  "id": "k3s-supervisor",
+  "product": "SUSE k3s",
+  "function": "k3s supervisor + Kubernetes API",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 6443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Combined k3s supervisor and API server port; agents reverse-tunnel kubelet traffic through it.",
+  "source_url": "https://docs.k3s.io/installation/requirements",
+  "confidence": "high",
+  "notes": "k3s nodes otherwise only need flannel ports; also 2379-2380 for embedded-etcd HA, 10250 for metrics-server."
+ },
+ {
+  "id": "k3s-spegel",
+  "product": "SUSE k3s",
+  "function": "Embedded distributed registry (Spegel)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5001
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Peer-to-peer image registry mirror between k3s nodes.",
+  "source_url": "https://docs.k3s.io/installation/requirements",
+  "confidence": "high",
+  "notes": "Only when embedded registry is enabled (also uses 6443)."
+ },
+ {
+  "id": "calico-bgp",
+  "product": "Calico (Tigera)",
+  "function": "BGP peering",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 179
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "BGP sessions between Calico nodes (and route reflectors / ToR).",
+  "source_url": "https://docs.tigera.io/calico/latest/getting-started/kubernetes/requirements",
+  "confidence": "high",
+  "notes": "Bidirectional between all nodes."
+ },
+ {
+  "id": "calico-ipip",
+  "product": "Calico (Tigera)",
+  "function": "IP-in-IP encapsulation",
+  "ports": [
+   {
+    "proto": "4",
+    "port": null
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "IP-in-IP (IP protocol 4) overlay used by Calico by default.",
+  "source_url": "https://docs.tigera.io/calico/latest/getting-started/kubernetes/requirements",
+  "confidence": "high",
+  "notes": "Not a TCP/UDP port; firewall must allow IP protocol number 4."
+ },
+ {
+  "id": "calico-vxlan",
+  "product": "Calico (Tigera)",
+  "function": "VXLAN overlay",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 4789
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "VXLAN overlay when Calico VXLAN mode is enabled.",
+  "source_url": "https://docs.tigera.io/calico/latest/getting-started/kubernetes/requirements",
+  "confidence": "high",
+  "notes": "Collision: IANA VXLAN 4789 also used by Docker Swarm overlay, OpenShift SDN, Flannel on Windows."
+ },
+ {
+  "id": "calico-typha",
+  "product": "Calico (Tigera)",
+  "function": "Typha datastore fan-out",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5473
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Felix agents connect to Typha for datastore updates.",
+  "source_url": "https://docs.tigera.io/calico/latest/getting-started/kubernetes/requirements",
+  "confidence": "high",
+  "notes": "Inbound on Typha hosts."
+ },
+ {
+  "id": "calico-wireguard",
+  "product": "Calico (Tigera)",
+  "function": "WireGuard encryption",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 51820
+   },
+   {
+    "proto": "udp",
+    "port": 51821
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "WireGuard tunnels for in-cluster pod traffic encryption (51820 IPv4, 51821 IPv6).",
+  "source_url": "https://docs.tigera.io/calico/latest/getting-started/kubernetes/requirements",
+  "confidence": "high",
+  "notes": "Same defaults as Flannel/k3s/RKE2 Canal WireGuard; Cilium uses 51871 instead."
+ },
+ {
+  "id": "flannel-vxlan",
+  "product": "Flannel",
+  "function": "VXLAN backend",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 8472
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Flannel VXLAN encapsulation; defaults to the Linux kernel VXLAN port 8472.",
+  "source_url": "https://github.com/flannel-io/flannel/blob/master/Documentation/backends.md",
+  "confidence": "high",
+  "notes": "On Windows Flannel must use 4789. Calico requirements page lists flannel VXLAN as 4789 (discrepancy; kernel default is 8472, confirmed by k3s/RKE2 docs). Collision with Cilium VXLAN 8472. Never expose to the internet."
+ },
+ {
+  "id": "flannel-wireguard",
+  "product": "Flannel",
+  "function": "WireGuard backend",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 51820
+   },
+   {
+    "proto": "udp",
+    "port": 51821
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Flannel WireGuard backend listen ports (IPv4 / IPv6).",
+  "source_url": "https://github.com/flannel-io/flannel/blob/master/Documentation/backends.md",
+  "confidence": "high",
+  "notes": "Also the k3s Flannel WireGuard defaults."
+ },
+ {
+  "id": "flannel-udp",
+  "product": "Flannel",
+  "function": "UDP backend (debug only)",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 8285
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Legacy userspace UDP encapsulation backend, debugging only.",
+  "source_url": "https://github.com/flannel-io/flannel/blob/master/Documentation/backends.md",
+  "confidence": "high",
+  "notes": "Rarely used."
+ },
+ {
+  "id": "cilium-health",
+  "product": "Cilium",
+  "function": "cilium-health node connectivity",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4240
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Node-to-node health probing by cilium-health.",
+  "source_url": "https://docs.cilium.io/en/stable/operations/system_requirements/",
+  "confidence": "high",
+  "notes": "Also uses ICMP echo (type 8/0) between nodes."
+ },
+ {
+  "id": "cilium-hubble-server",
+  "product": "Cilium",
+  "function": "Hubble server",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4244
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Per-node Hubble flow-observability server.",
+  "source_url": "https://docs.cilium.io/en/stable/operations/system_requirements/",
+  "confidence": "high",
+  "notes": "Hubble Relay connects to it."
+ },
+ {
+  "id": "cilium-hubble-relay",
+  "product": "Cilium",
+  "function": "Hubble Relay",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4245
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Cluster-wide Hubble Relay API for CLI/UI.",
+  "source_url": "https://docs.cilium.io/en/stable/operations/system_requirements/",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "cilium-mutual-auth",
+  "product": "Cilium",
+  "function": "Mutual authentication",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4250
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Cilium mutual authentication port.",
+  "source_url": "https://docs.cilium.io/en/stable/operations/system_requirements/",
+  "confidence": "high",
+  "notes": "Spire agent health 4251 is loopback only."
+ },
+ {
+  "id": "cilium-vxlan",
+  "product": "Cilium",
+  "function": "VXLAN overlay",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 8472
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Cilium default tunneling (Linux kernel VXLAN port).",
+  "source_url": "https://docs.cilium.io/en/stable/operations/system_requirements/",
+  "confidence": "high",
+  "notes": "Collision with Flannel VXLAN 8472."
+ },
+ {
+  "id": "cilium-geneve",
+  "product": "Cilium",
+  "function": "Geneve overlay",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 6081
+   }
+  ],
+  "default_or_convention": "configurable",
+  "description_en": "Cilium Geneve tunnel mode.",
+  "source_url": "https://docs.cilium.io/en/stable/operations/system_requirements/",
+  "confidence": "high",
+  "notes": "Only in Geneve mode. Same port as OpenShift OVN-Kubernetes."
+ },
+ {
+  "id": "cilium-wireguard",
+  "product": "Cilium",
+  "function": "WireGuard encryption",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 51871
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Cilium transparent encryption WireGuard tunnel endpoint.",
+  "source_url": "https://docs.cilium.io/en/stable/operations/system_requirements/",
+  "confidence": "high",
+  "notes": "Note: 51871, NOT 51820 like Calico/Flannel. IPsec mode needs ESP (IP proto 50) instead."
+ },
+ {
+  "id": "cilium-metrics",
+  "product": "Cilium",
+  "function": "Prometheus metrics (agent/operator/envoy)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9962,
+    "to_port": 9964
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Prometheus metrics: 9962 cilium-agent, 9963 cilium-operator, 9964 cilium-envoy.",
+  "source_url": "https://docs.cilium.io/en/stable/operations/system_requirements/",
+  "confidence": "high",
+  "notes": "pprof/gops/health ports 6060-6062, 9878-9879, 9890-9893, 9901 are loopback only."
+ },
+ {
+  "id": "weave-control",
+  "product": "Weave Net",
+  "function": "Control plane",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 6783
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Weave Net peer control connections.",
+  "source_url": "https://github.com/weaveworks/weave/blob/master/site/faq.md",
+  "confidence": "high",
+  "notes": "TCP 6784 is localhost-only (commands); do not open."
+ },
+ {
+  "id": "weave-data",
+  "product": "Weave Net",
+  "function": "Data plane (sleeve / fastdp)",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 6783,
+    "to_port": 6784
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Weave Net data plane encapsulated traffic.",
+  "source_url": "https://github.com/weaveworks/weave/blob/master/site/faq.md",
+  "confidence": "high",
+  "notes": "Encrypted fastdp also needs ESP (IP proto 50)."
+ },
+ {
+  "id": "weave-metrics",
+  "product": "Weave Net",
+  "function": "Metrics",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 6781,
+    "to_port": 6782
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Weave Net daemon metrics endpoints.",
+  "source_url": "https://github.com/weaveworks/weave/blob/master/site/faq.md",
+  "confidence": "high",
+  "notes": "Only open if scraping from other hosts."
+ },
+ {
+  "id": "docker-daemon-plain",
+  "product": "Docker Engine",
+  "function": "Remote API (no TLS)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2375
+   }
+  ],
+  "default_or_convention": "convention",
+  "description_en": "Unencrypted Docker remote API when dockerd is configured to listen on TCP.",
+  "source_url": "https://docs.docker.com/engine/daemon/remote-access/",
+  "confidence": "high",
+  "notes": "Disabled by default (Unix socket). Exposure = root on host; treat as high-risk."
+ },
+ {
+  "id": "docker-daemon-tls",
+  "product": "Docker Engine",
+  "function": "Remote API (TLS)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2376
+   }
+  ],
+  "default_or_convention": "convention",
+  "description_en": "TLS-protected Docker remote API.",
+  "source_url": "https://docs.docker.com/engine/daemon/remote-access/",
+  "confidence": "high",
+  "notes": "Disabled by default."
+ },
+ {
+  "id": "docker-swarm-manager",
+  "product": "Docker Swarm",
+  "function": "Cluster management (managers)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2377
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Swarm manager communication with and between manager nodes.",
+  "source_url": "https://docs.docker.com/engine/swarm/swarm-tutorial/",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "docker-swarm-gossip",
+  "product": "Docker Swarm",
+  "function": "Overlay network node discovery",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 7946
+   },
+   {
+    "proto": "udp",
+    "port": 7946
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Gossip/discovery between Swarm nodes.",
+  "source_url": "https://docs.docker.com/engine/swarm/swarm-tutorial/",
+  "confidence": "high",
+  "notes": "Collision: Tempo memberlist gossip 7946 (grafana/skills reference, not primary docs)."
+ },
+ {
+  "id": "docker-swarm-overlay",
+  "product": "Docker Swarm",
+  "function": "Overlay data path (VXLAN)",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 4789
+   },
+   {
+    "proto": "50",
+    "port": null
+   }
+  ],
+  "default_or_convention": "configurable",
+  "description_en": "VXLAN data path for overlay networks; ESP (IP 50) when overlay encryption is enabled.",
+  "source_url": "https://docs.docker.com/engine/swarm/swarm-tutorial/",
+  "confidence": "high",
+  "notes": "4789 configurable via --data-path-port; VXLAN has no authentication, never open at perimeter."
+ },
+ {
+  "id": "container-registry",
+  "product": "CNCF Distribution (Docker registry)",
+  "function": "Registry HTTP API",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5000
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Registry server listens on 5000 inside the container by default.",
+  "source_url": "https://distribution.github.io/distribution/about/deploying/",
+  "confidence": "high",
+  "notes": "Often published on 443 with TLS. Collisions: GitLab bundled registry listens 5000 internally; QRadar Console si-registry 5000; Datadog go_expvar 5000 (local)."
+ },
+ {
+  "id": "harbor-https",
+  "product": "Harbor",
+  "function": "Portal and core API (HTTPS)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Harbor portal, core API and registry over HTTPS.",
+  "source_url": "https://goharbor.io/docs/install-config/installation-prereqs",
+  "confidence": "high",
+  "notes": "Configurable in harbor.yml."
+ },
+ {
+  "id": "harbor-http",
+  "product": "Harbor",
+  "function": "Portal and core API (HTTP)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 80
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Harbor HTTP listener (usually redirected to HTTPS).",
+  "source_url": "https://goharbor.io/docs/install-config/installation-prereqs",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "harbor-notary",
+  "product": "Harbor",
+  "function": "Docker Content Trust (Notary)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Notary service, only when Content Trust is enabled.",
+  "source_url": "https://goharbor.io/docs/install-config/installation-prereqs",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "istio-sidecar-traffic",
+  "product": "Istio",
+  "function": "Envoy sidecar traffic capture / HBONE",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 15001
+   },
+   {
+    "proto": "tcp",
+    "port": 15006
+   },
+   {
+    "proto": "tcp",
+    "port": 15008
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Envoy outbound (15001), inbound (15006) capture and HBONE mTLS tunnel (15008).",
+  "source_url": "https://istio.io/latest/docs/ops/deployment/application-requirements/",
+  "confidence": "high",
+  "notes": "Applications must not use 15000-15090. Not a contiguous 15000-15021 range."
+ },
+ {
+  "id": "istio-sidecar-telemetry",
+  "product": "Istio",
+  "function": "Sidecar health and Prometheus telemetry",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 15020
+   },
+   {
+    "proto": "tcp",
+    "port": 15021
+   },
+   {
+    "proto": "tcp",
+    "port": 15090
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Merged Prometheus telemetry (15020), health checks (15021), Envoy stats (15090).",
+  "source_url": "https://istio.io/latest/docs/ops/deployment/application-requirements/",
+  "confidence": "high",
+  "notes": "Scraped by monitoring / probed by kubelet."
+ },
+ {
+  "id": "istio-sidecar-local",
+  "product": "Istio",
+  "function": "Pod-internal Envoy admin/debug ports",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 15000
+   },
+   {
+    "proto": "tcp",
+    "port": 15002
+   },
+   {
+    "proto": "tcp",
+    "port": 15004
+   },
+   {
+    "proto": "udp",
+    "port": 15053
+   },
+   {
+    "proto": "tcp",
+    "port": 15053
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Envoy admin, failure detection, debug and DNS capture ports that stay inside the pod.",
+  "source_url": "https://istio.io/latest/docs/ops/deployment/application-requirements/",
+  "confidence": "high",
+  "notes": "Pod-internal only; no network rule needed. Listed for completeness/anti-collision."
+ },
+ {
+  "id": "istiod-xds",
+  "product": "Istio (istiod)",
+  "function": "XDS and CA services",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 15010
+   },
+   {
+    "proto": "tcp",
+    "port": 15012
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Control plane XDS/CA: 15012 TLS/mTLS (production), 15010 plaintext (secure networks only).",
+  "source_url": "https://istio.io/latest/docs/ops/deployment/application-requirements/",
+  "confidence": "high",
+  "notes": "Sidecars connect to istiod."
+ },
+ {
+  "id": "istiod-webhook",
+  "product": "Istio (istiod)",
+  "function": "Admission webhook",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 15017
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Webhook container port 15017, exposed via service port 443 to the kube-apiserver.",
+  "source_url": "https://istio.io/latest/docs/ops/deployment/application-requirements/",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "istiod-monitoring",
+  "product": "Istio (istiod)",
+  "function": "Control plane monitoring",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 15014
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "istiod self-monitoring/metrics port.",
+  "source_url": "https://istio.io/latest/docs/ops/deployment/application-requirements/",
+  "confidence": "high",
+  "notes": "Debug 8080 container port is deprecated."
+ },
+ {
+  "id": "prometheus-server",
+  "product": "Prometheus",
+  "function": "Prometheus server UI/API",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9090
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Prometheus server HTTP UI, API and remote-read/scrape federation.",
+  "source_url": "https://github.com/prometheus/prometheus/wiki/Default-port-allocations",
+  "confidence": "high",
+  "notes": "Collisions: Weblogic 9090 (Nagios port list), Chef oc-id 9090, ArcSight ESM service-layer 9090, OpenShift 9000-9999 range."
+ },
+ {
+  "id": "prometheus-pushgateway",
+  "product": "Prometheus",
+  "function": "Pushgateway",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9091
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Pushgateway that receives pushed metrics from batch jobs.",
+  "source_url": "https://github.com/prometheus/prometheus/wiki/Default-port-allocations",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "alertmanager-web",
+  "product": "Prometheus Alertmanager",
+  "function": "Alertmanager UI/API",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9093
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Alertmanager HTTP API receiving alerts from Prometheus.",
+  "source_url": "https://github.com/prometheus/alertmanager",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "alertmanager-cluster",
+  "product": "Prometheus Alertmanager",
+  "function": "HA cluster gossip",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9094
+   },
+   {
+    "proto": "udp",
+    "port": 9094
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Alertmanager HA mesh (--cluster.listen-address default 0.0.0.0:9094); both TCP and UDP required.",
+  "source_url": "https://github.com/prometheus/alertmanager",
+  "confidence": "high",
+  "notes": "Cluster-internal between Alertmanager peers only."
+ },
+ {
+  "id": "node-exporter",
+  "product": "Prometheus node_exporter",
+  "function": "Prometheus exporter metrics endpoint",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9100
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Prometheus node_exporter /metrics endpoint scraped by Prometheus on its allocated port 9100.",
+  "source_url": "https://github.com/prometheus/prometheus/wiki/Default-port-allocations",
+  "confidence": "high",
+  "notes": "Shipped default per the Prometheus default port allocations registry; configurable. Collision: IANA 9100 = HP/Printer PDL data stream (raw/JetDirect printing). A 'port 9100' rule may match printers. OpenShift node-exporter 9100-9101 behind kube-rbac-proxy."
+ },
+ {
+  "id": "haproxy-exporter",
+  "product": "Prometheus HAProxy exporter",
+  "function": "Prometheus exporter metrics endpoint",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9101
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Prometheus HAProxy exporter /metrics endpoint scraped by Prometheus on its allocated port 9101.",
+  "source_url": "https://github.com/prometheus/prometheus/wiki/Default-port-allocations",
+  "confidence": "high",
+  "notes": "Shipped default per the Prometheus default port allocations registry; configurable. Collision: IANA 9101 Bacula Director. HAProxy v2+ has native endpoint (8404)."
+ },
+ {
+  "id": "statsd-exporter",
+  "product": "Prometheus statsd_exporter (metrics)",
+  "function": "Prometheus exporter metrics endpoint",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9102
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Prometheus statsd_exporter (metrics) /metrics endpoint scraped by Prometheus on its allocated port 9102.",
+  "source_url": "https://github.com/prometheus/prometheus/wiki/Default-port-allocations",
+  "confidence": "high",
+  "notes": "Shipped default per the Prometheus default port allocations registry; configurable. Collision: IANA 9102 Bacula File Daemon."
+ },
+ {
+  "id": "collectd-exporter",
+  "product": "Prometheus collectd_exporter",
+  "function": "Prometheus exporter metrics endpoint",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9103
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Prometheus collectd_exporter /metrics endpoint scraped by Prometheus on its allocated port 9103.",
+  "source_url": "https://github.com/prometheus/prometheus/wiki/Default-port-allocations",
+  "confidence": "high",
+  "notes": "Shipped default per the Prometheus default port allocations registry; configurable. Collision: IANA 9103 Bacula Storage Daemon."
+ },
+ {
+  "id": "mysqld-exporter",
+  "product": "Prometheus mysqld_exporter",
+  "function": "Prometheus exporter metrics endpoint",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9104
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Prometheus mysqld_exporter /metrics endpoint scraped by Prometheus on its allocated port 9104.",
+  "source_url": "https://github.com/prometheus/prometheus/wiki/Default-port-allocations",
+  "confidence": "high",
+  "notes": "Shipped default per the Prometheus default port allocations registry; configurable."
+ },
+ {
+  "id": "consul-exporter",
+  "product": "Prometheus consul_exporter",
+  "function": "Prometheus exporter metrics endpoint",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9107
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Prometheus consul_exporter /metrics endpoint scraped by Prometheus on its allocated port 9107.",
+  "source_url": "https://github.com/prometheus/prometheus/wiki/Default-port-allocations",
+  "confidence": "high",
+  "notes": "Shipped default per the Prometheus default port allocations registry; configurable. Collision: OpenShift egressip-node-healthcheck 9107."
+ },
+ {
+  "id": "nginx-exporter",
+  "product": "NGINX Prometheus exporter",
+  "function": "Prometheus exporter metrics endpoint",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9113
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "NGINX Prometheus exporter /metrics endpoint scraped by Prometheus on its allocated port 9113.",
+  "source_url": "https://github.com/prometheus/prometheus/wiki/Default-port-allocations",
+  "confidence": "high",
+  "notes": "Shipped default per the Prometheus default port allocations registry; configurable."
+ },
+ {
+  "id": "elasticsearch-exporter",
+  "product": "Elasticsearch exporter",
+  "function": "Prometheus exporter metrics endpoint",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9114
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Elasticsearch exporter /metrics endpoint scraped by Prometheus on its allocated port 9114.",
+  "source_url": "https://github.com/prometheus/prometheus/wiki/Default-port-allocations",
+  "confidence": "high",
+  "notes": "Shipped default per the Prometheus default port allocations registry; configurable."
+ },
+ {
+  "id": "blackbox-exporter",
+  "product": "Prometheus blackbox_exporter",
+  "function": "Prometheus exporter metrics endpoint",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9115
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Prometheus blackbox_exporter /metrics endpoint scraped by Prometheus on its allocated port 9115.",
+  "source_url": "https://github.com/prometheus/prometheus/wiki/Default-port-allocations",
+  "confidence": "high",
+  "notes": "Shipped default per the Prometheus default port allocations registry; configurable. Wiki also lists 9110 for blackbox (historic); 9115 is the standard default."
+ },
+ {
+  "id": "snmp-exporter",
+  "product": "Prometheus snmp_exporter",
+  "function": "Prometheus exporter metrics endpoint",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9116
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Prometheus snmp_exporter /metrics endpoint scraped by Prometheus on its allocated port 9116.",
+  "source_url": "https://github.com/prometheus/prometheus/wiki/Default-port-allocations",
+  "confidence": "high",
+  "notes": "Shipped default per the Prometheus default port allocations registry; configurable."
+ },
+ {
+  "id": "redis-exporter",
+  "product": "redis_exporter",
+  "function": "Prometheus exporter metrics endpoint",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9121
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "redis_exporter /metrics endpoint scraped by Prometheus on its allocated port 9121.",
+  "source_url": "https://github.com/prometheus/prometheus/wiki/Default-port-allocations",
+  "confidence": "high",
+  "notes": "Shipped default per the Prometheus default port allocations registry; configurable."
+ },
+ {
+  "id": "windows-exporter",
+  "product": "windows_exporter (formerly wmi_exporter)",
+  "function": "Prometheus exporter metrics endpoint",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9182
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "windows_exporter (formerly wmi_exporter) /metrics endpoint scraped by Prometheus on its allocated port 9182.",
+  "source_url": "https://github.com/prometheus/prometheus/wiki/Default-port-allocations",
+  "confidence": "high",
+  "notes": "Shipped default per the Prometheus default port allocations registry; configurable."
+ },
+ {
+  "id": "postgres-exporter",
+  "product": "postgres_exporter",
+  "function": "Prometheus exporter metrics endpoint",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9187
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "postgres_exporter /metrics endpoint scraped by Prometheus on its allocated port 9187.",
+  "source_url": "https://github.com/prometheus/prometheus/wiki/Default-port-allocations",
+  "confidence": "high",
+  "notes": "Shipped default per the Prometheus default port allocations registry; configurable."
+ },
+ {
+  "id": "mongodb-exporter",
+  "product": "Percona mongodb_exporter",
+  "function": "Prometheus exporter metrics endpoint",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9216
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Percona mongodb_exporter /metrics endpoint scraped by Prometheus on its allocated port 9216.",
+  "source_url": "https://github.com/prometheus/prometheus/wiki/Default-port-allocations",
+  "confidence": "high",
+  "notes": "Shipped default per the Prometheus default port allocations registry; configurable."
+ },
+ {
+  "id": "process-exporter",
+  "product": "process-exporter",
+  "function": "Prometheus exporter metrics endpoint",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9256
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "process-exporter /metrics endpoint scraped by Prometheus on its allocated port 9256.",
+  "source_url": "https://github.com/prometheus/prometheus/wiki/Default-port-allocations",
+  "confidence": "high",
+  "notes": "Shipped default per the Prometheus default port allocations registry; configurable."
+ },
+ {
+  "id": "telegraf-prometheus-client",
+  "product": "Telegraf prometheus_client output",
+  "function": "Prometheus exporter metrics endpoint",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9273
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Telegraf prometheus_client output /metrics endpoint scraped by Prometheus on its allocated port 9273.",
+  "source_url": "https://github.com/prometheus/prometheus/wiki/Default-port-allocations",
+  "confidence": "high",
+  "notes": "Shipped default per the Prometheus default port allocations registry; configurable. Telegraf exposes collected metrics for Prometheus scraping on 9273."
+ },
+ {
+  "id": "kafka-exporter",
+  "product": "kafka_exporter",
+  "function": "Prometheus exporter metrics endpoint",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9308
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "kafka_exporter /metrics endpoint scraped by Prometheus on its allocated port 9308.",
+  "source_url": "https://github.com/prometheus/prometheus/wiki/Default-port-allocations",
+  "confidence": "high",
+  "notes": "Shipped default per the Prometheus default port allocations registry; configurable."
+ },
+ {
+  "id": "jmx-exporter",
+  "product": "Prometheus JMX exporter",
+  "function": "Prometheus exporter metrics endpoint",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9404
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Prometheus JMX exporter /metrics endpoint scraped by Prometheus on its allocated port 9404.",
+  "source_url": "https://github.com/prometheus/prometheus/wiki/Default-port-allocations",
+  "confidence": "high",
+  "notes": "Shipped default per the Prometheus default port allocations registry; configurable."
+ },
+ {
+  "id": "rabbitmq-exporter",
+  "product": "kbudde rabbitmq_exporter",
+  "function": "Prometheus exporter metrics endpoint",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9419
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "kbudde rabbitmq_exporter /metrics endpoint scraped by Prometheus on its allocated port 9419.",
+  "source_url": "https://github.com/prometheus/prometheus/wiki/Default-port-allocations",
+  "confidence": "high",
+  "notes": "Shipped default per the Prometheus default port allocations registry; configurable. Collision: Veeam Backup & Replication REST API 9419."
+ },
+ {
+  "id": "grafana-web",
+  "product": "Grafana",
+  "function": "Web UI/API",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 3000
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Grafana http_port default 3000.",
+  "source_url": "https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana",
+  "confidence": "high",
+  "notes": "Collision: PingAccess engine default 3000; many dev web servers."
+ },
+ {
+  "id": "loki-http",
+  "product": "Grafana Loki",
+  "function": "HTTP API (push/query)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 3100
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Loki server http_listen_port default 3100 (Promtail/Alloy push, Grafana query).",
+  "source_url": "https://grafana.com/docs/loki/latest/configure/",
+  "confidence": "high",
+  "notes": "Collision: Illumio PCE intra-cluster data collector range 3100-3600."
+ },
+ {
+  "id": "loki-grpc",
+  "product": "Grafana Loki",
+  "function": "gRPC (component-to-component)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9095
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Loki server grpc_listen_port default 9095.",
+  "source_url": "https://grafana.com/docs/loki/latest/configure/",
+  "confidence": "high",
+  "notes": "Same default as Tempo gRPC 9095."
+ },
+ {
+  "id": "tempo-http",
+  "product": "Grafana Tempo",
+  "function": "HTTP API / query frontend",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 3200
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Tempo http_listen_port default 3200.",
+  "source_url": "http://grafana.com/docs/tempo/latest/configuration",
+  "confidence": "high",
+  "notes": "Tempo ingests OTLP 4317/4318, Jaeger and Zipkin ports (see those entries)."
+ },
+ {
+  "id": "tempo-grpc",
+  "product": "Grafana Tempo",
+  "function": "gRPC (internal)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9095
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Tempo grpc_listen_port default 9095.",
+  "source_url": "http://grafana.com/docs/tempo/latest/configuration",
+  "confidence": "high",
+  "notes": "Same as Loki 9095."
+ },
+ {
+  "id": "thanos-grpc",
+  "product": "Thanos",
+  "function": "gRPC StoreAPI",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 10901
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Thanos component gRPC (StoreAPI) default 0.0.0.0:10901.",
+  "source_url": "https://thanos.io/tip/components/sidecar.md",
+  "confidence": "high",
+  "notes": "Querier -> sidecar/store/receive."
+ },
+ {
+  "id": "thanos-http",
+  "product": "Thanos",
+  "function": "HTTP endpoints",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 10902
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Thanos component HTTP (metrics/UI) default 0.0.0.0:10902.",
+  "source_url": "https://thanos.io/tip/components/sidecar.md",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "otlp-grpc",
+  "product": "OpenTelemetry (OTLP)",
+  "function": "OTLP/gRPC receiver",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4317
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "OTLP over gRPC default endpoint localhost:4317.",
+  "source_url": "https://opentelemetry.io/docs/specs/OTel/protocol/exporter",
+  "confidence": "high",
+  "notes": "Collector, Jaeger v2, Tempo receivers use the same default."
+ },
+ {
+  "id": "otlp-http",
+  "product": "OpenTelemetry (OTLP)",
+  "function": "OTLP/HTTP receiver",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4318
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "OTLP over HTTP default endpoint localhost:4318 (/v1/traces, /v1/metrics, /v1/logs).",
+  "source_url": "https://opentelemetry.io/docs/specs/OTel/protocol/exporter",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "jaeger-agent-thrift",
+  "product": "Jaeger",
+  "function": "Legacy Thrift over UDP (agent)",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 6831
+   },
+   {
+    "proto": "udp",
+    "port": 6832
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Legacy Jaeger client spans: 6831 compact Thrift, 6832 binary Thrift.",
+  "source_url": "https://www.jaegertracing.io/docs/2.23/architecture/apis/",
+  "confidence": "high",
+  "notes": "Deprecated; kept for backward compatibility."
+ },
+ {
+  "id": "jaeger-collector",
+  "product": "Jaeger",
+  "function": "Collector (legacy gRPC / Thrift HTTP)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 14250
+   },
+   {
+    "proto": "tcp",
+    "port": 14268
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Collector: 14250 legacy Protobuf gRPC, 14268 legacy Thrift over HTTP (/api/traces).",
+  "source_url": "https://www.jaegertracing.io/docs/2.23/architecture/apis/",
+  "confidence": "high",
+  "notes": "Deprecated formats; OTLP 4317/4318 preferred."
+ },
+ {
+  "id": "jaeger-query",
+  "product": "Jaeger",
+  "function": "Query UI/API",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 16686
+   },
+   {
+    "proto": "tcp",
+    "port": 16685
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Jaeger query: 16686 HTTP UI/JSON API, 16685 gRPC QueryService.",
+  "source_url": "https://www.jaegertracing.io/docs/2.23/architecture/apis/",
+  "confidence": "high",
+  "notes": "Admin/user facing."
+ },
+ {
+  "id": "jaeger-sampling",
+  "product": "Jaeger",
+  "function": "Remote sampling",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5778
+   },
+   {
+    "proto": "tcp",
+    "port": 5779
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Remote sampling strategies: 5778 HTTP, 5779 gRPC.",
+  "source_url": "https://www.jaegertracing.io/docs/2.23/architecture/apis/",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "zipkin",
+  "product": "Zipkin",
+  "function": "Collector API and UI",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9411
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Zipkin server UI and span ingestion (/api/v2/spans) on 9411.",
+  "source_url": "https://zipkin.io/pages/quickstart.html",
+  "confidence": "high",
+  "notes": "Jaeger/Tempo can also listen on 9411 for Zipkin format."
+ },
+ {
+  "id": "zabbix-agent",
+  "product": "Zabbix",
+  "function": "Agent (passive checks)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 10050
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Zabbix agent / agent 2 listen port polled by server or proxy.",
+  "source_url": "https://www.zabbix.com/documentation/current/en/manual/installation/requirements",
+  "confidence": "high",
+  "notes": "Direction: server/proxy -> agent."
+ },
+ {
+  "id": "zabbix-trapper",
+  "product": "Zabbix",
+  "function": "Server / proxy trapper",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 10051
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Zabbix server and proxy listen port for active agents, proxies, zabbix_sender and frontend.",
+  "source_url": "https://www.zabbix.com/documentation/current/en/manual/installation/requirements",
+  "confidence": "high",
+  "notes": "IANA zabbix-trapper 10051 tcp/udp. Server and proxy on same host need different ports."
+ },
+ {
+  "id": "zabbix-java-gateway",
+  "product": "Zabbix",
+  "function": "Java gateway (JMX)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 10052
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Zabbix Java gateway polled by server/proxy.",
+  "source_url": "https://www.zabbix.com/documentation/current/en/manual/installation/requirements",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "zabbix-web-service",
+  "product": "Zabbix",
+  "function": "Web service (scheduled reports)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 10053
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Zabbix web service called by server.",
+  "source_url": "https://www.zabbix.com/documentation/current/en/manual/installation/requirements",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "nagios-nrpe",
+  "product": "Nagios NRPE / NSClient++",
+  "function": "NRPE agent",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5666
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "NRPE listener on monitored hosts polled by check_nrpe (TLS in modern versions).",
+  "source_url": "https://assets.nagios.com/downloads/nagiosxi/docs/Nagios-Ports-and-Protocols.pdf",
+  "confidence": "high",
+  "notes": "NSClient++ NRPEServer default port 5666 (https://nsclient.org/docs/reference/client/NRPEServer/)."
+ },
+ {
+  "id": "nagios-nsca",
+  "product": "Nagios NSCA",
+  "function": "Passive check submission",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5667
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "NSCA daemon receiving passive check results.",
+  "source_url": "https://assets.nagios.com/downloads/nagiosxi/docs/Nagios-Ports-and-Protocols.pdf",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "nagios-ncpa",
+  "product": "Nagios NCPA",
+  "function": "NCPA agent API",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5693
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Nagios Cross-Platform Agent HTTPS API.",
+  "source_url": "https://assets.nagios.com/downloads/nagiosxi/docs/Nagios-Ports-and-Protocols.pdf",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "nsclient-checknt",
+  "product": "NSClient++",
+  "function": "check_nt (NSClient) protocol",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 12489
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Legacy check_nt listener of NSClient++.",
+  "source_url": "https://assets.nagios.com/downloads/nagiosxi/docs/Nagios-Ports-and-Protocols.pdf",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "nsclient-web",
+  "product": "NSClient++",
+  "function": "Web server / REST API",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8443
+   }
+  ],
+  "default_or_convention": "convention",
+  "description_en": "NSClient++ web server REST API, recommended port 8443.",
+  "source_url": "https://docs.centreon.com/pp/integrations/plugin-packs/getting-started/how-to-guides/centreon-nsclient-tutorial/",
+  "confidence": "medium",
+  "notes": "Third-party (Centreon) doc. Collision: 8443 also Illumio PCE, ArcSight ESM, Keycloak, Terraform Enterprise admin."
+ },
+ {
+  "id": "checkmk-agent",
+  "product": "Checkmk",
+  "function": "Agent (pull mode)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 6556
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Checkmk agent / Agent Controller listen port queried by the Checkmk site.",
+  "source_url": "https://docs.checkmk.com/latest/en/ports.html",
+  "confidence": "high",
+  "notes": "Windows agent<->controller local port 28250 (loopback). Push mode reverses direction."
+ },
+ {
+  "id": "prtg-web",
+  "product": "Paessler PRTG",
+  "function": "Web server",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 80
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "PRTG web interface/API (fallbacks 8443/8444+, 8080+).",
+  "source_url": "https://helpdesk.paessler.com/en/support/solutions/articles/76000045485-which-ports-are-required-by-prtg-",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "prtg-probe",
+  "product": "Paessler PRTG",
+  "function": "Remote probe -> core server",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 23560
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Remote probes connect to the PRTG core server on 23560.",
+  "source_url": "https://helpdesk.paessler.com/en/support/solutions/articles/76000045485-which-ports-are-required-by-prtg-",
+  "confidence": "high",
+  "notes": "Open only on the core server."
+ },
+ {
+  "id": "prtg-cluster",
+  "product": "Paessler PRTG",
+  "function": "Cluster node communication",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 23570
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "PRTG cluster node communication.",
+  "source_url": "https://helpdesk.paessler.com/en/support/solutions/articles/76000045485-which-ports-are-required-by-prtg-",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "solarwinds-agent-active",
+  "product": "SolarWinds Platform (Orion)",
+  "function": "Agent-initiated agent channel",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 17778
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Agents (and remote collectors) connect to the SolarWinds Platform server on 17778.",
+  "source_url": "https://documentation.solarwinds.com/en/success_center/orionplatform/content/core-solarwinds-port-requirements.htm",
+  "confidence": "high",
+  "notes": "Agent -> server."
+ },
+ {
+  "id": "solarwinds-agent-passive",
+  "product": "SolarWinds Platform (Orion)",
+  "function": "Server-initiated agent channel",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 17790
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Server connects to passive agents on 17790.",
+  "source_url": "https://documentation.solarwinds.com/en/success_center/orionplatform/content/core-solarwinds-port-requirements.htm",
+  "confidence": "high",
+  "notes": "Server -> agent. 17777 is inter-service on the platform."
+ },
+ {
+  "id": "datadog-dogstatsd",
+  "product": "Datadog Agent",
+  "function": "DogStatsD",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 8125
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "DogStatsD custom metrics receiver on the Agent.",
+  "source_url": "https://docs.datadoghq.com/agent/configuration/network",
+  "confidence": "high",
+  "notes": "Bound to localhost unless dogstatsd_non_local_traffic=true. Same port as Etsy StatsD 8125."
+ },
+ {
+  "id": "datadog-apm",
+  "product": "Datadog Agent",
+  "function": "APM trace receiver",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8126
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Datadog APM/profiler trace receiver.",
+  "source_url": "https://docs.datadoghq.com/agent/configuration/network",
+  "confidence": "high",
+  "notes": "Local by default; agent egress is 443 to Datadog SaaS."
+ },
+ {
+  "id": "statsd",
+  "product": "StatsD (Etsy)",
+  "function": "StatsD metrics ingestion",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 8125
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "StatsD daemon UDP listener for counters/timers.",
+  "source_url": "https://github.com/statsd/statsd",
+  "confidence": "high",
+  "notes": "TCP optional. collectd statsd plugin also defaults to 8125."
+ },
+ {
+  "id": "collectd-network",
+  "product": "collectd",
+  "function": "network plugin",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 25826
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "collectd network plugin send/listen port (multicast 239.192.74.66 by default).",
+  "source_url": "http://collectd.org/documentation/manpages/collectd.conf.html",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "splunk-web",
+  "product": "Splunk Enterprise",
+  "function": "Splunk Web",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8000
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Splunk Web UI on search heads/indexers.",
+  "source_url": "https://help.splunk.com/en/splunk-enterprise/administer/inherit-a-splunk-deployment/9.0/inherited-deployment-tasks/components-and-their-relationship-with-the-network",
+  "confidence": "high",
+  "notes": "Collision: ESXi vMotion 8000; ESXi dump collector web 8000; Illumio PCE internal 8000-8400."
+ },
+ {
+  "id": "splunk-mgmt",
+  "product": "Splunk Enterprise",
+  "function": "splunkd management / REST API",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8089
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "splunkd management port for REST, distributed search, deployment server, license manager.",
+  "source_url": "https://help.splunk.com/en/splunk-enterprise/administer/inherit-a-splunk-deployment/9.0/inherited-deployment-tasks/components-and-their-relationship-with-the-network",
+  "confidence": "high",
+  "notes": "All components listen."
+ },
+ {
+  "id": "splunk-s2s",
+  "product": "Splunk Enterprise",
+  "function": "Forwarder receiving (S2S)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9997
+   }
+  ],
+  "default_or_convention": "convention",
+  "description_en": "Indexer receiving port for universal/heavy forwarders.",
+  "source_url": "https://help.splunk.com/en/splunk-enterprise/administer/inherit-a-splunk-deployment/9.0/inherited-deployment-tasks/components-and-their-relationship-with-the-network",
+  "confidence": "high",
+  "notes": "Not set at install; 9997 is the convention."
+ },
+ {
+  "id": "splunk-hec",
+  "product": "Splunk Enterprise",
+  "function": "HTTP Event Collector",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8088
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "HEC token-based HTTP(S) ingestion on heavy forwarders/indexers.",
+  "source_url": "https://help.splunk.com/en/splunk-enterprise/administer/inherit-a-splunk-deployment/9.0/inherited-deployment-tasks/components-and-their-relationship-with-the-network",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "splunk-kvstore",
+  "product": "Splunk Enterprise",
+  "function": "App KV store",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8191
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "KV store (MongoDB) port on search heads, used for SHC replication.",
+  "source_url": "https://help.splunk.com/en/splunk-enterprise/administer/inherit-a-splunk-deployment/9.0/inherited-deployment-tasks/components-and-their-relationship-with-the-network",
+  "confidence": "high",
+  "notes": "Configurable in server.conf [kvstore]."
+ },
+ {
+  "id": "splunk-appserver",
+  "product": "Splunk Enterprise",
+  "function": "Python appserver",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8065
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Internal Python application server behind Splunk Web.",
+  "source_url": "https://www.cisco.com/c/en/us/support/docs/observability/splunk-platform/splunk-enterprise/4/SPLK049563-appserver-port-8065-information.html",
+  "confidence": "high",
+  "notes": "Bound to loopback only; no network rule needed."
+ },
+ {
+  "id": "splunk-idx-replication",
+  "product": "Splunk Enterprise",
+  "function": "Indexer cluster replication",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9887
+   },
+   {
+    "proto": "tcp",
+    "port": 8080
+   }
+  ],
+  "default_or_convention": "convention",
+  "description_en": "Indexer cluster peer replication port (9887 by doc convention; UI suggests 8080).",
+  "source_url": "https://help.splunk.com/en/splunk-enterprise/administer/inherit-a-splunk-deployment/9.0/inherited-deployment-tasks/components-and-their-relationship-with-the-network",
+  "confidence": "medium",
+  "notes": "Splunk staff: no sanctioned port, any unused port (community thread). Collision: 8080 Jenkins/Keycloak HTTP/vSAN VASA/Argo CD."
+ },
+ {
+  "id": "splunk-shc-replication",
+  "product": "Splunk Enterprise",
+  "function": "Search head cluster replication",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8081
+   },
+   {
+    "proto": "tcp",
+    "port": 8181
+   },
+   {
+    "proto": "tcp",
+    "port": 9887
+   }
+  ],
+  "default_or_convention": "convention",
+  "description_en": "Search head cluster member replication ports.",
+  "source_url": "https://help.splunk.com/en/splunk-enterprise/administer/inherit-a-splunk-deployment/9.0/inherited-deployment-tasks/components-and-their-relationship-with-the-network",
+  "confidence": "medium",
+  "notes": "Collision: 8081 Nexus/Artifactory/PuppetDB/Argo CD repo-server."
+ },
+ {
+  "id": "elastic-logstash-beats",
+  "product": "Elastic Logstash",
+  "function": "Beats / Elastic Agent input",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5044
+   }
+  ],
+  "default_or_convention": "convention",
+  "description_en": "Logstash beats input port used by Beats and Elastic Agent.",
+  "source_url": "https://www.elastic.co/guide/en/elastic-stack/8.18/installing-elastic-stack.html",
+  "confidence": "high",
+  "notes": "Plugin itself has no default (port required); 5044 is Elastic's documented default. Collision: Graylog Beats input 5044."
+ },
+ {
+  "id": "elastic-logstash-api",
+  "product": "Elastic Logstash",
+  "function": "Monitoring API",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9600
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Logstash monitoring REST API binds tcp:9600 (another instance moves to the next port).",
+  "source_url": "https://www.elastic.co/docs/reference/logstash/monitoring-logstash",
+  "confidence": "high",
+  "notes": "Unsecured by default. Elastic 8.18 stack guide lists 9600-9700."
+ },
+ {
+  "id": "elastic-kibana",
+  "product": "Elastic Kibana",
+  "function": "Kibana UI",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5601
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Kibana server.port default.",
+  "source_url": "https://www.elastic.co/docs/deploy-manage/deploy/self-managed/install-kibana",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "elastic-elasticsearch-http",
+  "product": "Elasticsearch",
+  "function": "REST API",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9200
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Elasticsearch HTTP REST API (binds 9200, then next free port if taken).",
+  "source_url": "https://www.elastic.co/docs/deploy-manage/deploy/self-managed/install-kibana",
+  "confidence": "high",
+  "notes": "Elastic 8.18 stack guide lists 9200-9300 as the range to open (https://www.elastic.co/guide/en/elastic-stack/8.18/installing-elastic-stack.html). Graylog Data Node also uses 9200."
+ },
+ {
+  "id": "elastic-elasticsearch-transport",
+  "product": "Elasticsearch",
+  "function": "Node transport",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9300
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Intra-cluster transport (binds 9300, then next free port if taken).",
+  "source_url": "https://www.elastic.co/docs/deploy-manage/deploy/self-managed/install-kibana",
+  "confidence": "high",
+  "notes": "Cluster-internal."
+ },
+ {
+  "id": "elastic-fleet-server",
+  "product": "Elastic Fleet Server",
+  "function": "Elastic Agent -> Fleet Server",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8220
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Fleet Server endpoint for Elastic Agent enrollment/check-in.",
+  "source_url": "https://www.elastic.co/guide/en/elastic-stack/8.18/installing-elastic-stack.html",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "fluentd-forward",
+  "product": "Fluentd / Fluent Bit",
+  "function": "Forward protocol",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 24224
+   },
+   {
+    "proto": "udp",
+    "port": 24224
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "in_forward event stream over TCP; UDP on the same port carries heartbeats.",
+  "source_url": "https://docs.fluentd.org/input/forward",
+  "confidence": "high",
+  "notes": "Fluent Bit forward output default port 24224 (https://docs.fluentbit.io/manual/data-pipeline/outputs/forward). Docker fluentd log driver default target."
+ },
+ {
+  "id": "graylog-web-api",
+  "product": "Graylog",
+  "function": "Web interface and REST API",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9000
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Graylog server web UI and REST API (http_bind_address 9000).",
+  "source_url": "https://go2docs.graylog.org/current/setting_up_graylog/network_connectivity_and_firewall_requirements.htm",
+  "confidence": "high",
+  "notes": "Collision: SonarQube 9000, Keycloak management 9000, Illumio Kubelink 9000, OpenShift 9000-9999, ESXi vLCM 9000."
+ },
+ {
+  "id": "graylog-gelf",
+  "product": "Graylog",
+  "function": "GELF input",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 12201
+   },
+   {
+    "proto": "udp",
+    "port": 12201
+   }
+  ],
+  "default_or_convention": "convention",
+  "description_en": "GELF TCP/UDP input as used in Graylog docs and compose file.",
+  "source_url": "https://go2docs.graylog.org/current/getting_in_log_data/gelf_format.html",
+  "confidence": "high",
+  "notes": "Inputs are user-created; port is chosen per input."
+ },
+ {
+  "id": "graylog-syslog",
+  "product": "Graylog",
+  "function": "Syslog input",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 1514
+   },
+   {
+    "proto": "tcp",
+    "port": 1514
+   },
+   {
+    "proto": "udp",
+    "port": 5140
+   },
+   {
+    "proto": "tcp",
+    "port": 5140
+   }
+  ],
+  "default_or_convention": "convention",
+  "description_en": "Syslog inputs on unprivileged ports (1514 per Graylog guidance; official compose uses 5140).",
+  "source_url": "https://graylog.org/post/how-to-use-graylog-as-a-syslog-server/",
+  "confidence": "medium",
+  "notes": "Redirect 514 -> 1514 recommended. Collision: QRadar internal syslog-ng 1514. Compose ref: https://github.com/Graylog2/docker-compose/blob/main/open-core/docker-compose.yml"
+ },
+ {
+  "id": "graylog-raw",
+  "product": "Graylog",
+  "function": "Raw/plaintext input",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5555
+   },
+   {
+    "proto": "udp",
+    "port": 5555
+   }
+  ],
+  "default_or_convention": "convention",
+  "description_en": "Raw TCP/UDP input in the official Graylog compose file.",
+  "source_url": "https://github.com/Graylog2/docker-compose/blob/main/open-core/docker-compose.yml",
+  "confidence": "medium",
+  "notes": ""
+ },
+ {
+  "id": "graylog-beats",
+  "product": "Graylog",
+  "function": "Beats input",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5044
+   }
+  ],
+  "default_or_convention": "convention",
+  "description_en": "Beats input in the official Graylog compose file.",
+  "source_url": "https://github.com/Graylog2/docker-compose/blob/main/open-core/docker-compose.yml",
+  "confidence": "medium",
+  "notes": "Same as Logstash 5044."
+ },
+ {
+  "id": "graylog-forwarder",
+  "product": "Graylog",
+  "function": "Forwarder data/config",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 13301
+   },
+   {
+    "proto": "tcp",
+    "port": 13302
+   }
+  ],
+  "default_or_convention": "convention",
+  "description_en": "Graylog Forwarder data (13301) and configuration (13302) ports.",
+  "source_url": "https://github.com/Graylog2/docker-compose/blob/main/open-core/docker-compose.yml",
+  "confidence": "medium",
+  "notes": ""
+ },
+ {
+  "id": "graylog-datanode",
+  "product": "Graylog Data Node",
+  "function": "Data Node management",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8999
+   },
+   {
+    "proto": "tcp",
+    "port": 9200
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Graylog server -> Data Node management (8999) and OpenSearch API (9200).",
+  "source_url": "https://go2docs.graylog.org/current/setting_up_graylog/network_connectivity_and_firewall_requirements.htm",
+  "confidence": "high",
+  "notes": "MongoDB 27017 is the metadata store."
+ },
+ {
+  "id": "qradar-syslog",
+  "product": "IBM QRadar",
+  "function": "Syslog event collection",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 514
+   },
+   {
+    "proto": "tcp",
+    "port": 514
+   },
+   {
+    "proto": "tcp",
+    "port": 6514
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "External log sources send syslog (514 UDP/TCP) or TLS syslog (6514) to Event Collectors.",
+  "source_url": "https://www.ibm.com/docs/en/qsip/7.5.0?topic=qradar-port-usage",
+  "confidence": "high",
+  "notes": "WinCollect also sends over 514."
+ },
+ {
+  "id": "qradar-console-https",
+  "product": "IBM QRadar",
+  "function": "Console HTTPS / API",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "User UI, API, managed-host config download, WinCollect management.",
+  "source_url": "https://www.ibm.com/docs/en/qsip/7.5.0?topic=qradar-port-usage",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "qradar-inter-component",
+  "product": "IBM QRadar",
+  "function": "Inter-host data flow (events/flows/Ariel)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 32000,
+    "to_port": 33999
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Normalized flow 32000, event 32004, data flow 32005, Ariel 32006/32011, offense 32007, identity 32009, flow 32010.",
+  "source_url": "https://www.ibm.com/docs/en/SSKMKU/pdf/b_qradar_admin_guide.pdf",
+  "confidence": "high",
+  "notes": "Bidirectional between QRadar components. '32500' in the task list is not a documented QRadar port; it falls inside this range. Console<->managed hosts can be tunneled over SSH 22."
+ },
+ {
+  "id": "qradar-imq",
+  "product": "IBM QRadar",
+  "function": "Message queue (IMQ)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 7676
+   },
+   {
+    "proto": "tcp",
+    "port": 7677
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Message queue broker on managed hosts (plus four random ports above 32000).",
+  "source_url": "https://www.ibm.com/docs/en/qsip/7.5.0?topic=qradar-port-usage",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "qradar-app-registry",
+  "product": "IBM QRadar",
+  "function": "App Host docker registry on Console",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5000
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Managed hosts pull app images from the Console's si-registry.",
+  "source_url": "https://www.ibm.com/docs/en/qsip/7.5.0?topic=qradar-port-usage",
+  "confidence": "high",
+  "notes": "Collision: Docker registry 5000."
+ },
+ {
+  "id": "arcsight-esm-manager",
+  "product": "OpenText (Micro Focus) ArcSight ESM",
+  "function": "SmartConnector/Console -> ESM Manager",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Encrypted event channel from SmartConnectors and consoles to the ESM Manager.",
+  "source_url": "https://www.microfocus.com/documentation/arcsight/arcsight-esm-7.7/pdfdoc/ESM_AdminGuide/ESM_AdminGuide.pdf",
+  "confidence": "high",
+  "notes": "ESM peering 9000; service layer 9090. SmartConnector guide Manager Port 8443 (https://www.microfocus.com/documentation/arcsight/arcsight-smartconnectors-24.3/pdfdoc/SmartConnInstallandUserGuide/SmartConnInstallandUserGuide.pdf)."
+ },
+ {
+  "id": "arcsight-logger-smartmessage",
+  "product": "OpenText ArcSight Logger",
+  "function": "SmartConnector -> Logger SmartMessage",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "SmartMessage encrypted receiver on Logger.",
+  "source_url": "https://community.opentext.com/cfs-file/__key/communityserver-discussions-components-files/224/0066.ArcSight_5F00_Ports_5F00_Protocols.pdf",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "arcsight-logger-receivers",
+  "product": "OpenText ArcSight Logger",
+  "function": "Syslog receivers",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 514
+   },
+   {
+    "proto": "tcp",
+    "port": 515
+   },
+   {
+    "proto": "udp",
+    "port": 8514
+   },
+   {
+    "proto": "tcp",
+    "port": 8515
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Pre-configured UDP 514 / TCP 515 receivers (8514/8515 for non-root software Logger).",
+  "source_url": "https://www.microfocus.com/documentation/arcsight/logger-7.3/pdfdoc/Logger_AdminGuide/Logger_AdminGuide.pdf",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "arcsight-smartconnector-syslog",
+  "product": "OpenText ArcSight SmartConnector",
+  "function": "Syslog Daemon connector listener",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 514
+   },
+   {
+    "proto": "tcp",
+    "port": 514
+   }
+  ],
+  "default_or_convention": "configurable",
+  "description_en": "Syslog Daemon SmartConnector listens on 514 (UDP default, raw TCP supported).",
+  "source_url": "https://www.microfocus.com/documentation/arcsight/arcsight-smartconnectors-24.3/pdfdoc/SmartConnInstallandUserGuide/SmartConnInstallandUserGuide.pdf",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "arcsight-connector-mgmt",
+  "product": "OpenText ArcSight Connector Appliance",
+  "function": "Remote connector management",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9001
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Connector Appliance manages remote SmartConnectors on 9001.",
+  "source_url": "https://community.opentext.com/cfs-file/__key/communityserver-discussions-components-files/224/0066.ArcSight_5F00_Ports_5F00_Protocols.pdf",
+  "confidence": "medium",
+  "notes": "Community-posted ArcSight Ports & Protocols PDF."
+ },
+ {
+  "id": "syslogng-network",
+  "product": "syslog-ng OSE",
+  "function": "default-network-drivers source",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 514
+   },
+   {
+    "proto": "tcp",
+    "port": 514
+   },
+   {
+    "proto": "tcp",
+    "port": 601
+   },
+   {
+    "proto": "tcp",
+    "port": 6514
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "514 BSD syslog (TCP/UDP), 601 TCP RFC5424, 6514 TCP TLS.",
+  "source_url": "https://syslog-ng.github.io/admin-guide/060_Sources/005_Default-network-drivers/README.html",
+  "confidence": "high",
+  "notes": "Generic syslog ports; many collectors share them."
+ },
+ {
+  "id": "vcenter-https",
+  "product": "VMware vCenter Server",
+  "function": "vSphere Client / API",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "vSphere Client, API and SDK access to vCenter.",
+  "source_url": "https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-vsphere-networking/securing-the-network-with-firewalls.html",
+  "confidence": "high",
+  "notes": "VMRC 11+ uses 443 to vCenter and ESXi."
+ },
+ {
+  "id": "vcenter-vami",
+  "product": "VMware vCenter Server",
+  "function": "Appliance Management Interface (VAMI)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5480
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "vCenter Server Management Interface (https://host:5480).",
+  "source_url": "https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-configuration/configuring-vcenter-server-using-the-management-interface/log-in-to-the-vcenter-server-management-interface.html",
+  "confidence": "high",
+  "notes": "Admin-only."
+ },
+ {
+  "id": "vcenter-to-esxi-mgmt",
+  "product": "VMware vCenter / ESXi",
+  "function": "vCenter -> ESXi management (vpxa) / NFC",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 902
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "vCenter -> ESXi core management and NFC provisioning on TCP 902.",
+  "source_url": "https://knowledge.broadcom.com/external/article/318895/port-requirements-for-vmware-vsphere-esx.html",
+  "confidence": "high",
+  "notes": "Destination ESXi. Also VM console (MKS) for VMRC before 11.0; host-to-host migration/provisioning."
+ },
+ {
+  "id": "esxi-to-vcenter-heartbeat",
+  "product": "VMware vCenter / ESXi",
+  "function": "ESXi -> vCenter heartbeat",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 902
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Managed hosts send heartbeats to vCenter on UDP 902.",
+  "source_url": "https://knowledge.broadcom.com/external/article/318895/port-requirements-for-vmware-vsphere-esx.html",
+  "confidence": "high",
+  "notes": "Destination vCenter; must not be blocked."
+ },
+ {
+  "id": "esxi-host-client",
+  "product": "VMware ESXi",
+  "function": "Host Client / API",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 80
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "ESXi host client and API (80 redirects to 443).",
+  "source_url": "https://knowledge.broadcom.com/external/article/318895/port-requirements-for-vmware-vsphere-esx.html",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "esxi-vmotion",
+  "product": "VMware ESXi",
+  "function": "vMotion",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8000
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "vMotion traffic between ESXi hosts.",
+  "source_url": "https://knowledge.broadcom.com/external/article/318895/port-requirements-for-vmware-vsphere-esx.html",
+  "confidence": "high",
+  "notes": "Collision: Splunk Web 8000."
+ },
+ {
+  "id": "esxi-ha",
+  "product": "VMware ESXi",
+  "function": "vSphere HA (FDM)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8182
+   },
+   {
+    "proto": "udp",
+    "port": 8182
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "vSphere HA agent traffic between hosts (bidirectional).",
+  "source_url": "https://knowledge.broadcom.com/external/article/318895/port-requirements-for-vmware-vsphere-esx.html",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "esxi-ft",
+  "product": "VMware ESXi",
+  "function": "vSphere Fault Tolerance",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8100
+   },
+   {
+    "proto": "udp",
+    "port": 8100
+   },
+   {
+    "proto": "tcp",
+    "port": 8200
+   },
+   {
+    "proto": "udp",
+    "port": 8200
+   },
+   {
+    "proto": "tcp",
+    "port": 8300
+   },
+   {
+    "proto": "udp",
+    "port": 8300
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Fault Tolerance communications between hosts.",
+  "source_url": "https://knowledge.broadcom.com/external/article/318895/port-requirements-for-vmware-vsphere-esx.html",
+  "confidence": "high",
+  "notes": "Collision: Consul server RPC 8300; Vault API 8200; Illumio PCE internal 8000-8400."
+ },
+ {
+  "id": "esxi-dvs",
+  "product": "VMware ESXi",
+  "function": "Distributed Virtual Switch sync",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 8301
+   },
+   {
+    "proto": "udp",
+    "port": 8302
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "DVS port information between hosts.",
+  "source_url": "https://knowledge.broadcom.com/external/article/318895/port-requirements-for-vmware-vsphere-esx.html",
+  "confidence": "high",
+  "notes": "Collision: Consul Serf LAN/WAN 8301/8302 (tcp+udp) and Illumio Supercluster 8302."
+ },
+ {
+  "id": "esxi-cim",
+  "product": "VMware ESXi",
+  "function": "CIM server",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5988
+   },
+   {
+    "proto": "tcp",
+    "port": 5989
+   },
+   {
+    "proto": "tcp",
+    "port": 427
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "CIM over HTTP/HTTPS and SLP discovery.",
+  "source_url": "https://knowledge.broadcom.com/external/article/319455/tcp-and-udp-ports-required-to-access-esx.html",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "vsan-rdt",
+  "product": "VMware vSAN",
+  "function": "Reliable Datagram Transport (storage I/O)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2233
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "vSAN storage I/O between hosts.",
+  "source_url": "https://knowledge.broadcom.com/external/article/318895/port-requirements-for-vmware-vsphere-esx.html",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "vsan-cmmds",
+  "product": "VMware vSAN",
+  "function": "Clustering / CMMDS",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 12345
+   },
+   {
+    "proto": "udp",
+    "port": 23451
+   },
+   {
+    "proto": "udp",
+    "port": 12321
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Cluster monitoring, membership and directory service (12345/23451) and host unicast channel (12321).",
+  "source_url": "https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/vsan-deployment-administration-and-monitoring/vsan-network-design/troubleshooting-the-vsan-network.html",
+  "confidence": "medium",
+  "notes": "vSAN no longer uses multicast; 12345/23451 were multicast group ports and remain in the ESXi list; 12321 is the unicast bound port shown by esxcli. Auto-opened in ESXi firewall."
+ },
+ {
+  "id": "vsan-vasa",
+  "product": "VMware vSAN",
+  "function": "VASA provider (SPBM)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8080
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "vSAN storage provider used by vCenter SMS for storage policy management.",
+  "source_url": "https://knowledge.broadcom.com/external/article/318895/port-requirements-for-vmware-vsphere-esx.html",
+  "confidence": "high",
+  "notes": "Collision: Jenkins/Keycloak HTTP/Argo CD 8080."
+ },
+ {
+  "id": "vsphere-lifecycle-to-esxi",
+  "product": "VMware vSphere Lifecycle Manager",
+  "function": "vCenter -> ESXi (vLCM / Update Manager)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9084
+   },
+   {
+    "proto": "tcp",
+    "port": 9087
+   },
+   {
+    "proto": "tcp",
+    "port": 80
+   },
+   {
+    "proto": "tcp",
+    "port": 9000
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "vCenter -> ESXi on 9084 (pre-8.0U3) or 9087 (8.0U3+), plus 80/9000.",
+  "source_url": "https://knowledge.broadcom.com/external/article/318895/port-requirements-for-vmware-vsphere-esx.html",
+  "confidence": "high",
+  "notes": "Destination is ESXi, not vCenter. Collision 9087: Telegram bot for Alertmanager in the Prometheus port list; 9000 collides with SonarQube/Graylog."
+ },
+ {
+  "id": "vsphere-lifecycle-to-vcenter",
+  "product": "VMware vSphere Lifecycle Manager",
+  "function": "ESXi -> vCenter (vLCM depot)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9080
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "ESXi hosts fetch updates from vCenter on 9080.",
+  "source_url": "https://knowledge.broadcom.com/external/article/318895/port-requirements-for-vmware-vsphere-esx.html",
+  "confidence": "high",
+  "notes": "Destination is vCenter."
+ },
+ {
+  "id": "vsphere-replication",
+  "product": "VMware vSphere Replication / SRM",
+  "function": "Ongoing replication traffic",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 31031
+   },
+   {
+    "proto": "tcp",
+    "port": 44046
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Replication traffic from ESXi to the vSphere Replication appliance.",
+  "source_url": "https://knowledge.broadcom.com/external/article/319455/tcp-and-udp-ports-required-to-access-esx.html",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "hyperv-live-migration",
+  "product": "Microsoft Hyper-V",
+  "function": "Live migration",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 6600
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Hyper-V live migration transport on TCP 6600.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "hyperv-live-migration-smb",
+  "product": "Microsoft Hyper-V",
+  "function": "Live migration over SMB / cluster service",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 445
+   },
+   {
+    "proto": "udp",
+    "port": 3343
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "SMB 445 when live migration uses SMB transport; failover cluster service UDP 3343.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "Generic Windows ports; scope to Hyper-V hosts."
+ },
+ {
+  "id": "hyperv-replica",
+  "product": "Microsoft Hyper-V",
+  "function": "Hyper-V Replica listener",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 80
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Replica traffic: HTTP 80 with Kerberos auth, HTTPS 443 with certificate auth.",
+  "source_url": "https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/configure-replication-single-host",
+  "confidence": "high",
+  "notes": "Firewall rules exist but are disabled by default. WMI 135 + RPC high ports also listed by Microsoft."
+ },
+ {
+  "id": "proxmox-web",
+  "product": "Proxmox VE",
+  "function": "Web UI / API",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8006
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Proxmox VE web interface and REST API (HTTPS).",
+  "source_url": "https://pve.proxmox.com/pve-docs/chapter-pve-firewall.html",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "proxmox-vnc",
+  "product": "Proxmox VE",
+  "function": "VNC web console",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5900,
+    "to_port": 5999
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "noVNC WebSocket console range.",
+  "source_url": "https://pve.proxmox.com/pve-docs/chapter-pve-firewall.html",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "proxmox-spice",
+  "product": "Proxmox VE",
+  "function": "SPICE proxy",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 3128
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "SPICE proxy for VM consoles.",
+  "source_url": "https://pve.proxmox.com/pve-docs/chapter-pve-firewall.html",
+  "confidence": "high",
+  "notes": "Collision: Squid HTTP proxy listens on 3128 by convention (https://www.squid-cache.org/Doc/config/http_port)."
+ },
+ {
+  "id": "proxmox-corosync",
+  "product": "Proxmox VE",
+  "function": "Corosync cluster",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 5405,
+    "to_port": 5412
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Corosync cluster communication.",
+  "source_url": "https://pve.proxmox.com/pve-docs/chapter-pve-firewall.html",
+  "confidence": "high",
+  "notes": "Cluster network only."
+ },
+ {
+  "id": "proxmox-migration",
+  "product": "Proxmox VE",
+  "function": "Live migration",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 60000,
+    "to_port": 60050
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "VM memory/local-disk migration between nodes.",
+  "source_url": "https://pve.proxmox.com/pve-docs/chapter-pve-firewall.html",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "proxmox-ssh",
+  "product": "Proxmox VE",
+  "function": "sshd for cluster actions",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 22
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "SSH used for cluster actions and remote admin.",
+  "source_url": "https://pve.proxmox.com/pve-docs/chapter-pve-firewall.html",
+  "confidence": "high",
+  "notes": "Generic SSH."
+ },
+ {
+  "id": "proxmox-rpcbind",
+  "product": "Proxmox VE",
+  "function": "rpcbind",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 111
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "rpcbind on UDP 111.",
+  "source_url": "https://pve.proxmox.com/pve-docs/chapter-pve-firewall.html",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "nutanix-prism",
+  "product": "Nutanix Prism",
+  "function": "Prism Element/Central UI and API",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9440
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Prism UI and REST API, also PC<->PE API calls.",
+  "source_url": "https://portal.nutanix.com/page/documents/ports-and-protocols?productType=DR%20-%20Disaster%20Recovery%20%28formerly%20Leap%29",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "nutanix-stargate",
+  "product": "Nutanix AOS",
+  "function": "Stargate data I/O",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2009
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Stargate VM I/O data transfer between clusters.",
+  "source_url": "https://portal.nutanix.com/page/documents/ports-and-protocols?productType=DR%20-%20Disaster%20Recovery%20%28formerly%20Leap%29",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "nutanix-cerebro",
+  "product": "Nutanix AOS",
+  "function": "Cerebro replication orchestration",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2020
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Cerebro orchestrates VM data replication between clusters.",
+  "source_url": "https://portal.nutanix.com/page/documents/ports-and-protocols?productType=DR%20-%20Disaster%20Recovery%20%28formerly%20Leap%29",
+  "confidence": "high",
+  "notes": "Some third-party blogs label 2020 as Zeus; Nutanix portal says Cerebro."
+ },
+ {
+  "id": "nutanix-dr-grpc",
+  "product": "Nutanix Disaster Recovery",
+  "function": "Metropolis / Narsil gRPC",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2123
+   },
+   {
+    "proto": "tcp",
+    "port": 2120
+   },
+   {
+    "proto": "tcp",
+    "port": 2121
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "PE->PC recovery points (2123 mTLS, 2120 fallback) and Narsil gRPC (2121).",
+  "source_url": "https://portal.nutanix.com/page/documents/ports-and-protocols?productType=DR%20-%20Disaster%20Recovery%20%28formerly%20Leap%29",
+  "confidence": "high",
+  "notes": "AOS 7.3+."
+ },
+ {
+  "id": "libvirt-tcp",
+  "product": "libvirt / KVM",
+  "function": "Remote libvirtd (plain TCP)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 16509
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Unencrypted libvirt remote transport; disabled by default.",
+  "source_url": "https://www.libvirt.org/remote.html",
+  "confidence": "high",
+  "notes": "Not for production."
+ },
+ {
+  "id": "libvirt-tls",
+  "product": "libvirt / KVM",
+  "function": "Remote libvirtd (TLS)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 16514
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "TLS libvirt remote transport (default transport).",
+  "source_url": "https://www.libvirt.org/remote.html",
+  "confidence": "high",
+  "notes": "AHV live migration also uses 16509/16514."
+ },
+ {
+  "id": "veeam-console",
+  "product": "Veeam Backup & Replication",
+  "function": "Console -> backup server",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9392
+   },
+   {
+    "proto": "tcp",
+    "port": 9420
+   },
+   {
+    "proto": "tcp",
+    "port": 9396
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Console to backup server (9392 and 9420 both required; 9396 UI service DB connections).",
+  "source_url": "https://helpcenter.veeam.com/docs/backup/vsphere/used_ports.html?ver=120",
+  "confidence": "high",
+  "notes": "v12 guide."
+ },
+ {
+  "id": "veeam-mount-to-server",
+  "product": "Veeam Backup & Replication",
+  "function": "Mount server / remote console file restore",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9401
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Mount server to Veeam Backup Service; remote console Windows FLR.",
+  "source_url": "https://helpcenter.veeam.com/docs/backup/vsphere/used_ports.html?ver=120",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "veeam-installer",
+  "product": "Veeam Backup & Replication",
+  "function": "Veeam Installer / Deployer service",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 6160
+   },
+   {
+    "proto": "tcp",
+    "port": 11731
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Installer service on managed servers (11731 failover).",
+  "source_url": "https://helpcenter.veeam.com/docs/vbr/userguide/used_ports.html",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "veeam-data-mover",
+  "product": "Veeam Backup & Replication",
+  "function": "Data Mover / Transport service",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 6162
+   },
+   {
+    "proto": "tcp",
+    "port": 2500,
+    "to_port": 3300
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Data mover control 6162; 2500-3300 data channels/failover.",
+  "source_url": "https://helpcenter.veeam.com/docs/vbr/userguide/used_ports.html",
+  "confidence": "high",
+  "notes": "Upgraded pre-v10 installs may still use 2500-5000. Linux component port configurable at add time."
+ },
+ {
+  "id": "veeam-vpower-nfs",
+  "product": "Veeam Backup & Replication",
+  "function": "vPower NFS service",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 6161
+   },
+   {
+    "proto": "tcp",
+    "port": 111
+   },
+   {
+    "proto": "udp",
+    "port": 111
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "vPower NFS on mount server (6161) plus portmapper 111 for ESXi.",
+  "source_url": "https://helpcenter.veeam.com/docs/vbr/userguide/used_ports.html",
+  "confidence": "high",
+  "notes": "Mount ports 1058+/1063+ dynamic."
+ },
+ {
+  "id": "veeam-mount-service",
+  "product": "Veeam Backup & Replication",
+  "function": "Mount service",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 6170
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Local/remote Mount Service communication.",
+  "source_url": "https://helpcenter.veeam.com/docs/vbr/userguide/used_ports.html",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "veeam-rest-api",
+  "product": "Veeam Backup & Replication",
+  "function": "REST API / Swagger",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 9419
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "REST API now on 443 (v13); 9419 for Swagger and backward compatibility (default in v12).",
+  "source_url": "https://helpcenter.veeam.com/docs/vbr/userguide/used_ports.html",
+  "confidence": "high",
+  "notes": "Collision: RabbitMQ exporter 9419."
+ },
+ {
+  "id": "veeam-agent-windows",
+  "product": "Veeam Agent for Microsoft Windows",
+  "function": "Agent -> backup server",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 10005
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Managed Windows agent communication with backup server.",
+  "source_url": "https://helpcenter.veeam.com/docs/vbr/userguide/agents_used_ports.html?ver=13",
+  "confidence": "high",
+  "notes": "Data goes directly to repositories (6162/2500-3300)."
+ },
+ {
+  "id": "veeam-agent-linux",
+  "product": "Veeam Agent for Linux/Unix/macOS",
+  "function": "Agent -> backup server",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 10006
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Managed Linux/Unix/macOS agent communication with backup server.",
+  "source_url": "https://helpcenter.veeam.com/docs/vbr/userguide/agents_used_ports.html?ver=13",
+  "confidence": "high",
+  "notes": "Also used by Veeam Proxmox plug-in workers."
+ },
+ {
+  "id": "veeam-guest-interaction",
+  "product": "Veeam Backup & Replication",
+  "function": "Guest interaction proxy",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 6190
+   },
+   {
+    "proto": "tcp",
+    "port": 6290
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Backup server -> guest interaction proxy (6190) and control channel (6290).",
+  "source_url": "https://helpcenter.veeam.com/docs/backup/vsphere/used_ports.html?ver=120",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "veeam-log-shipping",
+  "product": "Veeam Backup & Replication",
+  "function": "Log Shipping Service",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 6167
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "SQL/Oracle log shipping service.",
+  "source_url": "https://helpcenter.veeam.com/docs/backup/vsphere/used_ports.html?ver=120",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "veeam-wan-accelerator",
+  "product": "Veeam Backup & Replication",
+  "function": "WAN accelerator data transfer",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 6165
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Data transfer between WAN accelerators.",
+  "source_url": "https://helpcenter.veeam.com/docs/backup/vsphere/used_ports.html?ver=120",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "commvault-cvd",
+  "product": "Commvault",
+  "function": "CVD (Communications Service)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8400
+   }
+  ],
+  "default_or_convention": "configurable",
+  "description_en": "Default CVD port, open on MediaAgents for faster data traffic.",
+  "source_url": "https://documentation.commvault.com/v11/software/port_requirements_for_commvault.html",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "commvault-tunnel",
+  "product": "Commvault",
+  "function": "Firewall tunnel (data + control)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8403
+   }
+  ],
+  "default_or_convention": "configurable",
+  "description_en": "All data and control traffic between peers.",
+  "source_url": "https://documentation.commvault.com/v11/software/port_requirements_for_commvault.html",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "commvault-commcell-console",
+  "product": "Commvault",
+  "function": "CommCell Console -> CommServe",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8401
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "CommCell Console administration.",
+  "source_url": "https://documentation.commvault.com/v11/software/port_requirements_for_commvault.html",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "commvault-command-center",
+  "product": "Commvault",
+  "function": "Command Center web",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 80
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Command Center administration and package download.",
+  "source_url": "https://documentation.commvault.com/v11/software/port_requirements_for_commvault.html",
+  "confidence": "high",
+  "notes": "Web server uses MongoDB 27017 cache."
+ },
+ {
+  "id": "netbackup-pbx",
+  "product": "Veritas/Cohesity NetBackup",
+  "function": "PBX (Private Branch Exchange)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 1556
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Primary connection broker between primary, media servers and clients.",
+  "source_url": "https://www.veritas.com/support/en_US/doc/80731497-167894920-1",
+  "confidence": "high",
+  "notes": "IANA-registered."
+ },
+ {
+  "id": "netbackup-vnetd",
+  "product": "Veritas/Cohesity NetBackup",
+  "function": "vnetd network service",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 13724
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Fallback/Resilient Network connection port.",
+  "source_url": "https://www.veritas.com/support/en_US/doc/80731497-167894920-1",
+  "confidence": "high",
+  "notes": "Keep open bidirectionally per Veritas."
+ },
+ {
+  "id": "netbackup-legacy",
+  "product": "Veritas/Cohesity NetBackup",
+  "function": "Legacy daemons (bpcd, bprd, bpdbm)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 13782
+   },
+   {
+    "proto": "tcp",
+    "port": 13720
+   },
+   {
+    "proto": "tcp",
+    "port": 13721
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Legacy bpcd 13782, bprd 13720, bpdbm 13721 (pre-PBX / Netware).",
+  "source_url": "https://www.veritas.com/support/en_US/article.100002391",
+  "confidence": "high",
+  "notes": "Modern versions use 1556/13724; IANA also registers these (https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml)."
+ },
+ {
+  "id": "netbackup-msdp",
+  "product": "Veritas/Cohesity NetBackup",
+  "function": "MSDP deduplication",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 10082
+   },
+   {
+    "proto": "tcp",
+    "port": 10102
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Deduplication Engine spoold 10082 and Manager spad 10102.",
+  "source_url": "https://www.veritas.com/support/en_US/doc/80731497-167894920-1",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "netbackup-web",
+  "product": "Veritas/Cohesity NetBackup",
+  "function": "Web services / UI",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 8443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Primary server web API (443 tunnel 8.1.2+, nbwmc 8443 in 8.0-9.1).",
+  "source_url": "https://www.veritas.com/support/en_US/article.100002391",
+  "confidence": "medium",
+  "notes": "Version-dependent."
+ },
+ {
+  "id": "rubrik-rbs",
+  "product": "Rubrik",
+  "function": "Rubrik Backup Service (host agent)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 12800
+   },
+   {
+    "proto": "tcp",
+    "port": 12801
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Rubrik cluster -> host RBS agent communication; required for registration.",
+  "source_url": "https://docs.rubrik.com/en-us/saas/rbs/rsc_rbs_firewall_rules.html",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "cohesity-agent",
+  "product": "Cohesity DataProtect",
+  "function": "Cohesity Agent",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 50051
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Cluster -> agent backup/recovery communication on physical servers and VMs.",
+  "source_url": "https://docs.cohesity.com/docs/technicalguides/Content/ExternalFiles/TechGuides/Cohesity-Deployment-Guide-Physical-Agents.pdf",
+  "confidence": "high",
+  "notes": "IANA-reserved alternative 21213 is early-access (https://mirror.vcu.edu/pub/cohesity/docs/Cohesity%20Users%20Guide%20v7.4.1.pdf). 59999 is local self-monitoring."
+ },
+ {
+  "id": "ansible-winrm",
+  "product": "Ansible (Windows targets) / WinRM",
+  "function": "WinRM HTTP/HTTPS",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5985
+   },
+   {
+    "proto": "tcp",
+    "port": 5986
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "WinRM 2.0 HTTP 5985 / HTTPS 5986 used by Ansible and other tools to manage Windows.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+  "confidence": "high",
+  "notes": "Ansible Linux targets use SSH 22 (no Ansible-specific port)."
+ },
+ {
+  "id": "puppet-server",
+  "product": "Puppet / Puppet Enterprise",
+  "function": "Puppet Server (agents, CA)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8140
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Primary server accepts agent catalog/CA requests.",
+  "source_url": "https://help.puppet.com/pe/current/topics/firewall_standard.htm",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "puppetdb",
+  "product": "Puppet Enterprise",
+  "function": "PuppetDB",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8081
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "PuppetDB API used by primary server and console.",
+  "source_url": "https://help.puppet.com/pe/current/topics/firewall_standard.htm",
+  "confidence": "high",
+  "notes": "Collision: Nexus 8081, Artifactory 8081, Argo CD repo-server 8081, Splunk SHC 8081, Illumio Kubelink 8081."
+ },
+ {
+  "id": "puppet-orchestrator",
+  "product": "Puppet Enterprise",
+  "function": "Orchestrator / PXP / PCP",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8142
+   },
+   {
+    "proto": "tcp",
+    "port": 8143
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Agents' PXP to orchestrator (8142); PCP brokers and orchestrator client (8143).",
+  "source_url": "https://help.puppet.com/pe/current/topics/firewall_standard.htm",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "puppet-console",
+  "product": "Puppet Enterprise",
+  "function": "Console and console services",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 4433
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Console HTTPS (443) and classifier/console services API (4433).",
+  "source_url": "https://help.puppet.com/pe/current/topics/firewall_standard.htm",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "puppet-code-manager",
+  "product": "Puppet Enterprise",
+  "function": "Code Manager / licensing",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8170
+   },
+   {
+    "proto": "tcp",
+    "port": 8147
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Code Manager deploys/webhooks (8170); licensing/host-action-collector (8147).",
+  "source_url": "https://www.puppet.com/docs/pe/latest/system_configuration.html",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "chef-infra-server",
+  "product": "Chef Infra Server",
+  "function": "nginx front end (API)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 80
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Chef Infra Server API for clients and knife.",
+  "source_url": "https://docs.chef.io/server/server_firewalls_and_ports/",
+  "confidence": "high",
+  "notes": "Chef Infra Server reaches EOL Nov 2026 (Chef 360 replaces). Internal 9683 bifrost LB, 9463 oc_bifrost, 9090 oc-id."
+ },
+ {
+  "id": "salt-master",
+  "product": "SaltStack (Salt Project)",
+  "function": "Master publish / return (ZeroMQ)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4505
+   },
+   {
+    "proto": "tcp",
+    "port": 4506
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Minions connect to master 4505 (publish) and 4506 (return/request).",
+  "source_url": "https://docs.saltproject.io/en/master/topics/tutorials/firewall.html",
+  "confidence": "high",
+  "notes": "Only the master needs inbound rules."
+ },
+ {
+  "id": "vault-api",
+  "product": "HashiCorp Vault",
+  "function": "API",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8200
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Vault API/UI (api_addr) for clients and LB.",
+  "source_url": "http://developer.hashicorp.com/vault/docs/internals/ports",
+  "confidence": "high",
+  "notes": "Collision: ESXi FT 8200."
+ },
+ {
+  "id": "vault-cluster",
+  "product": "HashiCorp Vault",
+  "function": "Cluster / Raft / replication",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8201
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Server-to-server Raft, request forwarding and replication (cluster_addr).",
+  "source_url": "http://developer.hashicorp.com/vault/docs/internals/ports",
+  "confidence": "high",
+  "notes": "Cluster-internal."
+ },
+ {
+  "id": "vault-kmip",
+  "product": "HashiCorp Vault",
+  "function": "KMIP secrets engine",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5696
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "KMIP listener.",
+  "source_url": "http://developer.hashicorp.com/vault/docs/internals/ports",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "consul-server-rpc",
+  "product": "HashiCorp Consul",
+  "function": "Server RPC",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8300
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Server RPC from clients and servers in the datacenter.",
+  "source_url": "https://developer.hashicorp.com/consul/docs/reference/architecture/ports",
+  "confidence": "high",
+  "notes": "Collision: ESXi FT 8300; Illumio PCE uses Consul internally (8000-8400) and Supercluster TCP 8300."
+ },
+ {
+  "id": "consul-serf-lan",
+  "product": "HashiCorp Consul",
+  "function": "Serf LAN gossip",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8301
+   },
+   {
+    "proto": "udp",
+    "port": 8301
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "LAN gossip among all agents.",
+  "source_url": "https://developer.hashicorp.com/consul/docs/reference/architecture/ports",
+  "confidence": "high",
+  "notes": "Collision: ESXi DVS UDP 8301."
+ },
+ {
+  "id": "consul-serf-wan",
+  "product": "HashiCorp Consul",
+  "function": "Serf WAN gossip",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8302
+   },
+   {
+    "proto": "udp",
+    "port": 8302
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "WAN gossip between servers of federated DCs.",
+  "source_url": "https://developer.hashicorp.com/consul/docs/reference/architecture/ports",
+  "confidence": "high",
+  "notes": "Collision: ESXi DVS UDP 8302; Illumio Supercluster 8302."
+ },
+ {
+  "id": "consul-http",
+  "product": "HashiCorp Consul",
+  "function": "HTTP API / UI",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8500
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "HTTP API and UI.",
+  "source_url": "https://developer.hashicorp.com/consul/docs/reference/architecture/ports",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "consul-https",
+  "product": "HashiCorp Consul",
+  "function": "HTTPS API",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8501
+   }
+  ],
+  "default_or_convention": "convention",
+  "description_en": "HTTPS API (disabled by default; 8501 by convention).",
+  "source_url": "https://docs.hashicorp.com/consul/docs/reference/agent/configuration-file/general",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "consul-grpc",
+  "product": "HashiCorp Consul",
+  "function": "gRPC API (plaintext / TLS)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8502
+   },
+   {
+    "proto": "tcp",
+    "port": 8503
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "8502 plaintext gRPC (disabled by default), 8503 gRPC TLS (enabled on servers) for Dataplane/Envoy xDS and peering.",
+  "source_url": "https://developer.hashicorp.com/consul/docs/reference/architecture/ports",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "consul-dns",
+  "product": "HashiCorp Consul",
+  "function": "DNS interface",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8600
+   },
+   {
+    "proto": "udp",
+    "port": 8600
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Consul DNS for service discovery.",
+  "source_url": "https://developer.hashicorp.com/consul/docs/reference/architecture/ports",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "consul-sidecar-range",
+  "product": "HashiCorp Consul",
+  "function": "Auto-assigned sidecar proxy range",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 21000,
+    "to_port": 21255
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Connect sidecar service registrations.",
+  "source_url": "https://docs.hashicorp.com/consul/docs/reference/agent/configuration-file/general",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "nomad-http",
+  "product": "HashiCorp Nomad",
+  "function": "HTTP API / UI",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4646
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Nomad HTTP API.",
+  "source_url": "https://developer.hashicorp.com/nomad/docs/configuration",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "nomad-rpc",
+  "product": "HashiCorp Nomad",
+  "function": "RPC / Raft",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4647
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Agent-server RPC and Raft between servers.",
+  "source_url": "https://developer.hashicorp.com/nomad/docs/configuration",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "nomad-serf",
+  "product": "HashiCorp Nomad",
+  "function": "Serf gossip",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4648
+   },
+   {
+    "proto": "udp",
+    "port": 4648
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Server gossip membership.",
+  "source_url": "https://developer.hashicorp.com/nomad/docs/configuration",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "tfe-https",
+  "product": "HashiCorp Terraform Enterprise",
+  "function": "Application HTTPS / HTTP",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 80
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "TFE UI/API (80 redirects to 443).",
+  "source_url": "https://developer.hashicorp.com/terraform/enterprise/deploy/configuration/network",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "tfe-admin",
+  "product": "HashiCorp Terraform Enterprise",
+  "function": "Admin API (Flexible Deployment Options)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "TFE_ADMIN_HTTPS_PORT default 8443 for the admin API.",
+  "source_url": "https://developer.hashicorp.com/terraform/enterprise/deploy/configuration/network",
+  "confidence": "high",
+  "notes": "Collision: 8443 Illumio PCE, ArcSight ESM, Keycloak."
+ },
+ {
+  "id": "tfe-replicated-legacy",
+  "product": "HashiCorp Terraform Enterprise (legacy Replicated)",
+  "function": "Installer dashboard",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8800
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Legacy Replicated-based install admin dashboard.",
+  "source_url": "https://support.hashicorp.com/hc/en-us/articles/360042230733-What-Ingress-Egress-Network-configurations-are-required-for-Terraform-Enterprise",
+  "confidence": "medium",
+  "notes": "Legacy deployment type; also used 9870-9880 and 23000-23100 internally."
+ },
+ {
+  "id": "jenkins-web",
+  "product": "Jenkins",
+  "function": "Web UI / API",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8080
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Jenkins controller web UI, default 8080.",
+  "source_url": "https://www.jenkins.io/doc/book/security/services",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "jenkins-agent",
+  "product": "Jenkins",
+  "function": "TCP inbound agent listener",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 50000
+   }
+  ],
+  "default_or_convention": "convention",
+  "description_en": "Inbound (JNLP) agent port; disabled/random in packages, 50000 in Docker images.",
+  "source_url": "https://www.jenkins.io/doc/book/security/services",
+  "confidence": "high",
+  "notes": "WebSocket agents need no extra port."
+ },
+ {
+  "id": "gitlab-registry",
+  "product": "GitLab",
+  "function": "Container registry (external)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5050
+   }
+  ],
+  "default_or_convention": "convention",
+  "description_en": "Registry exposed on the GitLab domain port 5050 (auto with Let's Encrypt).",
+  "source_url": "https://docs.gitlab.com/administration/packages/container_registry",
+  "confidence": "high",
+  "notes": "Registry backend listens on 5000 internally (gitlab_rails['registry_port'])."
+ },
+ {
+  "id": "nexus-repository",
+  "product": "Sonatype Nexus Repository",
+  "function": "Web UI / repositories",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8081
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Nexus application-port default 8081.",
+  "source_url": "https://help.sonatype.com/en/configuring-the-runtime-environment.html",
+  "confidence": "high",
+  "notes": "Collision: Artifactory/PuppetDB 8081."
+ },
+ {
+  "id": "artifactory-external",
+  "product": "JFrog Artifactory",
+  "function": "REST API (8081) and Router/UI (8082)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8081
+   },
+   {
+    "proto": "tcp",
+    "port": 8082
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Artifactory 7.x external ports: 8081 Artifactory API, 8082 router/UI.",
+  "source_url": "https://docs.jfrog.com/installation/docs/artifactory-network-ports",
+  "confidence": "high",
+  "notes": "Collision: Argo CD app-controller metrics 8082."
+ },
+ {
+  "id": "artifactory-internal",
+  "product": "JFrog Artifactory",
+  "function": "Internal microservices",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8091
+   },
+   {
+    "proto": "tcp",
+    "port": 8070
+   },
+   {
+    "proto": "tcp",
+    "port": 8040
+   },
+   {
+    "proto": "tcp",
+    "port": 8015
+   },
+   {
+    "proto": "tcp",
+    "port": 8045
+   },
+   {
+    "proto": "tcp",
+    "port": 8016
+   },
+   {
+    "proto": "tcp",
+    "port": 8020
+   },
+   {
+    "proto": "tcp",
+    "port": 8021
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Internal JFrog Platform microservice ports (frontend, access, topology).",
+  "source_url": "https://docs.jfrog.com/installation/docs/artifactory-network-ports",
+  "confidence": "high",
+  "notes": "Node-local / intra-JPD."
+ },
+ {
+  "id": "sonarqube",
+  "product": "SonarQube Server",
+  "function": "Web UI / API",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9000
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "SonarQube server listens on 9000.",
+  "source_url": "https://docs.sonarsource.com/sonarqube-server/server-installation/from-docker-image/set-up-and-start-container",
+  "confidence": "high",
+  "notes": "Collision: Graylog 9000, Keycloak management 9000, Illumio Kubelink 9000, OpenShift 9000-9999."
+ },
+ {
+  "id": "argocd-server",
+  "product": "Argo CD",
+  "function": "API server (UI/gRPC) and metrics",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8080
+   },
+   {
+    "proto": "tcp",
+    "port": 8083
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "argocd-server listener 8080 (service 80/443) and metrics 8083.",
+  "source_url": "https://raw.githubusercontent.com/argoproj/argo-cd/master/common/common.go",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "argocd-repo-server",
+  "product": "Argo CD",
+  "function": "Repo server gRPC and metrics",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8081
+   },
+   {
+    "proto": "tcp",
+    "port": 8084
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Repo server 8081 gRPC, 8084 metrics.",
+  "source_url": "https://raw.githubusercontent.com/argoproj/argo-cd/master/common/common.go",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "argocd-controller-metrics",
+  "product": "Argo CD",
+  "function": "Application controller metrics",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8082
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Application controller metrics.",
+  "source_url": "https://raw.githubusercontent.com/argoproj/argo-cd/master/common/common.go",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "argocd-commit-server",
+  "product": "Argo CD",
+  "function": "Commit server",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8086
+   },
+   {
+    "proto": "tcp",
+    "port": 8087
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Commit server 8086 and metrics 8087.",
+  "source_url": "https://raw.githubusercontent.com/argoproj/argo-cd/master/common/common.go",
+  "confidence": "high",
+  "notes": "Newer releases."
+ },
+ {
+  "id": "argocd-dex",
+  "product": "Argo CD (Dex)",
+  "function": "Dex OIDC",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5556
+   },
+   {
+    "proto": "tcp",
+    "port": 5557
+   },
+   {
+    "proto": "tcp",
+    "port": 5558
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Dex HTTP 5556, gRPC 5557, metrics 5558.",
+  "source_url": "https://github.com/argoproj/argo-cd/blob/master/manifests/namespace-install.yaml",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "argocd-redis",
+  "product": "Argo CD",
+  "function": "Redis cache",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 6379
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Argo CD Redis.",
+  "source_url": "https://raw.githubusercontent.com/argoproj/argo-cd/master/common/common.go",
+  "confidence": "high",
+  "notes": "Standard Redis port."
+ },
+ {
+  "id": "keycloak-https",
+  "product": "Keycloak",
+  "function": "Admin UI, account console, OIDC/SAML (HTTPS)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Keycloak default HTTPS listener.",
+  "source_url": "https://www.keycloak.org/server/reverseproxy",
+  "confidence": "high",
+  "notes": "Collision: 8443 Illumio PCE, ArcSight ESM, TFE admin, NSClient++ web."
+ },
+ {
+  "id": "keycloak-http",
+  "product": "Keycloak",
+  "function": "HTTP listener (when enabled)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8080
+   }
+  ],
+  "default_or_convention": "configurable",
+  "description_en": "HTTP listener only when --http-enabled=true (e.g. edge TLS termination).",
+  "source_url": "https://www.keycloak.org/server/reverseproxy",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "keycloak-management",
+  "product": "Keycloak",
+  "function": "Management (health/metrics)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9000
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Management interface for /health and /metrics; do not proxy externally.",
+  "source_url": "https://www.keycloak.org/server/management-interface",
+  "confidence": "high",
+  "notes": "Collision: SonarQube/Graylog 9000."
+ },
+ {
+  "id": "duo-authproxy-radius",
+  "product": "Cisco Duo Authentication Proxy",
+  "function": "RADIUS server / client",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 1812
+   },
+   {
+    "proto": "tcp",
+    "port": 2083
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Proxy listens for RADIUS on UDP 1812 (RadSec TCP 2083); same defaults toward primary RADIUS.",
+  "source_url": "https://duo.com/docs/authproxy-reference",
+  "confidence": "high",
+  "notes": "Outbound TCP 443 to Duo cloud (https://duo.com/docs/radius)."
+ },
+ {
+  "id": "okta-ad-agent",
+  "product": "Okta AD / LDAP Agent",
+  "function": "Agent -> Okta tenant",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Agent initiates outbound HTTPS to Okta; also needs DNS/Kerberos/LDAP/SMB/RPC to DCs (LDAP agent 389/636).",
+  "source_url": "https://support.okta.com/help/s/article/okta-active-directory-and-lightweight-directory-access-protocol-agent-communication-requirements?language=en_US",
+  "confidence": "high",
+  "notes": "Outbound only."
+ },
+ {
+  "id": "pingfederate-admin",
+  "product": "Ping Identity PingFederate",
+  "function": "Administrative console / admin API",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9999
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "PingFederate admin console and admin REST API.",
+  "source_url": "https://docs.pingidentity.com/pingfederate/13.1/installing_and_uninstalling_pingfederate/pf_port_requirement.html",
+  "confidence": "high",
+  "notes": "Collision: top of OpenShift 9000-9999 range."
+ },
+ {
+  "id": "pingfederate-runtime",
+  "product": "Ping Identity PingFederate",
+  "function": "Runtime engine (SSO/OAuth)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9031
+   },
+   {
+    "proto": "tcp",
+    "port": 9032
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Runtime engine SSO/SLO/OAuth endpoints (9032 if configured).",
+  "source_url": "https://docs.pingidentity.com/pingfederate/13.1/installing_and_uninstalling_pingfederate/pf_port_requirement.html",
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "pingfederate-cluster",
+  "product": "Ping Identity PingFederate",
+  "function": "Cluster (JGroups)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 7600
+   },
+   {
+    "proto": "tcp",
+    "port": 7700
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "JGroups cluster traffic (7600) and failure detection (7700).",
+  "source_url": "https://docs.pingidentity.com/pingfederate/13.1/installing_and_uninstalling_pingfederate/pf_port_requirement.html",
+  "confidence": "high",
+  "notes": "Cluster-internal."
+ },
+ {
+  "id": "pingaccess-engine",
+  "product": "Ping Identity PingAccess",
+  "function": "Engine listener",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 3000
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "PingAccess engine default listener.",
+  "source_url": "https://docs.pingidentity.com/pingaccess/8.3/installing_and_uninstalling_pingaccess/pa_port_requirements.html",
+  "confidence": "high",
+  "notes": "Collision: Grafana 3000."
+ },
+ {
+  "id": "illumio-pce-https",
+  "product": "Illumio Core PCE (on-prem)",
+  "function": "Front-end HTTPS (VEN requests, Web Console, REST API)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Default front_end_https_port used by VENs and for Web Console/REST API; SLB forwards to core nodes.",
+  "source_url": "illumio-kb:Install_Upgrade_Admin_26_1.pdf; Install_Upgrade_Admin_25_2.pdf",
+  "confidence": "high",
+  "notes": "Source is the Illumio official-manual knowledge base (microseg-kb ask_illumio_kb); source_url uses the 'illumio-kb:<document name>' form because the KB returns document names, not URLs. Configurable in runtime_env.yml; all Supercluster PCEs must use the same management port. LB health check: GET /api/v2/node_available."
+ },
+ {
+  "id": "illumio-pce-eventservice",
+  "product": "Illumio Core PCE (on-prem)",
+  "function": "Front-end EventService (VEN long-lived TLS)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8444
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Default front_end_event_service_port; VEN keeps a long-lived TLS connection for policy push notifications.",
+  "source_url": "illumio-kb:Install_Upgrade_Admin_26_1.pdf; Install_Upgrade_Admin_25_2.pdf",
+  "confidence": "high",
+  "notes": "Source is the Illumio official-manual knowledge base (microseg-kb ask_illumio_kb); source_url uses the 'illumio-kb:<document name>' form because the KB returns document names, not URLs. SLB idle timeout must be raised. Not a Web Console/API port."
+ },
+ {
+  "id": "illumio-saas-ven",
+  "product": "Illumio Core SaaS PCE",
+  "function": "VEN -> SaaS PCE (HTTPS + EventService)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "On SaaS both VEN HTTPS requests and EventService use outbound TCP 443.",
+  "source_url": "illumio-kb:Admin_26_1.pdf; Install_Upgrade_Admin_26_1.pdf",
+  "confidence": "high",
+  "notes": "Source is the Illumio official-manual knowledge base (microseg-kb ask_illumio_kb); source_url uses the 'illumio-kb:<document name>' form because the KB returns document names, not URLs. 8444 is on-prem only; SaaS does not need it."
+ },
+ {
+  "id": "illumio-pce-mgmt-separate",
+  "product": "Illumio Core PCE (on-prem)",
+  "function": "Separate management HTTPS (optional)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9443
+   }
+  ],
+  "default_or_convention": "configurable",
+  "description_en": "Optional front_end_management_https_port when Web Console/API is split from the VEN port; 9443 used in a deployment example.",
+  "source_url": "illumio-kb:illumio-建置計畫_v2.docx; illumio_pce_mnc_setup_v3.txt",
+  "confidence": "low",
+  "notes": "Source is the Illumio official-manual knowledge base (microseg-kb ask_illumio_kb); source_url uses the 'illumio-kb:<document name>' form because the KB returns document names, not URLs. 9443 comes from a deployment-plan document, not the manuals; manuals treat 8443 as default UI/API."
+ },
+ {
+  "id": "illumio-pce-intra-datacollector",
+  "product": "Illumio Core PCE (MNC)",
+  "function": "Intra-cluster data collector",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 3100,
+    "to_port": 3600
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "PCE node-to-node data collector ports (multi-node cluster).",
+  "source_url": "illumio-kb:Install_Upgrade_Admin_26_1.pdf; Install_Upgrade_Admin_25_2.pdf",
+  "confidence": "high",
+  "notes": "Source is the Illumio official-manual knowledge base (microseg-kb ask_illumio_kb); source_url uses the 'illumio-kb:<document name>' form because the KB returns document names, not URLs. MNC only, between all PCE nodes. Collision: Grafana Loki 3100."
+ },
+ {
+  "id": "illumio-pce-intra-dataservices",
+  "product": "Illumio Core PCE (MNC)",
+  "function": "Intra-cluster data services",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5100,
+    "to_port": 6300
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "PCE node-to-node data services (DB etc.).",
+  "source_url": "illumio-kb:Install_Upgrade_Admin_26_1.pdf; Install_Upgrade_Admin_25_2.pdf",
+  "confidence": "high",
+  "notes": "Source is the Illumio official-manual knowledge base (microseg-kb ask_illumio_kb); source_url uses the 'illumio-kb:<document name>' form because the KB returns document names, not URLs. MNC only. Overlaps Veeam 6160-6290 numerically."
+ },
+ {
+  "id": "illumio-pce-intra-consul-nginx",
+  "product": "Illumio Core PCE (MNC)",
+  "function": "Intra-cluster Consul / internal nginx",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8000,
+    "to_port": 8400
+   },
+   {
+    "proto": "udp",
+    "port": 8000,
+    "to_port": 8400
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Consul, internal nginx and other services between PCE nodes.",
+  "source_url": "illumio-kb:Install_Upgrade_Admin_26_1.pdf; Install_Upgrade_Admin_25_2.pdf",
+  "confidence": "high",
+  "notes": "Source is the Illumio official-manual knowledge base (microseg-kb ask_illumio_kb); source_url uses the 'illumio-kb:<document name>' form because the KB returns document names, not URLs. MNC only. Overlaps Splunk 8000/8089/8088/8191, Consul 8300-8302, ESXi 8000/8182/8300."
+ },
+ {
+  "id": "illumio-pce-intra-https",
+  "product": "Illumio Core PCE (MNC)",
+  "function": "Intra-cluster HTTPS",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Front-end HTTPS also required node-to-node; PCE nodes must reach the PCE VIP on 8443.",
+  "source_url": "illumio-kb:Install_Upgrade_Admin_26_1.pdf; Install_Upgrade_Admin_25_2.pdf",
+  "confidence": "high",
+  "notes": "Source is the Illumio official-manual knowledge base (microseg-kb ask_illumio_kb); source_url uses the 'illumio-kb:<document name>' form because the KB returns document names, not URLs. "
+ },
+ {
+  "id": "illumio-pce-intra-memcached",
+  "product": "Illumio Core PCE (MNC)",
+  "function": "Intra-cluster memcached",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 11200,
+    "to_port": 11300
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Memcached between PCE nodes.",
+  "source_url": "illumio-kb:Install_Upgrade_Admin_26_1.pdf; Install_Upgrade_Admin_25_2.pdf",
+  "confidence": "high",
+  "notes": "Source is the Illumio official-manual knowledge base (microseg-kb ask_illumio_kb); source_url uses the 'illumio-kb:<document name>' form because the KB returns document names, not URLs. MNC only."
+ },
+ {
+  "id": "illumio-pce-intra-monitoring",
+  "product": "Illumio Core PCE (MNC)",
+  "function": "Intra-cluster monitoring",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 24200,
+    "to_port": 25300
+   },
+   {
+    "proto": "udp",
+    "port": 24200,
+    "to_port": 25300
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "PCE monitoring services between nodes.",
+  "source_url": "illumio-kb:Install_Upgrade_Admin_26_1.pdf; Install_Upgrade_Admin_25_2.pdf",
+  "confidence": "high",
+  "notes": "Source is the Illumio official-manual knowledge base (microseg-kb ask_illumio_kb); source_url uses the 'illumio-kb:<document name>' form because the KB returns document names, not URLs. MNC only. Overlaps Fluentd 24224 numerically."
+ },
+ {
+  "id": "illumio-supercluster-db",
+  "product": "Illumio Core PCE Supercluster",
+  "function": "Cross-PCE database replication",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5432
+   },
+   {
+    "proto": "tcp",
+    "port": 5532
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "5432 all nodes -> other PCEs' data nodes; 5532 leader core nodes -> other PCEs' data nodes.",
+  "source_url": "illumio-kb:Install_Upgrade_Admin_26_1.pdf; Install_Upgrade_Admin_25_2.pdf",
+  "confidence": "high",
+  "notes": "Source is the Illumio official-manual knowledge base (microseg-kb ask_illumio_kb); source_url uses the 'illumio-kb:<document name>' form because the KB returns document names, not URLs. "
+ },
+ {
+  "id": "illumio-supercluster-consul",
+  "product": "Illumio Core PCE Supercluster",
+  "function": "Cross-PCE Consul (RPC / WAN gossip)",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8300
+   },
+   {
+    "proto": "tcp",
+    "port": 8302
+   },
+   {
+    "proto": "udp",
+    "port": 8302
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "All PCE nodes -> other PCEs' node IPs (8300 TCP, 8302 TCP/UDP; 8302 TCP also to PCE FQDN).",
+  "source_url": "illumio-kb:Install_Upgrade_Admin_26_1.pdf; Install_Upgrade_Admin_25_2.pdf",
+  "confidence": "high",
+  "notes": "Source is the Illumio official-manual knowledge base (microseg-kb ask_illumio_kb); source_url uses the 'illumio-kb:<document name>' form because the KB returns document names, not URLs. Collision: HashiCorp Consul/ESXi DVS."
+ },
+ {
+  "id": "illumio-supercluster-mgmt",
+  "product": "Illumio Core PCE Supercluster",
+  "function": "Leader -> member management API",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Leader core nodes -> member PCE FQDN on the management port.",
+  "source_url": "illumio-kb:Install_Upgrade_Admin_26_1.pdf; Install_Upgrade_Admin_25_2.pdf",
+  "confidence": "high",
+  "notes": "Source is the Illumio official-manual knowledge base (microseg-kb ask_illumio_kb); source_url uses the 'illumio-kb:<document name>' form because the KB returns document names, not URLs. 8444 is not in the cross-PCE table."
+ },
+ {
+  "id": "illumio-kubelink-pce",
+  "product": "Illumio Core for Kubernetes (Kubelink)",
+  "function": "Kubelink -> PCE",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8443
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Kubelink pod sends cluster context to the PCE: on-prem 8443 (configurable), SaaS 443.",
+  "source_url": "illumio-kb:Illumio_Core_for_Kubernetes.pdf; Install_Upgrade_Admin_26_1.pdf",
+  "confidence": "high",
+  "notes": "Source is the Illumio official-manual knowledge base (microseg-kb ask_illumio_kb); source_url uses the 'illumio-kb:<document name>' form because the KB returns document names, not URLs. Destination should be an IP list containing the PCE FQDN."
+ },
+ {
+  "id": "illumio-cven-kubelink",
+  "product": "Illumio Core for Kubernetes (C-VEN)",
+  "function": "Node / C-VEN -> Kubelink pod",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8080
+   },
+   {
+    "proto": "tcp",
+    "port": 8081
+   },
+   {
+    "proto": "tcp",
+    "port": 9000
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Rule allowing C-VEN pods on nodes to reach illumio-kubelink pods.",
+  "source_url": "illumio-kb:Illumio_Core_for_Kubernetes.pdf; Install_Upgrade_Admin_26_1.pdf",
+  "confidence": "medium",
+  "notes": "Source is the Illumio official-manual knowledge base (microseg-kb ask_illumio_kb); source_url uses the 'illumio-kb:<document name>' form because the KB returns document names, not URLs. Not C-VEN->PCE (KB did not state that port). Collisions: 8080/8081/9000 heavily shared."
+ },
+ {
+  "id": "illumio-nen-flow-collection",
+  "product": "Illumio NEN (Network Enforcement Node)",
+  "function": "Switch/router flow export -> NEN",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 4739
+   },
+   {
+    "proto": "udp",
+    "port": 2055
+   },
+   {
+    "proto": "udp",
+    "port": 6343
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "NEN listens for IPFIX 4739, NetFlow 2055 and sFlow 6343 from network devices.",
+  "source_url": "illumio-kb:Install_Upgrade_Admin_26_1.pdf; Install_Upgrade_Admin_25_2.pdf",
+  "confidence": "high",
+  "notes": "Source is the Illumio official-manual knowledge base (microseg-kb ask_illumio_kb); source_url uses the 'illumio-kb:<document name>' form because the KB returns document names, not URLs. NEN 2.7.0+ (PCE 25.3 SaaS+); 2.7.10+ allows TCP/custom ports. These are NEN listeners, not Flowlink defaults (Flowlink ports are set in flowlink.yml; KB examples only) and not NEN->PCE ports (unstated in KB)."
+ }
+]

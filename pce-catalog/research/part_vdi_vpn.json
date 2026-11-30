@@ -1,0 +1,891 @@
+[
+ {
+  "id": "citrix-ica",
+  "product": "Citrix Virtual Apps and Desktops / DaaS",
+  "function": "ICA/HDX session (Session Reliability off)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 1494
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Client or Gateway to VDA ICA/HDX session traffic when Session Reliability is disabled.",
+  "source_url": "https://community.citrix.com/tech-zone/build/tech-papers/citrix-communication-ports",
+  "confidence": "high",
+  "notes": "Listed as TCP+UDP 1494 to the VDA in the Citrix Tech Paper; UDP side is EDT (see citrix-edt). Citrix security guidance notes 1494/2598 are typically open at firewalls. Linux VDA docs say the ICA port is fixed and not meant to be changed."
+ },
+ {
+  "id": "citrix-cgp",
+  "product": "Citrix Virtual Apps and Desktops / DaaS",
+  "function": "ICA/HDX with Session Reliability (CGP)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 2598
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Client or Gateway to VDA ICA/HDX traffic carried over Common Gateway Protocol when Session Reliability is enabled (the default).",
+  "source_url": "https://community.citrix.com/tech-zone/build/tech-papers/citrix-communication-ports",
+  "confidence": "high",
+  "notes": "Session reliability port number policy default is 2598 and is configurable via Citrix policy. Session Reliability is enabled by default, so 2598 is the usual session port."
+ },
+ {
+  "id": "citrix-edt",
+  "product": "Citrix Virtual Apps and Desktops / DaaS",
+  "function": "HDX Adaptive Transport / Enlightened Data Transport (EDT, UDP)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 1494
+   },
+   {
+    "proto": "udp",
+    "port": 2598
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "UDP inbound to the VDA for EDT: 2598 when Session Reliability is enabled, 1494 when it is disabled.",
+  "source_url": "https://docs.citrix.com/us/en/citrix-virtual-apps-desktops/current-release/hdx-transport/adaptive-transport.html",
+  "confidence": "high",
+  "notes": "Adaptive Transport falls back to TCP if UDP is blocked. VDA installer adds Windows Defender Firewall rules; third-party firewalls need them added manually. Through NetScaler Gateway, SNIP->VDA uses UDP 2598 (or 443 with VDA SSL)."
+ },
+ {
+  "id": "citrix-vda-ssl",
+  "product": "Citrix Virtual Apps and Desktops / DaaS",
+  "function": "ICA over TLS/DTLS to VDA (VDA SSL / HDX Direct)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "udp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Client or Gateway to VDA HDX over TLS (TCP 443) or DTLS/EDT (UDP 443) when VDA SSL or HDX Direct is used.",
+  "source_url": "https://docs.citrix.com/us/en/citrix-virtual-apps-desktops/current-release/hdx-transport/adaptive-transport.html",
+  "confidence": "high",
+  "notes": "Only applies when VDA SSL or HDX Direct is configured; otherwise 1494/2598 are used. Shares 443 with HTTPS, so not a discriminating port."
+ },
+ {
+  "id": "citrix-hdx-audio-udp",
+  "product": "Citrix Virtual Apps and Desktops / DaaS",
+  "function": "HDX audio over UDP RTP",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 16500,
+    "to_port": 16509
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "UDP port range for ICA/HDX real-time audio between Workspace app/Gateway and VDA.",
+  "source_url": "https://community.citrix.com/tech-zone/build/tech-papers/citrix-communication-ports",
+  "confidence": "medium",
+  "notes": "Only used when UDP audio is enabled by policy; Tech Paper marks it bidirectional. Not required for basic sessions."
+ },
+ {
+  "id": "citrix-vda-registration",
+  "product": "Citrix Virtual Apps and Desktops / DaaS",
+  "function": "VDA registration / broker agent to Delivery Controller",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 80
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "VDA to Delivery Controller (or Cloud Connector) registration and broker communication over WCF/CXF, Kerberos-authenticated and message-level encrypted.",
+  "source_url": "https://docs.citrix.com/en-us/citrix-virtual-apps-desktops/secure/best-practices.html",
+  "confidence": "high",
+  "notes": "Default port 80 is customizable on Controllers and VDAs (must match). Controller also initiates TCP 80 to the VDA (bidirectional). Technical overview states the Broker Service does not have the option to use 443 for this channel. Tech Paper also lists TCP 445 VDA<->Controller for WorkstationAgent.exe."
+ },
+ {
+  "id": "citrix-storefront-xml",
+  "product": "Citrix Virtual Apps and Desktops / DaaS",
+  "function": "StoreFront to Delivery Controller XML service (enumeration/launch)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 80
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "configurable",
+  "description_en": "StoreFront server to Delivery Controller XML service for application/desktop enumeration and ICA launch requests.",
+  "source_url": "https://community.citrix.com/tech-zone/build/tech-papers/citrix-communication-ports",
+  "confidence": "high",
+  "notes": "HTTP 80 or HTTPS 443 depending on whether XML service TLS is configured; Tech Paper StoreFront table lists TCP 80, 443 to Delivery Controller. Port is configurable on the Controller."
+ },
+ {
+  "id": "citrix-sta",
+  "product": "Citrix Virtual Apps and Desktops / DaaS",
+  "function": "Secure Ticket Authority (STA) for Gateway",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 80
+   },
+   {
+    "proto": "tcp",
+    "port": 8080
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "configurable",
+  "description_en": "NetScaler Gateway to Secure Ticket Authority, which is embedded in the Delivery Controller XML service, to validate ICA tickets.",
+  "source_url": "https://community.citrix.com/tech-zone/build/tech-papers/citrix-communication-ports",
+  "confidence": "medium",
+  "notes": "STA rides on the XML service port, so the actual port matches the XML service binding (commonly 80 or 443); Tech Paper lists 80, 8080, 443."
+ },
+ {
+  "id": "citrix-storefront-client",
+  "product": "Citrix Virtual Apps and Desktops / DaaS",
+  "function": "Workspace app / browser to StoreFront",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 80
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "User device (Citrix Workspace app or browser) to StoreFront store over HTTP/HTTPS.",
+  "source_url": "https://community.citrix.com/tech-zone/build/tech-papers/citrix-communication-ports",
+  "confidence": "high",
+  "notes": "HTTPS 443 is recommended; HTTP 80 typically only for redirect. Generic web ports, not Citrix-specific."
+ },
+ {
+  "id": "citrix-gateway",
+  "product": "NetScaler (Citrix) Gateway",
+  "function": "External HDX access via Gateway (TLS + DTLS for EDT)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "udp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "configurable",
+  "description_en": "User device to NetScaler Gateway VPN virtual server on TCP 443, plus UDP 443 DTLS when EDT is enabled.",
+  "source_url": "https://docs.netscaler.com/us/en/netscaler-gateway/current-release/hdx-enlightened-data-transport-support/configuring-citrix-gateway.html",
+  "confidence": "high",
+  "notes": "UDP port must match the Gateway front-end vserver port (example 443) and be opened in the DMZ for DTLS; DTLS must be enabled on the vserver ('set vpn vserver <name> -DTLS ON'). Gateway Plug-in full VPN also uses UDP 3108/3168/3188 and TCP/UDP 3148/3149/3159 per the Tech Paper."
+ },
+ {
+  "id": "citrix-rendezvous",
+  "product": "Citrix DaaS (Citrix Gateway Service)",
+  "function": "Rendezvous V2 VDA outbound to Citrix Cloud / Gateway Service",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "udp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "VDA outbound to *.xendesktop.net (TCP 443) and *.*.nssvc.net (TCP 443 control/HDX, UDP 443 for EDT) so sessions bypass Cloud Connectors.",
+  "source_url": "https://docs.citrix.com/us/en/citrix-daas/hdx-transport/rendezvous-protocol/rendezvous-v2.html",
+  "confidence": "high",
+  "notes": "Outbound only, FQDN-scoped (*.nssvc.net or *.c.nssvc.net and *.g.nssvc.net). Requires Session Reliability and Rendezvous policy enabled. Port 443 alone does not identify this traffic; scope by FQDN."
+ },
+ {
+  "id": "horizon-connection-server",
+  "product": "Omnissa (VMware) Horizon 8",
+  "function": "Horizon Client / browser login to Connection Server",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Horizon Client login and XML-API traffic to the Connection Server (or Unified Access Gateway) over HTTPS.",
+  "source_url": "https://techzone.omnissa.com/resource/network-ports-horizon-8",
+  "confidence": "high",
+  "notes": "Port 80 HTTP can be used in some cases (HTTP redirection). Browsers to Connection Server use TCP 8443 for HTML Access / Web Client tunnelled sessions (see horizon-blast-gateway)."
+ },
+ {
+  "id": "horizon-blast-agent",
+  "product": "Omnissa (VMware) Horizon 8",
+  "function": "Blast Extreme display protocol to Horizon Agent",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 22443
+   },
+   {
+    "proto": "udp",
+    "port": 22443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Horizon Client (direct) or Connection Server/UAG (tunnelled) to Horizon Agent for Blast Extreme display traffic.",
+  "source_url": "https://docs.omnissa.com/Horizon-Security/TCPandUDPPortsforClientsandAgents",
+  "confidence": "high",
+  "notes": "UDP 22443 is not used on Linux desktops. UAG to agent always uses 22443. Also used by Horizon Web Client (TCP 22443) for direct connections. Omnissa protocol table also lists Blast UDP 443/8443; ports are changeable."
+ },
+ {
+  "id": "horizon-blast-gateway",
+  "product": "Omnissa (VMware) Horizon 8",
+  "function": "Blast via Blast Secure Gateway on UAG / Connection Server",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 8443
+   },
+   {
+    "proto": "udp",
+    "port": 8443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Horizon Client or browser to Unified Access Gateway or Connection Server Blast Secure Gateway (TCP 8443 performant channel, UDP 8443 adaptive transport).",
+  "source_url": "https://techzone.omnissa.com/resource/network-ports-horizon-8",
+  "confidence": "high",
+  "notes": "With UAG port sharing, Blast can use TCP 443 instead of 8443 (and UDP 443 optionally). Blast first connects over TCP before trying UDP. Connection Server installer opens 8443 TCP+UDP inbound."
+ },
+ {
+  "id": "horizon-pcoip",
+  "product": "Omnissa (VMware) Horizon 8",
+  "function": "PCoIP display protocol",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 4172
+   },
+   {
+    "proto": "udp",
+    "port": 4172
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Horizon Client or PCoIP Secure Gateway (UAG/Connection Server) to Horizon Agent for PCoIP display traffic.",
+  "source_url": "https://docs.omnissa.com/Horizon-Security/TCPandUDPPortsforClientsandAgents",
+  "confidence": "high",
+  "notes": "UDP 4172 must be open in both directions. When PCoIP Secure Gateway is used, the gateway side uses UDP source/destination 55000 with the agent. Omnissa protocol table also lists UDP 50002."
+ },
+ {
+  "id": "horizon-usb-redirection",
+  "product": "Omnissa (VMware) Horizon 8",
+  "function": "USB redirection, time-zone sync and framework channel",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 32111
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Horizon Client or Connection Server/UAG to Horizon Agent for USB redirection and time-zone synchronization; also the Horizon framework channel.",
+  "source_url": "https://docs.omnissa.com/Horizon-Security/TCPandUDPPortsforClientsandAgents",
+  "confidence": "high",
+  "notes": "When using Blast, USB traffic can be side-channelled inside the Blast ports. Connection Server also uses 32111 for framework channel (vdmadmin), replica install and pod (CPA) communication. Optional if USB redirection is disabled."
+ },
+ {
+  "id": "horizon-mmr-cdr",
+  "product": "Omnissa (VMware) Horizon 8",
+  "function": "Multimedia/client drive/printer redirection (MMR/CDR)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 9427
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Horizon Client or Connection Server/UAG to Horizon Agent for multimedia redirection, client drive redirection, Teams optimization, HTML5 MMR and printer redirection.",
+  "source_url": "https://docs.omnissa.com/Horizon-Security/TCPandUDPPortsforClientsandAgents",
+  "confidence": "high",
+  "notes": "Not needed for client drive redirection when using Blast (side-channelled in Blast ports by default). Optional; disable if peripheral redirection is not permitted."
+ },
+ {
+  "id": "ms-rdp",
+  "product": "Microsoft Remote Desktop (RDP)",
+  "function": "Remote Desktop Protocol",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 3389
+   },
+   {
+    "proto": "udp",
+    "port": 3389
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Standard RDP listener for Remote Desktop and RD Session Host, over TCP with optional UDP transport.",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/remote/ports-used-by-rds",
+  "confidence": "high",
+  "notes": "Listening port is configurable via registry (PortNumber under RDP-Tcp). UDP 3389 is used for RDP UDP transport by default alongside TCP. RDP is also a common lateral-movement path, so it is a typical ringfence/deny-watchlist candidate outside admin jump hosts."
+ },
+ {
+  "id": "ms-rd-gateway",
+  "product": "Microsoft Remote Desktop Gateway",
+  "function": "RD Gateway client ingress (HTTPS + RDP/UDP)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "udp",
+    "port": 3391
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Internet RD clients to RD Gateway over HTTPS (TCP 443, includes RPC over HTTP) and RDP over UDP (UDP 3391).",
+  "source_url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/remote/ports-used-by-rds",
+  "confidence": "high",
+  "notes": "Both ports are configurable in RD Gateway Manager. Gateway to internal RD resources uses TCP/UDP 3389. UDP 3391 is optional (TCP-only works)."
+ },
+ {
+  "id": "avd-rdp-shortpath-managed",
+  "product": "Azure Virtual Desktop / Windows 365",
+  "function": "RDP Shortpath for managed networks (direct UDP listener)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 3390
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Direct UDP RDP connection from client to session host over a private network (VPN/ExpressRoute) on the RDP Shortpath listener.",
+  "source_url": "https://learn.microsoft.com/en-us/azure/virtual-desktop/rdp-shortpath",
+  "confidence": "high",
+  "notes": "Default 3390, configurable. Only needed when the Shortpath listener is enabled via Intune/GPO; the ICE/STUN variants need no inbound port. Windows 365 uses the same RDP Shortpath mechanism, but only AVD pages were read for this entry."
+ },
+ {
+  "id": "avd-stun-turn",
+  "product": "Azure Virtual Desktop / Windows 365",
+  "function": "RDP Shortpath STUN/TURN relay",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 3478
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Session hosts and clients outbound UDP 3478 to Microsoft STUN/TURN relays in 51.5.0.0/16 for relayed or NAT-traversed RDP.",
+  "source_url": "https://learn.microsoft.com/en-us/azure/virtual-desktop/rdp-shortpath",
+  "confidence": "high",
+  "notes": "Scope destination to 51.5.0.0/16 (WindowsVirtualDesktop service tag); the older 20.202.0.0/16 range was retired. UDP 3478 is generic STUN and also used by Tailscale and others, so do not treat the port alone as AVD."
+ },
+ {
+  "id": "avd-stun-direct",
+  "product": "Azure Virtual Desktop / Windows 365",
+  "function": "RDP Shortpath STUN direct UDP path",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 49152,
+    "to_port": 65535
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Session host and client UDP to each other's STUN-discovered public addresses on dynamic ports for direct RDP Shortpath over public networks.",
+  "source_url": "https://learn.microsoft.com/en-us/azure/virtual-desktop/rdp-shortpath",
+  "confidence": "high",
+  "notes": "Default range 49152-65535; Microsoft documents allowed range 1024-65535 and the range can be limited by policy. Destination is any/peer public IP, so this is broad."
+ },
+ {
+  "id": "avd-session-host-outbound",
+  "product": "Azure Virtual Desktop",
+  "function": "Session host outbound service traffic (reverse connect)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Session hosts outbound TCP 443 to *.wvd.microsoft.com, login.microsoftonline.com and other required FQDNs for service and TCP-based RDP reverse-connect traffic.",
+  "source_url": "https://learn.microsoft.com/en-us/azure/virtual-desktop/required-fqdn-endpoint",
+  "confidence": "high",
+  "notes": "All AVD entries are outbound; no inbound ports needed. Also required: TCP 1688 to azkms.core.windows.net (activation), TCP 80 to certificate endpoints, and the Azure fabric IPs 169.254.169.254 and 168.63.129.16. Use the WindowsVirtualDesktop service/FQDN tag rather than raw 443."
+ },
+ {
+  "id": "wireguard",
+  "product": "WireGuard",
+  "function": "WireGuard tunnel listener",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 51820
+   }
+  ],
+  "default_or_convention": "convention",
+  "description_en": "WireGuard UDP listen port; 51820 is the value used in WireGuard's own example configurations.",
+  "source_url": "https://www.wireguard.com/",
+  "confidence": "high",
+  "notes": "Not IANA-assigned (falls in the dynamic range); any UDP port can be set via ListenPort and clients use random ports if unset. Personal/unsanctioned WireGuard is a common egress-bypass path; vendor variants differ (e.g., Tailscale 41641, MikroTik 13231)."
+ },
+ {
+  "id": "openvpn",
+  "product": "OpenVPN",
+  "function": "OpenVPN tunnel",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 1194
+   },
+   {
+    "proto": "tcp",
+    "port": 1194
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "IANA-registered OpenVPN port, UDP by default with TCP mode also registered.",
+  "source_url": "https://www.iana.org/assignments/service-names-port-numbers?search=1194",
+  "confidence": "high",
+  "notes": "Very often run on TCP 443 to evade filtering; OpenVPN Access Server also uses TCP 943 for its web UI (not verified here). Unsanctioned OpenVPN is a common egress-bypass path. openvpn.net manual was not read; IANA registry used."
+ },
+ {
+  "id": "ipsec-ike",
+  "product": "IPsec (IKE/IKEv2)",
+  "function": "Internet Key Exchange",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 500
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "IKE/IKEv2 key exchange for IPsec VPNs on UDP 500.",
+  "source_url": "https://www.ietf.org/rfc/rfc7296.html",
+  "confidence": "high",
+  "notes": "RFC 7296: IKE normally listens and sends on UDP 500 and may also use UDP 4500. Must accept requests from any source port."
+ },
+ {
+  "id": "ipsec-nat-t",
+  "product": "IPsec (IKE/IKEv2)",
+  "function": "NAT traversal (UDP-encapsulated ESP and IKE)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 4500
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "UDP 4500 carries IKE and UDP-encapsulated ESP when NAT is detected between IPsec peers.",
+  "source_url": "https://www.ietf.org/rfc/rfc7296.html",
+  "confidence": "high",
+  "notes": "RFC 7296 section 2.23: port 4500 is reserved for UDP-encapsulated ESP and IKE. RFC 9329 also defines TCP 4500 encapsulation (not included as a port here). RFC 3948 not read directly."
+ },
+ {
+  "id": "ipsec-esp",
+  "product": "IPsec",
+  "function": "Encapsulating Security Payload (IP protocol 50)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "50",
+    "port": null
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "ESP carries encrypted IPsec traffic as IP protocol 50, which has no ports.",
+  "source_url": "https://www.iana.org/assignments/protocol-numbers",
+  "confidence": "high",
+  "notes": "Protocol-only rule; a firewall must allow IP protocol 50 separately from TCP/UDP rules. Behind NAT, ESP is wrapped in UDP 4500 instead."
+ },
+ {
+  "id": "ipsec-ah",
+  "product": "IPsec",
+  "function": "Authentication Header (IP protocol 51)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "51",
+    "port": null
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "AH provides IPsec integrity/authentication without encryption as IP protocol 51, which has no ports.",
+  "source_url": "https://www.iana.org/assignments/protocol-numbers",
+  "confidence": "high",
+  "notes": "Rarely used in modern deployments and incompatible with NAT; not supported by TCP encapsulation (RFC 9329)."
+ },
+ {
+  "id": "l2tp",
+  "product": "L2TP (typically L2TP/IPsec)",
+  "function": "Layer Two Tunneling Protocol",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 1701
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "L2TP control and data over the registered UDP port 1701, usually carried inside IPsec.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc2661.html",
+  "confidence": "high",
+  "notes": "With L2TP/IPsec the firewall normally only sees UDP 500/4500 and ESP; 1701 is inside the tunnel. L2TP alone has no encryption."
+ },
+ {
+  "id": "pptp-control",
+  "product": "PPTP",
+  "function": "PPTP control connection",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 1723
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "PPTP control connection established to TCP port 1723.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc2637",
+  "confidence": "high",
+  "notes": "Pairs with GRE (IP protocol 47) for data. PPTP authentication (MS-CHAPv2) is broken; treat as insecure and a deny-watchlist candidate outside legacy exceptions."
+ },
+ {
+  "id": "pptp-gre",
+  "product": "PPTP / GRE",
+  "function": "Generic Routing Encapsulation (IP protocol 47)",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "47",
+    "port": null
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "GRE (IP protocol 47) carries PPTP data packets and generic GRE tunnels; it has no ports.",
+  "source_url": "https://www.iana.org/assignments/protocol-numbers",
+  "confidence": "high",
+  "notes": "Protocol-only rule. GRE is also used by legitimate site-to-site tunnels (GRE over IPsec, some SD-WAN), so blocking it can break non-PPTP tunnels."
+ },
+ {
+  "id": "sstp",
+  "product": "Microsoft SSTP",
+  "function": "Secure Socket Tunneling Protocol VPN",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "SSTP VPN tunnels PPP over SSL/TLS on TCP 443 to the SSTP server.",
+  "source_url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sstp/70adc1df-c4fe-4b02-8872-f1d8b9ad806a",
+  "confidence": "high",
+  "notes": "Indistinguishable from HTTPS by port alone; scope to the RRAS/VPN server address."
+ },
+ {
+  "id": "cisco-secure-client",
+  "product": "Cisco Secure Client (AnyConnect)",
+  "function": "SSL VPN (TLS + DTLS)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "udp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Cisco Secure Client VPN to ASA/FTD headend over TLS on TCP 443 and DTLS on UDP 443.",
+  "source_url": "https://www.cisco.com/c/en/us/td/docs/security/vpn_client/anyconnect/Cisco-Secure-Client-5/admin/guide/b-cisco-secure-client-admin-guide-5-1/deploy-anyconnect.html",
+  "confidence": "high",
+  "notes": "DTLS UDP 443 is optional but highly recommended; TCP 80 optional for SSL redirection. IPsec/IKEv2 mode uses UDP 500/4500 instead. Headend TLS and DTLS ports are configurable ('port', 'dtls port' in webvpn). Scope to the headend address since 443 is shared with HTTPS."
+ },
+ {
+  "id": "fortigate-ssl-vpn",
+  "product": "Fortinet FortiGate SSL VPN / Agentless VPN",
+  "function": "SSL VPN tunnel/web portal listener",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 10443
+   },
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "configurable",
+  "description_en": "FortiGate SSL VPN (web/tunnel mode, now Agentless VPN) listening port, documented as either 10443 or 443 depending on FortiOS release and document.",
+  "source_url": "https://docs.fortinet.com/document/fortigate/7.2.12/cli-reference/114404382/config-vpn-ssl-settings",
+  "confidence": "medium",
+  "notes": "Fortinet docs conflict: FortiOS CLI reference (6.0, 6.4, 7.2.12 'config vpn ssl settings' port) and 7.4.2 SSL VPN best practices state default 10443; FortiGate 6000/7000 guides call 443 the default listener and FortiOS 8.0.1 Agentless VPN best practices says 'default 443' (https://docs.fortinet.com/document/fortigate/8.0.1/administration-guide/947829). Admin GUI also defaults to 443 (port-precedence decides conflicts). FortiOS 7.6.0+ removed SSL VPN on 2GB-RAM models and 7.6.3+ dropped tunnel mode (web mode renamed Agentless VPN) (https://docs.fortinet.com/document/fortigate/7.6.0/best-practices/566002/ssl-vpn-and-agentless-vpn). Always read the actual 'set port' value; FortiGate IPsec dial-up uses UDP 500/4500."
+ },
+ {
+  "id": "globalprotect-portal-gateway",
+  "product": "Palo Alto Networks GlobalProtect",
+  "function": "Portal/gateway HTTPS and SSL tunnel",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "GlobalProtect app to portals and gateways for configuration, HIP checks and SSL tunnel fallback over TCP 443.",
+  "source_url": "https://docs.paloaltonetworks.com/pan-os/11-0/pan-os-admin/firewall-administration/reference-port-number-usage/ports-used-for-globalprotect",
+  "confidence": "high",
+  "notes": "Source page is PAN-OS 11.0 (marked end-of-life; same content in 9.1). Port shared with HTTPS; scope to portal/gateway addresses."
+ },
+ {
+  "id": "globalprotect-ipsec",
+  "product": "Palo Alto Networks GlobalProtect",
+  "function": "IPsec tunnel (UDP-encapsulated ESP)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 4501
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "GlobalProtect app to gateway IPsec tunnel over UDP 4501, preferred over SSL when reachable.",
+  "source_url": "https://docs.paloaltonetworks.com/pan-os/11-0/pan-os-admin/firewall-administration/reference-port-number-usage/ports-used-for-globalprotect",
+  "confidence": "high",
+  "notes": "Source page PAN-OS 11.0 (EoL docs). No IKE negotiation; IPsec parameters are exchanged inside the SSL control session. Falls back to TCP 443 SSL if 4501 is blocked."
+ },
+ {
+  "id": "cloudflared-tunnel",
+  "product": "Cloudflare Tunnel (cloudflared)",
+  "function": "cloudflared outbound tunnel to Cloudflare edge",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 7844
+   },
+   {
+    "proto": "udp",
+    "port": 7844
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "cloudflared connects outbound to Cloudflare's network on port 7844 over UDP (QUIC) or TCP (HTTP/2) to publish internal services.",
+  "source_url": "https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/tunnel-with-firewall",
+  "confidence": "high",
+  "notes": "Destinations region1/region2.v2.argotunnel.com (documented IPs within 198.41.192.0/24 and 198.41.200.0/24; separate US-region and FedRAMP lists). Optional features use TCP 443. Port 7844 is a good discriminator for unsanctioned tunnels exposing internal apps (egress-bypass / shadow ingress)."
+ },
+ {
+  "id": "tailscale-direct",
+  "product": "Tailscale",
+  "function": "Direct WireGuard peer-to-peer UDP",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 41641
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Tailscale direct WireGuard tunnels use UDP with source/listen port 41641 by default.",
+  "source_url": "https://tailscale.com/docs/reference/faq/firewall-ports",
+  "confidence": "high",
+  "notes": "Port is reconfigurable (tailscaled --port / PORT env). Doc frames it as source port 41641 to *:*; inbound 41641 only helps peer-to-peer. Good discriminator for unsanctioned mesh VPN egress bypass."
+ },
+ {
+  "id": "tailscale-derp",
+  "product": "Tailscale",
+  "function": "Coordination server and DERP relay over HTTPS",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 80
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Tailscale clients reach the coordination server and DERP relays over HTTPS TCP 443, with HTTP TCP 80 preferred for coordination and captive-portal checks.",
+  "source_url": "https://tailscale.com/docs/reference/faq/firewall-ports",
+  "confidence": "medium",
+  "notes": "Shared generic web ports: a deny rule on 443/80 alone would block all HTTPS/HTTP. Use FQDN/IP scoping (controlplane/DERP hosts) for any deny. TCP 80 falls back to 443 if unavailable."
+ },
+ {
+  "id": "tailscale-stun",
+  "product": "Tailscale",
+  "function": "STUN NAT discovery to DERP servers",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 3478
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Tailscale sends STUN on UDP 3478 to DERP servers to learn its public address and NAT type.",
+  "source_url": "https://tailscale.com/docs/reference/faq/firewall-ports",
+  "confidence": "medium",
+  "notes": "UDP 3478 is generic STUN/TURN and collides with AVD/Windows 365 TURN (51.5.0.0/16), Teams and WebRTC; do not deny by port alone."
+ },
+ {
+  "id": "zerotier",
+  "product": "ZeroTier",
+  "function": "ZeroTier One peer/root UDP",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "udp",
+    "port": 9993
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "ZeroTier One listens on and sends from UDP 9993 by default to reach roots and peers.",
+  "source_url": "https://docs.zerotier.com/corporate-firewalls",
+  "confidence": "high",
+  "notes": "Also listens on a randomized secondary high port and a random port for UPnP/NAT-PMP; peers may be on any UDP port. primaryPort configurable in local.conf. 9993 is a good discriminator for unsanctioned mesh VPN egress bypass."
+ },
+ {
+  "id": "ngrok-agent",
+  "product": "ngrok",
+  "function": "ngrok agent outbound session to ngrok cloud",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The ngrok agent opens long-lived TLS connections to connect.ngrok-agent.com:443 to expose local services publicly.",
+  "source_url": "https://ngrok.com/docs/gateway/agent/connectivity",
+  "confidence": "medium",
+  "notes": "All agent connections use TCP 443, so the port does not identify ngrok; deny/monitor by FQDN (connect.ngrok-agent.com, older tunnel.*.ngrok.com before agent 3.3.0) or the published tunnel.json IP list. Common egress-bypass/shadow-ingress tool."
+ },
+ {
+  "id": "teleport-proxy-web",
+  "product": "Teleport",
+  "function": "Proxy Service HTTPS / Web UI (and TLS routing)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 443
+   },
+   {
+    "proto": "tcp",
+    "port": 3080
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Teleport Proxy Service HTTPS listener for tsh login and Web UI; with TLS routing (default) all protocols are multiplexed on 443.",
+  "source_url": "https://goteleport.com/docs/reference/networking",
+  "confidence": "high",
+  "notes": "Default web_listen_addr is 3080 in the config reference; deployments commonly expose 443. TCP 3021 is used for Proxy Peering."
+ },
+ {
+  "id": "teleport-proxy-ssh",
+  "product": "Teleport",
+  "function": "Proxy SSH and reverse tunnel listeners (non-TLS-routing)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 3023
+   },
+   {
+    "proto": "tcp",
+    "port": 3024
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Teleport Proxy SSH listener for clients (3023) and reverse-tunnel listener for agents behind firewalls (3024) when TLS routing is not used.",
+  "source_url": "https://goteleport.com/docs/reference/networking",
+  "confidence": "medium",
+  "notes": "Under config v2+ these listeners are not created by default and traffic is multiplexed on the web port; v1 defaulted to 0.0.0.0:3023/3024."
+ },
+ {
+  "id": "teleport-auth",
+  "product": "Teleport",
+  "function": "Auth Service gRPC API",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 3025
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Teleport Auth Service TLS/gRPC API used by other Teleport services in the cluster.",
+  "source_url": "https://goteleport.com/docs/reference/networking",
+  "confidence": "high",
+  "notes": "Internal cluster port; should not be exposed broadly."
+ },
+ {
+  "id": "teleport-agent-direct",
+  "product": "Teleport",
+  "function": "Agent direct listeners (SSH / Kubernetes / Desktop)",
+  "use": "allow",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 3022
+   },
+   {
+    "proto": "tcp",
+    "port": 3026
+   },
+   {
+    "proto": "tcp",
+    "port": 3028
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Teleport agent services' own listeners when joined directly to Auth: SSH Service 3022, Kubernetes Service 3026, Windows Desktop Service 3028.",
+  "source_url": "https://goteleport.com/docs/reference/networking",
+  "confidence": "high",
+  "notes": "Only used for direct (non-reverse-tunnel) agent joins in self-hosted clusters; reverse-tunnel agents open no inbound ports."
+ }
+]

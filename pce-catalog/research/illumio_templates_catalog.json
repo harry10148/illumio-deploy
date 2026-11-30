@@ -1,0 +1,98 @@
+{
+ "templates": [
+  {
+   "name": "Illumio Segmentation Templates (support-portal catalog, IST - prefix)",
+   "version": null,
+   "date": "catalog live; documented in Security Policy Guide 22.5 through 26.x",
+   "coverage": "Downloadable JSON policy packs (services, labels, label groups, IP lists, rulesets) from Support Portal > Tools > Illumio Segmentation Templates; installed into Draft via Policy Objects > Segmentation Templates. Some packs are full app policy, others only port-based service definitions. Objects tagged 'IST - ...' in External Data Set, e.g. 'IST - [AD] - Client to Domain Controller'. Updates add/modify but never delete objects. The per-template list is behind the authenticated portal and could NOT be enumerated here.",
+   "url": "https://product-docs-repo.illumio.com/Tech-Docs/Core/26.1/Security-Policy/out/en/illumio-security-policy-guide-26-x/segmentation-templates.html"
+  },
+  {
+   "name": "Segmentation Templates availability in New UI",
+   "version": "23.2 / 23.5",
+   "date": "2023",
+   "coverage": "Release notes 23.2 and 23.5 list Segmentation Templates among features deprecated in the New UI (still reachable only in Classic UI). Treat the IST catalog as legacy; 26.x guide still documents it.",
+   "url": "https://product-docs-repo.illumio.com/Tech-Docs/Core/PDFs/Illumio_Whats_New_and_Release_Notes_23.2.pdf"
+  },
+  {
+   "name": "Policy Templates (built-in, Policies > Add)",
+   "version": "introduced 23.5",
+   "date": "2023; documented in Security Policy 26.1",
+   "coverage": "Pre-filled policies: Active Directory (DC default services/ports; intra-scope rules, scope editable via label groups), ICMP, Inbound Admin Access (SSH/RDP/jump boxes, includes deny rules), Outbound Admin Access (deny rules), Blocks Internet Access (deny outbound to internet; FQDN editable), plus ransomware/inbound internet access per 23.5 notes. Not per-application flow models beyond AD.",
+   "url": "https://product-docs-repo.illumio.com/Tech-Docs/Core/PDFs/Whats_New_and_Release_Notes_23_5.pdf"
+  },
+  {
+   "name": "Starter Labels",
+   "version": "1",
+   "date": null,
+   "coverage": "13 labels (example generic template shown in Illumio Partner POC Training Guide).",
+   "url": "KB: Illumio Partner POC Training Guide.pdf"
+  },
+  {
+   "name": "Starter IP Lists",
+   "version": "1",
+   "date": null,
+   "coverage": "4 IP lists (Partner POC guide example).",
+   "url": "KB: Illumio Partner POC Training Guide.pdf"
+  },
+  {
+   "name": "Common Services",
+   "version": "1",
+   "date": null,
+   "coverage": "64 service definitions (Partner POC guide example).",
+   "url": "KB: Illumio Partner POC Training Guide.pdf"
+  },
+  {
+   "name": "Illumio Security Templates (original 2016 program)",
+   "version": null,
+   "date": "2016-10-19",
+   "coverage": "SharePoint 2013, Exchange 2013, System Center Operations Manager 2012, Active Directory Domain Communication Server 2008/2012 R2, DC-to-DC communication (members and servers), SQL Server 2014, Failover Clustering 2012/R2; Linux: MongoDB, MySQL, PostgreSQL. This is the lineage of the 2018 vendor set being replaced.",
+   "url": "https://www.illumio.com/news/security-templates"
+  },
+  {
+   "name": "alexgoller/illumio-segmentation-library (community, unofficial)",
+   "version": null,
+   "date": "2021-07-09 (last push)",
+   "coverage": "Service-definition CSVs only (no rulesets) for workloader svc-import: BeyondTrust PowerBroker, Commvault, EMC NetWorker, Informatica, Kaspersky, McAfee Agent, MSMQ, Microsoft SCOM, Nagios, Puppet, RADIUS, SAP, SaltStack, Symantec, Tanium, Veritas NetBackup, Zabbix, Zerto VRA. No license file.",
+   "url": "https://github.com/alexgoller/illumio-segmentation-library"
+  },
+  {
+   "name": "brian1917/illumio-pce-starter-template (community)",
+   "version": null,
+   "date": "2021-04-21",
+   "coverage": "Single JSON creating basic labels, IP lists and service objects (PCE starter).",
+   "url": "https://github.com/brian1917/illumio-pce-starter-template"
+  },
+  {
+   "name": "alexgoller/illumio-policy + illumio-policy-gitops (community)",
+   "version": null,
+   "date": "2026",
+   "coverage": "Policy-as-code YAML layout (scopes/_global coreservices, per-app intra/cross-scope rulesets) - a structure reference, not an app template library.",
+   "url": "https://github.com/alexgoller/illumio-policy-gitops"
+  },
+  {
+   "name": "illumio-community/illumio-config-templates",
+   "version": null,
+   "date": "2024-02-16",
+   "coverage": "Repository exists but is empty.",
+   "url": "https://github.com/illumio-community/illumio-config-templates"
+  }
+ ],
+ "ad_guidance_summary": {
+  "sources": [
+   "KB: microsoft-active-directory-micro-segmentation-20cs10.pdf (Illumio whitepaper)",
+   "KB: Security_Policy_26_1.pdf",
+   "https://product-docs-repo.illumio.com/Tech-Docs/Core/26.1/Security-Policy/out/en/illumio-security-policy-guide-26-x/segmentation-templates.html"
+  ],
+  "points": [
+   "Illumio's position: protect DCs with process/Windows-service-aware rules enforced through WFP (rule bound to the server process, e.g. %SystemRoot%\\System32\\lsass.exe, dfsrs.exe, ntfrs.exe, svchost.exe, services.exe) instead of opening the whole RPC dynamic range on network firewalls or narrowing it via registry.",
+   "Whitepaper cautions that shrinking the RPC high range can slow authentication and must be identical on all DCs or cause instability; it cites the low range 1024-5000 and high range 49152-65535 and ~40 static ports (low range is pre-2008 and dated).",
+   "Illumio's AD example ruleset: label 'IST Domain Controller', 19 intra-scope DC<->DC rules, one service each: [Microsoft] EMS, NetBIOS, Event Log, [Common] LDAP, RPC Endpoint Mapper, NetLogon, Security Accounts Manager, Kerberos, DFS Namespace, DCOM Launch, NT File Replication Service, DCOM/RPC Locator, Windows Time, Remote Procedure Call, WMI, DNS, DFS Replication, [Common] LDAPS, LLMNR. Client->DC rules exist as 'IST - Active Directory Client to Domain Controller' but details were not in the KB.",
+   "Built-in 'Active Directory' policy template (23.5+, Policies > Add): creates DC default-service rules; intra-scope rules with Sources '(all)' are not editable, '(any)' allow editing destinations/services; scope can be extended with label groups.",
+   "Admin access is a separate policy: Inbound Admin Access template (SSH/RDP/jump boxes, with deny rules) and Outbound Admin Access.",
+   "Windows supports inbound process/service-based services ('Windows Inbound: Process/Service-Based'); outbound process enforcement needs optional feature windows_outbound_process_enforcement (since 23.5). 'system' as process matches all system-initiated processes.",
+   "Core Services Detector (51 core services, off by default, Org Admin enables) suggests labels such as Role R-GlobalCatalog / App A-ActiveDirectory for Microsoft-Global-Catalog; suggestions only.",
+   "Label groups in a ruleset scope expand to multiple scopes (no cross-member traffic); in rule consumers/providers they allow cross-member traffic - relevant when DCs span several env/loc labels."
+  ]
+ }
+}

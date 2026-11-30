@@ -28,6 +28,8 @@ PCE、VEN、憑證與平台整合的操作手冊。每份 SOP 都依 [SOP 模板
 | 網路設定 | [network-setting.md](./pce/network-setting.md) |
 | 節點移除 | [remove-node.md](./pce/remove-node.md) |
 
+PCE 標準 service／IP list 目錄與 CSV 工具在 [`../pce-catalog/`](../pce-catalog/README.md)。
+
 ## 憑證（`cert/`）
 
 | 主題 | 檔案 |

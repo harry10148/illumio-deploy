@@ -1,0 +1,44 @@
+[
+  {
+    "claim": "MySQL = tcp/3306 + tcp+udp/1186",
+    "verdict": "partially correct",
+    "evidence": "tcp/3306 is the classic MySQL default. 1186 is the NDB Cluster management server (ndb_mgmd) port, documented only as a TCP/IP port; no UDP use is documented. 1186 is not used by a plain mysqld and is needed only for NDB Cluster. The object also omits 33060 (X Protocol) and 33061 (Group Replication).",
+    "source_url": "https://dev.mysql.com/doc/refman/9.7/en/mysql-cluster-connection-strings.html"
+  },
+  {
+    "claim": "MongoDB = tcp/28017 + 27017-27019",
+    "verdict": "partially correct (28017 obsolete)",
+    "evidence": "27017 (mongod/mongos), 27018 (shardsvr) and 27019 (configsvr) are current defaults. 28017 was the HTTP status interface (mongod port + 1000; disabled by default from 2.6, deprecated in 3.2 per the 3.2 manual mirror https://docs.huihoo.com/mongodb/3.2/core/security-mongodb-configuration.html), and MongoDB 3.6 removed the HTTP interface and REST API (cited page). Remove 28017; split 27018/27019 into cluster-internal services.",
+    "source_url": "https://www.mongodb.com/docs/v4.4/release-notes/3.6-compatibility"
+  },
+  {
+    "claim": "PostgreSQL udp/5432",
+    "verdict": "incorrect",
+    "evidence": "PostgreSQL docs: 'port (integer) - The TCP port the server listens on; 5432 by default.' PostgreSQL does not use UDP for client or replication traffic; the service should be tcp/5432.",
+    "source_url": "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+  },
+  {
+    "claim": "\"Oracle SQL\" tcp/1521 only",
+    "verdict": "correct for the default listener, incomplete",
+    "evidence": "1521/tcp is the Oracle Net listener default (also shared by Data Guard redo). TLS listeners conventionally use 2484 (officially registered TCPS port; 2483 registered plaintext). EM Express uses 5500, CMAN 1630 and RAC uses ONS 6200 and dynamic interconnect ports.",
+    "source_url": "https://docs.oracle.com/en/database/oracle/oracle-database/26/netrf/protocol-address-configuration.html"
+  },
+  {
+    "claim": "SQL Service Broker 4022 (\"no default\")",
+    "verdict": "correct",
+    "evidence": "Microsoft: 'There's no default port for SQL Server Service Broker, Books Online examples use the conventional configuration' (TCP 4022). Verify per instance with sys.tcp_endpoints WHERE type_desc='SERVICE_BROKER'.",
+    "source_url": "https://learn.microsoft.com/en-us/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access?view=sql-server-ver17"
+  },
+  {
+    "claim": "IBM MQ 1414",
+    "verdict": "correct",
+    "evidence": "qm.ini TCP stanza: 'Port = 1414 (default) ... The well known port number for IBM MQ is 1414.' TCP only.",
+    "source_url": "https://www.ibm.com/docs/en/ibm-mq/9.4.x?topic=qmini-tcp-stanza-file"
+  },
+  {
+    "claim": "DB2-SAP 50000",
+    "verdict": "misleading: 50000 is the generic Db2 default, SAP installs propose 5912",
+    "evidence": "50000 is a real Db2 LUW default (installer default for the default instance). But for SAP on Db2, Software Provisioning Manager 'always proposes 5912' as the Db2 communication port, so an SAP-specific Db2 object should be 5912 (verify svcename per system). Unverified caveat: SAP port tables seen only in third-party copies list AS Java HTTP as 5<NN>00 (50000 for instance 00), which would collide with this label.",
+    "source_url": "https://help.sap.com/docs/SLTOOLSET/d7dfdcbeb0d14de9a17c7e07ecb08565/fa3f4554f82b1d5de10000000a44538d.html"
+  }
+]

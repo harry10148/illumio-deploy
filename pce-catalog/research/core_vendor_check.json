@@ -1,0 +1,140 @@
+[
+ {
+  "claim": "SFTP = tcp+udp/115",
+  "verdict": "wrong",
+  "evidence": "IANA 115 'sftp' is the 1984 Simple File Transfer Protocol (RFC 913, TCP only, historic). SSH File Transfer Protocol is an SSH subsystem on tcp/22. Correct service: tcp/22.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc913"
+ },
+ {
+  "claim": "\"RPC\" = tcp+udp/530",
+  "verdict": "wrong",
+  "evidence": "IANA 530 is 'courier' (Xerox Courier RPC), not used by modern stacks. ONC/Sun RPC portmapper is tcp+udp/111 (RFC 1833); Microsoft RPC endpoint mapper is tcp/135 plus dynamic 49152-65535.",
+  "source_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=530"
+ },
+ {
+  "claim": "Kerberos-v5 = 464",
+  "verdict": "wrong",
+  "evidence": "464 is kpasswd (RFC 3244: password change on UDP and TCP 464). The Kerberos v5 KDC is tcp+udp/88 (RFC 4120 s7.2). Both are needed for AD/MIT clients, but must be named correctly.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc3244"
+ },
+ {
+  "claim": "Kerberos-CDC = 223",
+  "verdict": "wrong",
+  "evidence": "IANA 223 is 'cdc' = Certificate Distribution Center, unrelated to the Kerberos KDC (88). No modern use.",
+  "source_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=223"
+ },
+ {
+  "claim": "SSH listed with UDP",
+  "verdict": "wrong",
+  "evidence": "RFC 4253 s4.1: SSH over TCP port 22. IANA registers udp/22 but no implementation uses it.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc4253"
+ },
+ {
+  "claim": "Telnet listed with UDP",
+  "verdict": "wrong",
+  "evidence": "RFC 854: a TELNET connection is a TCP connection. udp/23 is IANA-registered only.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc854"
+ },
+ {
+  "claim": "SMTP listed with UDP",
+  "verdict": "wrong",
+  "evidence": "RFC 5321 Appendix A: SMTP over TCP; submission 587 (RFC 6409) and 465 (RFC 8314) are TCP too. udp/25 unused.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc5321"
+ },
+ {
+  "claim": "HTTP listed with UDP",
+  "verdict": "wrong",
+  "evidence": "udp/80 is not used by any HTTP version (RFC 9110: http default TCP port 80). The only UDP HTTP is HTTP/3 over QUIC, normally udp/443 (RFC 9114) - model it as a separate http3-quic service, not as UDP on 80.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc9114"
+ },
+ {
+  "claim": "NFS UDP-only 2049",
+  "verdict": "wrong",
+  "evidence": "Backwards: NFSv4 MUST support TCP and requires a congestion-controlled transport (RFC 7530); NFSv3 runs over TCP and UDP (RFC 1813). Use tcp/2049 (+udp/2049 only for legacy v2/v3-over-UDP).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc7530"
+ },
+ {
+  "claim": "FTPS = 989-990 both protocols",
+  "verdict": "partly",
+  "evidence": "Only tcp/990 (implicit-TLS control) is a valid destination port. udp/989-990 are IANA-only. tcp/989 (ftps-data) is the server SOURCE port of active-mode data, like ftp-data 20, so it never matches a destination-port service. Passive data needs the server's pinned pasv range; explicit FTPS (RFC 4217) runs on tcp/21.",
+  "source_url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=990"
+ },
+ {
+  "claim": "IRC 6667 + 194",
+  "verdict": "partly",
+  "evidence": "6667 is the de-facto port (IANA 'ircu' 6665-6669/tcp); 194 is IANA-registered but practically unused. TCP only. Missing TLS port 6697 (RFC 7194).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc7194"
+ },
+ {
+  "claim": "DHCP over TCP 67/68",
+  "verdict": "partly",
+  "evidence": "DHCP/BOOTP address assignment is UDP only (RFC 951). tcp/67 is real only for Bulk/Active Leasequery between requestors and servers (RFC 6926, RFC 7724); tcp/68 is never used.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc6926"
+ },
+ {
+  "claim": "TFTP over TCP 69",
+  "verdict": "wrong",
+  "evidence": "RFC 1350: TFTP is implemented on top of UDP. Also note data moves to server-chosen ephemeral ports (TID), so udp/69 alone is not enough without a helper or pinned range.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc1350"
+ },
+ {
+  "claim": "LPD over UDP 515",
+  "verdict": "wrong",
+  "evidence": "RFC 1179: 'LPR is a TCP-based protocol ... daemon listens is 515'.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc1179"
+ },
+ {
+  "claim": "PTP over TCP",
+  "verdict": "wrong",
+  "evidence": "IEEE 1588 Annex D/E: UDP 319 (event) and 320 (general), or Layer-2 EtherType 0x88F7. No TCP transport.",
+  "source_url": "https://wiki.wireshark.org/Protocols/ptp"
+ },
+ {
+  "claim": "ISAKMP over TCP/500",
+  "verdict": "wrong",
+  "evidence": "RFC 7296: IKE over UDP 500/4500. TCP encapsulation of IKE/IPsec is on TCP 4500 (RFC 9329, obsoletes RFC 8229), not 500.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc9329"
+ },
+ {
+  "claim": "NTP over TCP/123",
+  "verdict": "wrong",
+  "evidence": "RFC 5905: NTP packets are UDP datagrams; tcp/123 was only an IANA registration. Authenticated NTP key exchange (NTS-KE) is tcp/4460 (RFC 8915).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc5905"
+ },
+ {
+  "claim": "Syslog tcp/514",
+  "verdict": "partly",
+  "evidence": "Used on the wire by convention, but RFC 6587: 'no consistent TCP port assigned ... most commonly TCP/514, which is actually assigned to the Shell protocol'. A tcp/514 rule also permits rsh. Standard syslog is udp/514 (RFC 5426); TLS is tcp/6514 (RFC 5425).",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc6587"
+ },
+ {
+  "claim": "SNMP tcp/161-162",
+  "verdict": "wrong",
+  "evidence": "RFC 3417: agents listen on UDP 161, notification receivers on UDP 162. SNMP over TCP (RFC 3430) is Experimental and effectively unused. Also 161 and 162 have opposite directions (manager->agent vs agent->manager) and should be separate services.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc3417"
+ },
+ {
+  "claim": "MySQL udp/1186",
+  "verdict": "wrong",
+  "evidence": "1186 is the MySQL NDB Cluster management server (ndb_mgmd, TCP; dev.mysql.com: listens for configuration requests on port 1186). MySQL server itself is tcp/3306. No UDP.",
+  "source_url": "https://dev.mysql.com/doc/refman/8.4/en/mysql-cluster-mgm-definition.html"
+ },
+ {
+  "claim": "PostgreSQL udp/5432",
+  "verdict": "wrong",
+  "evidence": "PostgreSQL docs: 'The TCP port the server listens on; 5432 by default'; protocol supported over TCP/IP and Unix sockets only.",
+  "source_url": "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+ },
+ {
+  "claim": "BIND rndc 953",
+  "verdict": "correct",
+  "evidence": "BIND ARM: inet control channel is a TCP socket; default port 953. IANA rndc 953/tcp (udp reserved). Must be tcp only.",
+  "source_url": "https://bind9.readthedocs.io/en/stable/reference.html"
+ },
+ {
+  "claim": "Telnet udp/23",
+  "verdict": "wrong",
+  "evidence": "RFC 854: Telnet is TCP only. udp/23 is IANA-registered but unused.",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc854"
+ }
+]
