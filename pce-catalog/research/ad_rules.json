@@ -28,7 +28,7 @@
         "ingress_services": ["SVC-RDP", "SVC-WINRM", "SVC-AD-ADWS"]}
      ]},
     {"name": "RS-AD-DOMAIN-SERVICES-PROCESS",
-     "description": "AD domain services, narrowed to the DC process that owns each port (Windows VEN), admin access limited to mstsc / PowerShell on the admin host. Placeholder labels; created disabled. Enable this OR RS-AD-DOMAIN-SERVICES, not both. [ops-catalog v1]",
+     "description": "AD domain services, narrowed to the DC process that owns each port (Windows VEN). Placeholder labels; created disabled. Enable this OR RS-AD-DOMAIN-SERVICES, not both. [ops-catalog v1]",
      "rules": [
        {"description": "Domain members -> DC, process-qualified: dns.exe, lsass.exe (KDC, LDAP/GC, RPC), System (SMB), svchost.exe (RPC EPM, W32Time)",
         "consumers": [{"actors": "ams"}, {"ip_list": "IPL-TPL-AD-UNMANAGED-CLIENTS"}],
@@ -38,16 +38,14 @@
         "consumers": [{"label": "TPL-AD-DC"}],
         "providers": [{"label": "TPL-AD-DC"}],
         "ingress_services": ["PROC-WIN-DNS-SERVER-PROCESS", "PROC-WIN-AD-KDC-PROCESS", "PROC-WIN-AD-LDAP-PROCESS", "PROC-WIN-SMB-SERVER-PROCESS", "PROC-WIN-RPC-EPM-PROCESS", "PROC-WIN-AD-RPC-LSASS-PROCESS", "PROC-WIN-AD-W32TIME-PROCESS", "PROC-WIN-DFSR-PROCESS"]},
-       {"description": "Admin hosts -> DC RDP, only from mstsc.exe on the admin host",
+       {"description": "Admin hosts -> DC RDP, process-qualified on the DC",
         "consumers": [{"label": "TPL-AD-ADMIN"}],
         "providers": [{"label": "TPL-AD-DC"}],
-        "ingress_services": ["PROC-WIN-RDS-RDP-PROCESS"],
-        "egress_services": ["PROC-WIN-OUT-MSTSC"]},
-       {"description": "Admin hosts -> DC WinRM and AD Web Services, only from powershell.exe / pwsh.exe on the admin host",
+        "ingress_services": ["PROC-WIN-RDS-RDP-PROCESS"]},
+       {"description": "Admin hosts -> DC WinRM and AD Web Services, process-qualified on the DC",
         "consumers": [{"label": "TPL-AD-ADMIN"}],
         "providers": [{"label": "TPL-AD-DC"}],
-        "ingress_services": ["PROC-WIN-WINRM-PROCESS", "PROC-WIN-ADWS-PROCESS"],
-        "egress_services": ["PROC-WIN-OUT-POWERSHELL", "PROC-WIN-OUT-PWSH"]}
+        "ingress_services": ["PROC-WIN-WINRM-PROCESS", "PROC-WIN-ADWS-PROCESS"]}
      ]}
   ]
 }

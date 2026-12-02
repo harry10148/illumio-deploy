@@ -1,107 +1,184 @@
 {
- "_comment": "Ransomware risk metadata and risk bundles (API path). 'ransomware_risk' copies Illumio's built-in risk_details (LAB 26.2.20 S-* services, 2026-11-30) onto the catalog objects that own the same ports; 'vendor_gaps' are vendor ports no catalog object owns. 'groups' are bundle services: ports are the union of the member objects (never hand-typed) and carry no risk_details, so the dashboard does not count a port twice.",
+ "_comment": "Catalog-assigned ransomware risk values and risk bundles (API path). Illumio's built-in S-* services ship unchanged with their own values (research/vendor_services.json); 'ransomware_risk' tags catalog objects only, rated against the closest vendor precedent and of two kinds: ports peers in one segment never need (these fill the severity bundles, used as deny lists), and since 2026-12-02 business services with a public ransomware or attack record, marked 'bundle': false (a direction mark for the Ransomware Protection dashboard, kept out of every severity bundle and given category 'legacy' unless the port is a remote-execution interface), single ports only (the PCE expands a tagged range into one risk entry per port on every workload of that OS). 'vendor_receives' lists the built-in objects that take a catalog-assigned value and have none of their own: either the catalog object merged into them, or the built-in is a business service given a direction mark. 'not_tagged' records researched services left out and why. 'groups' are bundle services: ports are the union of the member objects (never hand-typed) and carry no risk_details, so the dashboard does not count a port twice; a group with 'severity' instead of 'members' takes every tagged object of that severity, built-ins included, except web/DNS, shared-port and wide-range objects.",
  "ransomware_risk": {
-  "SVC-FTP-CONTROL": {
-   "ransomware": {
-    "category": "legacy",
-    "severity": "medium",
-    "os_platforms": [
-     "windows",
-     "linux"
-    ]
-   },
-   "vendor": [
-    "S-FTP-CONTROL"
-   ]
-  },
-  "SVC-HTTP": {
-   "ransomware": {
-    "category": "legacy",
-    "severity": "medium",
-    "os_platforms": [
-     "windows",
-     "linux"
-    ]
-   },
-   "vendor": [
-    "S-HTTP"
-   ]
-  },
-  "SVC-LLMNR": {
-   "ransomware": {
-    "category": "legacy",
-    "severity": "medium",
-    "os_platforms": [
-     "windows"
-    ]
-   },
-   "vendor": [
-    "S-LLMNR"
-   ]
-  },
-  "SVC-MDNS": {
-   "ransomware": {
-    "category": "legacy",
-    "severity": "medium",
-    "os_platforms": [
-     "windows",
-     "linux"
-    ]
-   },
-   "vendor": [
-    "S-MDNS"
-   ]
-  },
-  "SVC-MS-RPC-EPM": {
+  "S-ANYDESK-RELAY": {
    "ransomware": {
     "category": "admin",
-    "severity": "critical",
+    "severity": "high",
     "os_platforms": [
      "windows",
      "linux"
     ]
    },
-   "vendor": [
-    "S-RPC"
+   "basis": "Remote access / RMM tool abused by ransomware actors; rated like Illumio's TeamViewer and VNC (admin, high).",
+   "sources": [
+    "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a",
+    "https://attack.mitre.org/techniques/T1219/"
    ]
   },
-  "SVC-NETBIOS-DGM": {
+  "S-SCREENCONNECT-ONPREM-WEB": {
    "ransomware": {
-    "category": "legacy",
+    "category": "admin",
+    "severity": "high",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "basis": "Remote access / RMM tool abused by ransomware actors; rated like Illumio's TeamViewer and VNC (admin, high).",
+   "sources": [
+    "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a",
+    "https://attack.mitre.org/techniques/T1219/"
+   ]
+  },
+  "S-SCREENCONNECT-ONPREM-RELAY": {
+   "ransomware": {
+    "category": "admin",
+    "severity": "high",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "basis": "Remote access / RMM tool abused by ransomware actors; rated like Illumio's TeamViewer and VNC (admin, high).",
+   "sources": [
+    "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a",
+    "https://attack.mitre.org/techniques/T1219/"
+   ]
+  },
+  "S-SPLASHTOP-LOCAL": {
+   "ransomware": {
+    "category": "admin",
+    "severity": "high",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "basis": "Remote access / RMM tool abused by ransomware actors; rated like Illumio's TeamViewer and VNC (admin, high).",
+   "sources": [
+    "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a",
+    "https://attack.mitre.org/techniques/T1219/"
+   ]
+  },
+  "S-RUSTDESK-HBBS": {
+   "ransomware": {
+    "category": "admin",
+    "severity": "high",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "basis": "Remote access / RMM tool abused by ransomware actors; rated like Illumio's TeamViewer and VNC (admin, high).",
+   "sources": [
+    "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a",
+    "https://attack.mitre.org/techniques/T1219/"
+   ]
+  },
+  "S-RUSTDESK-HBBR": {
+   "ransomware": {
+    "category": "admin",
+    "severity": "high",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "basis": "Remote access / RMM tool abused by ransomware actors; rated like Illumio's TeamViewer and VNC (admin, high).",
+   "sources": [
+    "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a",
+    "https://attack.mitre.org/techniques/T1219/"
+   ]
+  },
+  "S-NINJAONE-REMOTE": {
+   "ransomware": {
+    "category": "admin",
+    "severity": "high",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "basis": "Remote access / RMM tool abused by ransomware actors; rated like Illumio's TeamViewer and VNC (admin, high).",
+   "sources": [
+    "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a",
+    "https://attack.mitre.org/techniques/T1219/"
+   ]
+  },
+  "S-KASEYA-VSA9-AGENT": {
+   "ransomware": {
+    "category": "admin",
+    "severity": "high",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "basis": "Remote access / RMM tool abused by ransomware actors; rated like Illumio's TeamViewer and VNC (admin, high).",
+   "sources": [
+    "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a",
+    "https://attack.mitre.org/techniques/T1219/"
+   ]
+  },
+  "S-VNC-HTTP": {
+   "ransomware": {
+    "category": "admin",
+    "severity": "high",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "basis": "Remote access / RMM tool abused by ransomware actors; rated like Illumio's TeamViewer and VNC (admin, high).",
+   "sources": [
+    "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a",
+    "https://attack.mitre.org/techniques/T1219/"
+   ]
+  },
+  "S-RADMIN": {
+   "ransomware": {
+    "category": "admin",
     "severity": "high",
     "os_platforms": [
      "windows"
     ]
    },
-   "vendor": [
-    "S-NETBIOS"
+   "basis": "Windows-only remote access tool abused by ransomware actors; rated like Illumio's TeamViewer and VNC (admin, high).",
+   "sources": [
+    "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a",
+    "https://attack.mitre.org/techniques/T1219/"
    ]
   },
-  "SVC-NETBIOS-NS": {
+  "S-DAMEWARE-MRC": {
    "ransomware": {
-    "category": "legacy",
+    "category": "admin",
     "severity": "high",
     "os_platforms": [
      "windows"
     ]
    },
-   "vendor": [
-    "S-NETBIOS"
+   "basis": "Windows-only remote access tool abused by ransomware actors; rated like Illumio's TeamViewer and VNC (admin, high).",
+   "sources": [
+    "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a",
+    "https://attack.mitre.org/techniques/T1219/"
    ]
   },
-  "SVC-NETBIOS-SSN": {
+  "S-AMMYY-ADMIN": {
    "ransomware": {
-    "category": "legacy",
+    "category": "admin",
     "severity": "high",
     "os_platforms": [
      "windows"
     ]
    },
-   "vendor": [
-    "S-NETBIOS"
+   "basis": "Windows-only remote access tool abused by ransomware actors; rated like Illumio's TeamViewer and VNC (admin, high).",
+   "sources": [
+    "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a",
+    "https://attack.mitre.org/techniques/T1219/"
    ]
   },
-  "SVC-NFS": {
+  "S-REXEC": {
    "ransomware": {
     "category": "admin",
     "severity": "medium",
@@ -109,98 +186,12 @@
      "linux"
     ]
    },
-   "vendor": [
-    "S-NFS"
+   "basis": "Cleartext remote shell used for lateral movement; rated like Illumio's Telnet (admin, medium).",
+   "sources": [
+    "https://attack.mitre.org/techniques/T1021/"
    ]
   },
-  "SVC-POP3": {
-   "ransomware": {
-    "category": "legacy",
-    "severity": "low",
-    "os_platforms": [
-     "linux",
-     "windows"
-    ]
-   },
-   "vendor": [
-    "S-POPV3"
-   ]
-  },
-  "SVC-PPTP": {
-   "ransomware": {
-    "category": "legacy",
-    "severity": "low",
-    "os_platforms": [
-     "linux",
-     "windows"
-    ]
-   },
-   "vendor": [
-    "S-PPTP"
-   ]
-  },
-  "SVC-RDP": {
-   "ransomware": {
-    "category": "admin",
-    "severity": "critical",
-    "os_platforms": [
-     "windows"
-    ]
-   },
-   "vendor": [
-    "S-RDP"
-   ]
-  },
-  "SVC-RPCBIND": {
-   "ransomware": {
-    "category": "legacy",
-    "severity": "low",
-    "os_platforms": [
-     "linux"
-    ]
-   },
-   "vendor": [
-    "S-SUNRPC"
-   ]
-  },
-  "SVC-SMB": {
-   "ransomware": {
-    "category": "admin",
-    "severity": "critical",
-    "os_platforms": [
-     "windows",
-     "linux"
-    ]
-   },
-   "vendor": [
-    "S-SMB"
-   ]
-  },
-  "SVC-SSDP": {
-   "ransomware": {
-    "category": "legacy",
-    "severity": "medium",
-    "os_platforms": [
-     "windows"
-    ]
-   },
-   "vendor": [
-    "S-SSDP"
-   ]
-  },
-  "SVC-SSH": {
-   "ransomware": {
-    "category": "admin",
-    "severity": "medium",
-    "os_platforms": [
-     "linux"
-    ]
-   },
-   "vendor": [
-    "S-SSH"
-   ]
-  },
-  "SVC-TCP-4444-SHARED": {
+  "S-RISK-BACK-ORIFICE-31337-UDP": {
    "ransomware": {
     "category": "legacy",
     "severity": "low",
@@ -209,76 +200,211 @@
      "linux"
     ]
    },
-   "vendor": [
-    "S-METASPLOIT"
+   "basis": "Attack-tool / C2 / Tor default port; rated like Illumio's Metasploit 4444 (legacy, low).",
+   "sources": [
+    "https://attack.mitre.org/techniques/T1571/"
    ]
   },
-  "SVC-TEAMVIEWER": {
+  "S-RISK-COBALT-STRIKE-REST-API-50443": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "low",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "basis": "Attack-tool / C2 / Tor default port; rated like Illumio's Metasploit 4444 (legacy, low).",
+   "sources": [
+    "https://attack.mitre.org/techniques/T1571/"
+   ]
+  },
+  "S-CRYPTOMINER-STRATUM": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "low",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "basis": "Attack-tool / C2 / Tor default port; rated like Illumio's Metasploit 4444 (legacy, low).",
+   "sources": [
+    "https://attack.mitre.org/techniques/T1571/"
+   ]
+  },
+  "S-RISK-EMPIRE-REST-API-1337": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "low",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "basis": "Attack-tool / C2 / Tor default port; rated like Illumio's Metasploit 4444 (legacy, low).",
+   "sources": [
+    "https://attack.mitre.org/techniques/T1571/"
+   ]
+  },
+  "S-RISK-METASPLOIT-PRO-UI-3790": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "low",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "basis": "Attack-tool / C2 / Tor default port; rated like Illumio's Metasploit 4444 (legacy, low).",
+   "sources": [
+    "https://attack.mitre.org/techniques/T1571/"
+   ]
+  },
+  "S-RISK-SLIVER-MULTIPLAYER-31337": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "low",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "basis": "Attack-tool / C2 / Tor default port; rated like Illumio's Metasploit 4444 (legacy, low).",
+   "sources": [
+    "https://attack.mitre.org/techniques/T1571/"
+   ]
+  },
+  "S-TELNET-ALT-2323": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "low",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "basis": "Attack-tool / C2 / Tor default port; rated like Illumio's Metasploit 4444 (legacy, low).",
+   "sources": [
+    "https://attack.mitre.org/techniques/T1571/"
+   ]
+  },
+  "S-TOR-RELAY": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "low",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "basis": "Attack-tool / C2 / Tor default port; rated like Illumio's Metasploit 4444 (legacy, low).",
+   "sources": [
+    "https://attack.mitre.org/techniques/T1571/"
+   ]
+  },
+  "S-TOR-SOCKS": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "low",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "basis": "Attack-tool / C2 / Tor default port; rated like Illumio's Metasploit 4444 (legacy, low).",
+   "sources": [
+    "https://attack.mitre.org/techniques/T1571/"
+   ]
+  },
+  "S-NETSUPPORT-MANAGER": {
    "ransomware": {
     "category": "admin",
     "severity": "high",
     "os_platforms": [
-     "linux",
      "windows"
     ]
    },
-   "vendor": [
-    "S-TEAMVIEWER"
+   "basis": "Remote control tool deployed before Black Basta ransomware; rated like Illumio's TeamViewer (admin, high).",
+   "sources": [
+    "https://www.microsoft.com/en-us/security/blog/2024/05/15/threat-actors-misusing-quick-assist-in-social-engineering-attacks-leading-to-ransomware",
+    "https://attack.mitre.org/techniques/T1219/"
    ]
   },
-  "SVC-TELNET": {
+  "S-KSHELL": {
    "ransomware": {
     "category": "admin",
     "severity": "medium",
     "os_platforms": [
-     "linux",
-     "windows"
+     "linux"
     ]
    },
-   "vendor": [
-    "S-TELNET"
+   "basis": "Kerberos-authenticated rsh (TCP 544). Kerberized rlogin/rsh, the same remote shell family as rexec/rlogin; rated like Illumio's Telnet (admin, medium).",
+   "sources": [
+    "https://attack.mitre.org/techniques/T1021/"
    ]
   },
-  "SVC-VNC-5900": {
+  "S-NABLE-NCENTRAL-AGENT": {
    "ransomware": {
     "category": "admin",
     "severity": "high",
     "os_platforms": [
-     "linux",
-     "windows"
+     "windows",
+     "linux"
     ]
    },
-   "vendor": [
-    "S-VNC"
+   "basis": "RMM listed in CISA's Medusa ransomware advisory; rated like Illumio's TeamViewer (admin, high).",
+   "sources": [
+    "https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-071a",
+    "https://www.cybermaxx.com/resources/when-trusted-tools-turn-hostile"
    ]
   },
-  "SVC-VNC-RFB": {
+  "S-MESHCENTRAL-SERVER": {
    "ransomware": {
     "category": "admin",
     "severity": "high",
     "os_platforms": [
-     "linux",
-     "windows"
+     "windows",
+     "linux"
     ]
    },
-   "vendor": [
-    "S-VNC"
+   "basis": "Open-source RMM; MeshAgent used by Medusa and Settra ransomware; rated like Illumio's TeamViewer (admin, high).",
+   "sources": [
+    "https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-071a",
+    "https://www.huntress.com/blog/new-settra-ransomware-variant"
    ]
   },
-  "SVC-WINRM": {
+  "S-REDIS": {
    "ransomware": {
-    "category": "admin",
-    "severity": "critical",
+    "category": "legacy",
+    "severity": "low",
     "os_platforms": [
-     "windows"
+     "linux"
     ]
    },
-   "vendor": [
-    "S-WINRM",
-    "S-WINRM-SECURE"
+   "bundle": false,
+   "basis": "Direction mark, not a deny-list entry: restrict with allow rules. P2PInfect worm spreads through exposed Redis and drops ransomware; impact limited to the Redis user's files. Rated low: no lateral spread of encryption.",
+   "sources": [
+    "https://www.securityweek.com/p2pinfect-worm-now-dropping-ransomware-on-redis-servers"
    ]
   },
-  "SVC-WS-DISCOVERY": {
+  "S-ELASTICSEARCH-HTTP": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "low",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "bundle": false,
+   "basis": "Direction mark, not a deny-list entry: restrict with allow rules. Exposed Elasticsearch clusters are wiped and held for ransom by automated campaigns (data extortion, no encryption or lateral spread). Rated low: data extortion only.",
+   "sources": [
+    "https://www.sophos.com/en-us/blog/unsecured-elasticsearch-data-replaced-with-ransom-note",
+    "https://www.ndss-symposium.org/wp-content/uploads/2025-1887-paper.pdf"
+   ]
+  },
+  "S-VEEAM-MOUNT-TO-SERVER": {
    "ransomware": {
     "category": "legacy",
     "severity": "medium",
@@ -286,83 +412,120 @@
      "windows"
     ]
    },
-   "vendor": [
-    "S-WSD"
+   "bundle": false,
+   "basis": "Direction mark, not a deny-list entry: restrict with allow rules. Veeam Backup & Replication port 9401: CVE-2023-27532 exploited by Akira, Cuba and FIN7 to reach backup infrastructure. Rated medium: named ransomware groups, reaches the backups.",
+   "sources": [
+    "https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-109a",
+    "https://labs.withsecure.com/publications/fin7-target-veeam-servers"
+   ]
+  },
+  "S-ACTIVEMQ-OPENWIRE": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "medium",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "bundle": false,
+   "basis": "Direction mark, not a deny-list entry: restrict with allow rules. ActiveMQ OpenWire 61616: CVE-2023-46604 unauthenticated RCE exploited to deploy HelloKitty and TellYouThePass ransomware and the Kinsing miner. Rated medium: named ransomware families.",
+   "sources": [
+    "https://www.rapid7.com/blog/post/2023/11/01/etr-suspected-exploitation-of-apache-activemq-cve-2023-46604/",
+    "https://arcticwolf.com/resources/blog/tellmethetruth-exploitation-of-cve-2023-46604-leading-to-ransomware",
+    "https://www.trendmicro.com/en/research/23/k/cve-2023-46604-exploited-by-kinsing.html"
+   ]
+  },
+  "S-DOCKER-DAEMON-PLAIN": {
+   "ransomware": {
+    "category": "admin",
+    "severity": "high",
+    "os_platforms": [
+     "linux"
+    ]
+   },
+   "bundle": false,
+   "basis": "Direction mark, not a deny-list entry: restrict with allow rules. Unauthenticated Docker daemon API 2375 gives root-level remote execution; Kinsing (kdevtmpfsi miner) and TeamTNT deploy containers through it (ATT&CK T1610, T1133). Rated like Illumio's remote-control tools (admin, high).",
+   "sources": [
+    "https://www.aquasec.com/blog/threat-alert-kinsing-malware-container-vulnerability",
+    "https://attack.mitre.org/techniques/T1610",
+    "https://attack.mitre.org/groups/G0139"
+   ]
+  },
+  "S-K8S-KUBELET": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "medium",
+    "os_platforms": [
+     "linux"
+    ]
+   },
+   "bundle": false,
+   "basis": "Direction mark, not a deny-list entry: restrict with allow rules. Kubelet API 10250 runs commands in containers; TeamTNT's Hildegard entered through kubelets that allow anonymous access and scanned internal ranges for 10250 (ATT&CK T1609). Rated medium. Category 'legacy' although it is a remote-execution interface: in-cluster traffic to 10250 is heavy (LAB: about 450,000 connections in 7 days), and tools that read 'admin' values as management ports would count all of it.",
+   "sources": [
+    "https://unit42.paloaltonetworks.com/hildegard-malware-teamtnt",
+    "https://attack.mitre.org/techniques/T1609",
+    "https://attack.mitre.org/software/S0601"
+   ]
+  },
+  "S-SALT-MASTER": {
+   "ransomware": {
+    "category": "admin",
+    "severity": "medium",
+    "os_platforms": [
+     "linux"
+    ]
+   },
+   "bundle": false,
+   "basis": "Direction mark, not a deny-list entry: restrict with allow rules. Salt master 4505/4506: CVE-2020-11651 authentication bypass runs commands on every minion; exploited in the wild for cryptominers (CISA KEV). Rated like Illumio's SSH (admin, medium).",
+   "sources": [
+    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2020-11651",
+    "https://www.cyber.gc.ca/en/alerts-advisories/saltstack-vulnerabilities-actively-exploited"
    ]
   }
  },
- "vendor_gaps": [
-  {
-   "vendor": "S-TELNET",
-   "port": "23/udp"
-  },
-  {
-   "vendor": "S-SMB",
-   "port": "445/udp"
-  },
-  {
-   "vendor": "S-NETBIOS",
-   "port": "137/tcp"
-  },
-  {
-   "vendor": "S-SSH",
-   "port": "22/udp"
-  },
-  {
-   "vendor": "S-FTP-DATA",
-   "port": "20/tcp",
-   "note": "FTP active data; catalog marks it do-not-import (source-side port, not a destination service)"
-  },
-  {
-   "vendor": "S-PPTP",
-   "port": "1723/udp"
-  },
-  {
-   "vendor": "S-WSD",
-   "port": "3702/tcp"
-  },
-  {
-   "vendor": "S-METASPLOIT",
-   "port": "4444/udp"
-  }
- ],
  "groups": [
   {
-   "name": "SVC-GRP-RANSOMWARE-CRITICAL",
-   "members": [
-    "SVC-RDP",
-    "SVC-SMB",
-    "SVC-MS-RPC-EPM",
-    "SVC-WINRM"
+   "name": "S-GRP-RANSOMWARE-CRITICAL",
+   "description": "Bundle: catalog services tagged ransomware-risky Critical (RDP, SMB, MS-RPC EPM, WinRM). Deny cuts AD/file-server 445/135 and admin access; add allow exceptions first. Generated from the tags. [ops-catalog v1]",
+   "sources": [
+    "Illumio Visualization Guide 26.1, Ransomware-Risky Services Table"
    ],
-   "description": "Bundle: Illumio ransomware-risky services rated Critical (RDP, SMB, MS-RPC EPM, WinRM). Deny cuts AD/file-server 445/135 and admin RDP; add allow exceptions first. [ops-catalog v1]",
+   "severity": "critical"
+  },
+  {
+   "name": "S-GRP-RANSOMWARE-HIGH",
+   "description": "Bundle: catalog services tagged ransomware-risky High (NetBIOS, TeamViewer, VNC, RMM tools). Allow sanctioned RMM servers and admin hosts first. Generated from the tags. [ops-catalog v1]",
+   "sources": [
+    "Illumio Visualization Guide 26.1, Ransomware-Risky Services Table"
+   ],
+   "severity": "high"
+  },
+  {
+   "name": "S-GRP-RANSOMWARE-MEDIUM",
+   "severity": "medium",
+   "description": "Bundle: catalog services tagged ransomware-risky Medium (SSH, Telnet, rexec/rlogin, FTP, NFS, name broadcasts). HTTP 80 excluded. Allow jump hosts and NFS clients first. Generated from the tags. [ops-catalog v1]",
    "sources": [
     "Illumio Visualization Guide 26.1, Ransomware-Risky Services Table"
    ]
   },
   {
-   "name": "SVC-GRP-RANSOMWARE-HIGH",
-   "members": [
-    "SVC-NETBIOS-NS",
-    "SVC-NETBIOS-DGM",
-    "SVC-NETBIOS-SSN",
-    "SVC-TEAMVIEWER",
-    "SVC-VNC-5900",
-    "SVC-VNC-RFB"
-   ],
-   "description": "Bundle: Illumio ransomware-risky services rated High (NetBIOS 137-139, TeamViewer, VNC). Deny cuts legacy Windows name/file sharing and remote support tools. [ops-catalog v1]",
+   "name": "S-GRP-RANSOMWARE-LOW",
+   "severity": "low",
+   "description": "Bundle: catalog services tagged ransomware-risky Low (POP3, IMAP, PPTP, rpcbind, attack-tool/C2/Tor ports). Shared 4444 excluded. Suited to a deny rule. Generated from the tags. [ops-catalog v1]",
    "sources": [
     "Illumio Visualization Guide 26.1, Ransomware-Risky Services Table"
    ]
   },
   {
-   "name": "SVC-GRP-LATERAL-WINDOWS",
+   "name": "S-GRP-LATERAL-WINDOWS",
    "members": [
-    "SVC-RDP",
-    "SVC-SMB",
-    "SVC-NETBIOS-SSN",
-    "SVC-MS-RPC-EPM",
-    "SVC-WINRM"
+    "S-RDP",
+    "S-SMB",
+    "S-NETBIOS",
+    "S-RPC",
+    "S-WINRM",
+    "S-WINRM-SECURE"
    ],
    "description": "Bundle: Windows lateral movement (ATT&CK T1021 RDP/SMB/DCOM/WinRM, T1047 WMI, PsExec). RPC dynamic 49152-65535 not included. Deny cuts AD, file shares and admin access. [ops-catalog v1]",
    "sources": [
@@ -372,14 +535,13 @@
    ]
   },
   {
-   "name": "SVC-GRP-LATERAL-REMOTE-SHELL",
+   "name": "S-GRP-LATERAL-REMOTE-SHELL",
    "members": [
-    "SVC-SSH",
-    "SVC-TELNET",
-    "SVC-REXEC",
-    "SVC-RLOGIN",
-    "SVC-VNC-5900",
-    "SVC-VNC-RFB"
+    "S-SSH",
+    "S-TELNET",
+    "S-REXEC",
+    "S-RLOGIN",
+    "S-VNC"
    ],
    "description": "Bundle: remote shell / console lateral movement (ATT&CK T1021.004 SSH, T1021.005 VNC; telnet, rexec, rlogin). Deny cuts admin SSH; allow jump hosts first. [ops-catalog v1]",
    "sources": [
@@ -388,26 +550,23 @@
    ]
   },
   {
-   "name": "SVC-GRP-REMOTE-ACCESS-TOOLS",
+   "name": "S-GRP-REMOTE-ACCESS-TOOLS",
    "members": [
-    "SVC-TEAMVIEWER",
-    "SVC-ANYDESK-DIRECT",
-    "SVC-ANYDESK-RELAY",
-    "SVC-ANYDESK-DISCOVERY",
-    "SVC-SCREENCONNECT-ONPREM-WEB",
-    "SVC-SCREENCONNECT-ONPREM-RELAY",
-    "SVC-SPLASHTOP-LOCAL",
-    "SVC-RUSTDESK-HBBS",
-    "SVC-RUSTDESK-HBBR",
-    "SVC-RADMIN",
-    "SVC-DAMEWARE-MRC",
-    "SVC-DAMEWARE-CENTRAL",
-    "SVC-AMMYY-ADMIN",
-    "SVC-NINJAONE-REMOTE",
-    "SVC-KASEYA-VSA9-AGENT",
-    "SVC-VNC-5900",
-    "SVC-VNC-RFB",
-    "SVC-VNC-HTTP"
+    "S-TEAMVIEWER",
+    "S-ANYDESK-RELAY",
+    "S-SCREENCONNECT-ONPREM-WEB",
+    "S-SCREENCONNECT-ONPREM-RELAY",
+    "S-SPLASHTOP-LOCAL",
+    "S-RUSTDESK-HBBS",
+    "S-RUSTDESK-HBBR",
+    "S-RADMIN",
+    "S-DAMEWARE-MRC",
+    "S-DAMEWARE-CENTRAL",
+    "S-AMMYY-ADMIN",
+    "S-NINJAONE-REMOTE",
+    "S-KASEYA-VSA9-AGENT",
+    "S-VNC",
+    "S-VNC-HTTP"
    ],
    "description": "Bundle: remote access / RMM tools abused by ransomware (ATT&CK T1219, CISA AA23-025A), direct-connection ports only; cloud-relayed sessions use 443 and are not covered. [ops-catalog v1]",
    "sources": [
@@ -416,20 +575,18 @@
    ]
   },
   {
-   "name": "SVC-GRP-LEGACY-INSECURE",
+   "name": "S-GRP-LEGACY-INSECURE",
    "members": [
-    "SVC-NETBIOS-NS",
-    "SVC-NETBIOS-DGM",
-    "SVC-NETBIOS-SSN",
-    "SVC-LLMNR",
-    "SVC-MDNS",
-    "SVC-SSDP",
-    "SVC-WS-DISCOVERY",
-    "SVC-TELNET",
-    "SVC-FTP-CONTROL",
-    "SVC-POP3",
-    "SVC-PPTP",
-    "SVC-RPCBIND"
+    "S-NETBIOS",
+    "S-LLMNR",
+    "S-MDNS",
+    "S-SSDP",
+    "S-WSD",
+    "S-TELNET",
+    "S-FTP-CONTROL",
+    "S-POPV3",
+    "S-PPTP",
+    "S-SUNRPC"
    ],
    "description": "Bundle: legacy / cleartext protocols on Illumio's risky list plus name-poisoning targets (ATT&CK T1557.001 LLMNR/NBT-NS/mDNS). HTTP 80 not included. [ops-catalog v1]",
    "sources": [
@@ -438,22 +595,230 @@
    ]
   },
   {
-   "name": "SVC-GRP-ATTACK-TOOLS",
+   "name": "S-GRP-ATTACK-TOOLS",
    "members": [
-    "SVC-RISK-BACK-ORIFICE-31337-UDP",
-    "SVC-RISK-COBALT-STRIKE-REST-API-50443",
-    "SVC-RISK-CRYPTOMINER-STRATUM-PORTS",
-    "SVC-RISK-EMPIRE-REST-API-1337",
-    "SVC-RISK-METASPLOIT-PRO-UI-3790",
-    "SVC-RISK-SLIVER-MULTIPLAYER-31337",
-    "SVC-RISK-TELNET-ALT-2323",
-    "SVC-RISK-TOR-RELAY-ORPORT-DIRPORT",
-    "SVC-RISK-TOR-SOCKS-9050-9150"
+    "S-RISK-BACK-ORIFICE-31337-UDP",
+    "S-RISK-COBALT-STRIKE-REST-API-50443",
+    "S-CRYPTOMINER-STRATUM",
+    "S-RISK-EMPIRE-REST-API-1337",
+    "S-RISK-METASPLOIT-PRO-UI-3790",
+    "S-RISK-SLIVER-MULTIPLAYER-31337",
+    "S-TELNET-ALT-2323",
+    "S-TOR-RELAY",
+    "S-TOR-SOCKS"
    ],
-   "description": "Bundle: all SVC-RISK-* attack-tool / C2 / Tor / miner watchlist ports. No legitimate business use expected; suited to a deny rule. [ops-catalog v1]",
+   "description": "Bundle: all S-RISK-* attack-tool / C2 / Tor / miner watchlist ports. No legitimate business use expected; suited to a deny rule. [ops-catalog v1]",
    "sources": [
     "https://attack.mitre.org/techniques/T1571/"
    ]
   }
- ]
+ ],
+ "not_tagged": {
+  "S-ESXI-CIM": {
+   "reason": "ESXi runs no VEN, so neither the tag nor a deny rule reaches it; disable SLP on the host (VMware KB 76372).",
+   "evidence": "ESXi SLP 427 (with CIM): ESXiArgs ransomware campaign; CISA/FBI advise disabling SLP. ESXi runs no VEN, so the tag only serves policy planning; os 'linux' because PCE accepts only windows/linux.",
+   "sources": [
+    "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-039a",
+    "https://www.vmware.com/docs/esxiargs-questions-answers"
+   ]
+  },
+  "S-ATERA-AGENT": {
+   "reason": "Cloud-relayed over TCP 443; this object's side ports do not carry the session, so a same-segment deny has no effect. Control with outbound FQDN rules.",
+   "evidence": "Royal and Medusa ransomware actors used Atera.",
+   "sources": [
+    "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-061a",
+    "https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-071a"
+   ]
+  },
+  "S-GOTO-LOGMEIN-PRO-CENTRAL": {
+   "reason": "Cloud-relayed over TCP 443; this object's side ports do not carry the session, so a same-segment deny has no effect. Control with outbound FQDN rules.",
+   "evidence": "Royal ransomware actors used LogMeIn.",
+   "sources": [
+    "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-061a"
+   ]
+  },
+  "S-GOTO-RESOLVE": {
+   "reason": "Cloud-relayed over TCP 443; this object's side ports do not carry the session, so a same-segment deny has no effect. Control with outbound FQDN rules.",
+   "evidence": "GoTo Resolve preceded The Gentlemen ransomware.",
+   "sources": [
+    "https://thedfirreport.com/2026/05/11/flash-alert-etherrat-and-tuktuk-c2-end-in-the-gentleman-ransomware/"
+   ]
+  },
+  "S-REALVNC-CONNECT-CLOUD": {
+   "reason": "Cloud-relayed over TCP 443; this object's side ports do not carry the session, so a same-segment deny has no effect. Control with outbound FQDN rules.",
+   "evidence": "No ransomware case specific to RealVNC cloud sessions; direct VNC ports are tagged.",
+   "sources": []
+  },
+  "S-NOMACHINE-NX": {
+   "reason": "No public ransomware case found (searched 2026-12-01); re-evaluate when one appears.",
+   "evidence": "None found.",
+   "sources": []
+  },
+  "S-MECM-REMOTE-CONTROL": {
+   "reason": "No public ransomware case found (searched 2026-12-01); only red-team research.",
+   "evidence": "Red-team write-up on abusing SCCM Remote Control.",
+   "sources": [
+    "https://www.netero1010-securitylab.com/red-team/abuse-sccm-remote-control-as-native-vnc"
+   ]
+  },
+  "S-CONNECTWISE-AUTOMATE-AGENT": {
+   "reason": "A port range is not tagged: the PCE expands a tagged range into one risk entry per port on every workload of that OS (LAB 26.2.20, 2026-12-01: ConnectWise's UDP 40000-41000 put 1,008 entries on each Windows host), and monitoring tools that read risk_details inherit the whole range as management ports.",
+   "evidence": "RMM whose on-prem servers were targeted to push ransomware; rated like Illumio's TeamViewer (admin, high).",
+   "sources": [
+    "https://www.techtarget.com/cybersecurity/news/252473730/ConnectWise-ransomware-attacks-affecting-Automate-customers",
+    "https://www.crn.com/news/channel-programs/connectwise-partners-hit-by-ransomware-via-automate-flaw"
+   ]
+  },
+  "S-VNC-DISPLAYS": {
+   "reason": "A port range is not tagged: the PCE expands a tagged range into one risk entry per port on every workload of that OS (LAB 26.2.20, 2026-12-01: ConnectWise's UDP 40000-41000 put 1,008 entries on each Windows host), and monitoring tools that read risk_details inherit the whole range as management ports. VNC on 5900 stays tagged through the vendor value.",
+   "evidence": "VNC on X displays :1-:10; same protocol as Illumio's VNC 5900 (admin, high).",
+   "sources": [
+    "https://www.trendmicro.com/en_us/research/26/c/dissecting-a-warlock-attack.html",
+    "https://attack.mitre.org/techniques/T1021/005/"
+   ]
+  },
+  "S-ANYDESK-DISCOVERY": {
+   "reason": "A port range is not tagged: the PCE expands a tagged range into one risk entry per port on every workload of that OS (LAB 26.2.20, 2026-12-01: ConnectWise's UDP 40000-41000 put 1,008 entries on each Windows host), and monitoring tools that read risk_details inherit the whole range as management ports. AnyDesk stays tagged on its relay port 6568.",
+   "evidence": "Remote access / RMM tool abused by ransomware actors; rated like Illumio's TeamViewer and VNC (admin, high).",
+   "sources": [
+    "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a",
+    "https://attack.mitre.org/techniques/T1219/"
+   ]
+  },
+  "S-DAMEWARE-CENTRAL": {
+   "reason": "A port range is not tagged: the PCE expands a tagged range into one risk entry per port on every workload of that OS (LAB 26.2.20, 2026-12-01: ConnectWise's UDP 40000-41000 put 1,008 entries on each Windows host), and monitoring tools that read risk_details inherit the whole range as management ports. DameWare stays tagged on its remote-control port 6129.",
+   "evidence": "Windows-only remote access tool abused by ransomware actors; rated like Illumio's TeamViewer and VNC (admin, high).",
+   "sources": [
+    "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a",
+    "https://attack.mitre.org/techniques/T1219/"
+   ]
+  },
+  "S-ANYDESK-DIRECT": {
+   "reason": "TCP 7070 is widely used by unrelated applications (LAB: an Online Boutique cartservice gRPC port, about 82,000 connections in 37 days), so a port-only tag mislabels them as AnyDesk. AnyDesk stays tagged on its relay port 6568.",
+   "evidence": "Remote access / RMM tool abused by ransomware actors; rated like Illumio's TeamViewer and VNC (admin, high).",
+   "sources": [
+    "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a",
+    "https://attack.mitre.org/techniques/T1219/"
+   ]
+  },
+  "S-SIMPLEHELP-SERVER": {
+   "reason": "Owner decision 2026-12-01: UDP 80 is rarely used and SimpleHelp's port is configurable, so a value on UDP 80 would rarely mark SimpleHelp; the object moved to the optional file on 2026-12-02.",
+   "evidence": "Ransomware actors exploited unpatched SimpleHelp RMM servers (CVE-2024-57727) for double extortion.",
+   "sources": [
+    "https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-163a",
+    "https://attack.mitre.org/techniques/T1219/"
+   ]
+  },
+  "S-CLOUDFLARED-TUNNEL": {
+   "reason": "The tunnel is an outbound connection to Cloudflare's edge on 7844; the value marks listening ports on workloads, so it would show nothing. The service name already identifies the flow on the Traffic page; restrict it with outbound rules.",
+   "evidence": "Akira, Medusa and other ransomware actors install cloudflared for command and control and to tunnel RDP.",
+   "sources": [
+    "https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-109a",
+    "https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-071a"
+   ]
+  }
+ },
+ "vendor_receives": {
+  "S-RLOGIN": {
+   "ransomware": {
+    "category": "admin",
+    "severity": "medium",
+    "os_platforms": [
+     "linux"
+    ]
+   },
+   "basis": "Cleartext remote shell used for lateral movement; rated like Illumio's Telnet (admin, medium).",
+   "sources": [
+    "https://attack.mitre.org/techniques/T1021/"
+   ]
+  },
+  "S-IMAP": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "low",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "basis": "Cleartext mail retrieval; rated like Illumio's POP3 (legacy, low).",
+   "sources": [
+    "https://attack.mitre.org/techniques/T1040/"
+   ]
+  },
+  "S-KLOGIN": {
+   "ransomware": {
+    "category": "admin",
+    "severity": "medium",
+    "os_platforms": [
+     "linux"
+    ]
+   },
+   "basis": "Kerberos-authenticated rlogin (TCP 543); the catalog's own tag moves onto Illumio's built-in S-KLOGIN, which has none. Kerberized rlogin/rsh, the same remote shell family as rexec/rlogin; rated like Illumio's Telnet (admin, medium).",
+   "sources": [
+    "https://attack.mitre.org/techniques/T1021/"
+   ]
+  },
+  "S-MS-SQL": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "medium",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "bundle": false,
+   "basis": "Direction mark, not a deny-list entry: restrict with allow rules. Mallox / TargetCompany ransomware brute-forces exposed SQL Server and runs commands through it as its main initial access. Rated medium: a named ransomware family's main entry.",
+   "sources": [
+    "https://unit42.paloaltonetworks.com/mallox-ransomware",
+    "https://securelist.com/mallox-ransomware/113529"
+   ]
+  },
+  "S-POSTGRESQL": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "low",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "bundle": false,
+   "basis": "Direction mark, not a deny-list entry: restrict with allow rules. Mallox affiliates also enter through internet-facing PostgreSQL servers (brute force or RCE). Rated low.",
+   "sources": [
+    "https://securelist.com/mallox-ransomware/113529"
+   ]
+  },
+  "S-MYSQL": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "low",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "bundle": false,
+   "basis": "Direction mark, not a deny-list entry: restrict with allow rules. Exposed MySQL/MariaDB servers are wiped and held for ransom by automated campaigns (data extortion, no encryption or lateral spread). Rated low: data extortion only.",
+   "sources": [
+    "https://www.ndss-symposium.org/wp-content/uploads/2025-1887-paper.pdf"
+   ]
+  },
+  "S-MONGODB": {
+   "ransomware": {
+    "category": "legacy",
+    "severity": "low",
+    "os_platforms": [
+     "windows",
+     "linux"
+    ]
+   },
+   "bundle": false,
+   "basis": "Direction mark, not a deny-list entry: restrict with allow rules. Exposed MongoDB servers are wiped and held for ransom by automated campaigns (data extortion, no encryption or lateral spread). Rated low: data extortion only.",
+   "sources": [
+    "https://flare.io/learn/resources/blog/mongodb-ransom"
+   ]
+  }
+ }
 }

@@ -1,0 +1,12 @@
+name,description,include,exclude,fqdns,external_data_set,external_data_ref
+IPL-CORPORATE-PUBLIC-EGRESS,PLACEHOLDER: replace with NAT/public egress IPs (also PCE 'Corporate Public IPs' for endpoint NLA) [ops-catalog v1],192.0.2.1,,,ops-catalog,IPL-CORPORATE-PUBLIC-EGRESS
+IPL-EGRESS-PROXIES,PLACEHOLDER: replace with explicit HTTP(S) proxies [ops-catalog v1],192.0.2.1,,,ops-catalog,IPL-EGRESS-PROXIES
+IPL-EPEL-MIRRORS,PLACEHOLDER: replace with the EPEL mirror hosts this site uses (internal or pinned mirror) [ops-catalog v1],192.0.2.1,,,ops-catalog,IPL-EPEL-MIRRORS
+IPL-INTERNAL-DNS-SERVERS,PLACEHOLDER: replace with allowed DNS resolvers (pair with public-dns-resolvers deny) [ops-catalog v1],192.0.2.1,,,ops-catalog,IPL-INTERNAL-DNS-SERVERS
+IPL-INTERNAL-NETWORKS,PLACEHOLDER: replace with the enterprise's actually-used internal ranges [ops-catalog v1],192.0.2.1,,,ops-catalog,IPL-INTERNAL-NETWORKS
+IPL-INTERNAL-NTP-SERVERS,PLACEHOLDER: replace with allowed NTP sources [ops-catalog v1],192.0.2.1,,,ops-catalog,IPL-INTERNAL-NTP-SERVERS
+IPL-INTERNAL-UPDATE-SERVERS,PLACEHOLDER: replace with WSUS/MCC/Satellite/RHUI/apt mirrors/registry cache [ops-catalog v1],192.0.2.1,,,ops-catalog,IPL-INTERNAL-UPDATE-SERVERS
+IPL-MANAGEMENT-JUMP-HOSTS,PLACEHOLDER: replace with admin/bastion sources not covered by labels [ops-catalog v1],192.0.2.1,,,ops-catalog,IPL-MANAGEMENT-JUMP-HOSTS
+IPL-SITE-DIRECTED-BROADCASTS,PLACEHOLDER: replace with NetBIOS/legacy subnet-directed broadcast addresses [ops-catalog v1],192.0.2.1,,,ops-catalog,IPL-SITE-DIRECTED-BROADCASTS
+IPL-VPN-CLIENT-POOLS,PLACEHOLDER: replace with remote-access VPN address pools [ops-catalog v1],192.0.2.1,,,ops-catalog,IPL-VPN-CLIENT-POOLS
+IPL-TPL-AD-UNMANAGED-CLIENTS,"Placeholder (RFC 5737 192.0.2.0/24): replace with the unmanaged subnets whose hosts use AD (domain-joined PCs without a VEN, NAS, printers). [ops-catalog v1]",192.0.2.0/24,,,ops-catalog,IPL-TPL-AD-UNMANAGED-CLIENTS

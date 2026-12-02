@@ -12,6 +12,7 @@
     ],
     "module": "core-network",
     "name": "IPL-ANY-IPV4",
+    "optional": "niche",
     "research_ids": [
       "any-ipv4"
     ],
@@ -69,6 +70,7 @@
     ],
     "module": "core-network",
     "name": "IPL-BOGONS-IPV4",
+    "optional": "niche",
     "research_ids": [
       "bogons-ipv4"
     ],
@@ -112,6 +114,7 @@
     ],
     "module": "core-network",
     "name": "IPL-BOGONS-IPV6-STATIC",
+    "optional": "niche",
     "research_ids": [
       "bogons-ipv6-static"
     ],
@@ -211,6 +214,7 @@
     ],
     "module": "core-network",
     "name": "IPL-DOCUMENTATION-BENCHMARK",
+    "optional": "niche",
     "research_ids": [
       "documentation-benchmark"
     ],
@@ -238,6 +242,7 @@
     ],
     "module": "core-network",
     "name": "IPL-IPV6-TRANSITION-TUNNELS",
+    "optional": "niche",
     "research_ids": [
       "ipv6-transition-tunnels"
     ],
@@ -340,6 +345,7 @@
     ],
     "module": "core-network",
     "name": "IPL-MULTICAST-ALL-NODES-ROUTERS",
+    "optional": "niche",
     "research_ids": [
       "multicast-all-nodes-routers"
     ],
@@ -364,6 +370,7 @@
     ],
     "module": "core-network",
     "name": "IPL-MULTICAST-LINK-LOCAL-SCOPE",
+    "optional": "niche",
     "research_ids": [
       "multicast-link-local-scope"
     ],
@@ -791,6 +798,7 @@
     ],
     "module": "core-network",
     "name": "IPL-RFC1918-PRIVATE",
+    "optional": "niche",
     "research_ids": [
       "rfc1918-private"
     ],
