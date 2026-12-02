@@ -1,0 +1,135 @@
+{
+ "_comment": "Version and content hash of each OPS segmentation template. The build fails when a template's content changes and its version here does not; run build_catalog.py --bump-templates to raise the version. The PCE offers Update for an installed template only when the version is higher.",
+ "templates": {
+  "OPS backup": {
+   "sha256": "3c356fadfc3558951f1be9cbde66f17a986bea3d194d0e0e5836feb4d308f7b2",
+   "updated_at": "2026-11-29T00:00:00Z",
+   "version": 1
+  },
+  "OPS bigdata": {
+   "sha256": "df8b8c12755556ca80139c343a22a15d20bb7bfb468ead66259fc1ecd68a49e7",
+   "updated_at": "2026-11-29T00:00:00Z",
+   "version": 1
+  },
+  "OPS containers-mesh": {
+   "sha256": "2cf8bc8c3249ad911f05bda947802acf7a3ccce402baaa65a414133057a584c6",
+   "updated_at": "2026-11-29T00:00:00Z",
+   "version": 1
+  },
+  "OPS core-network": {
+   "sha256": "1845e5b1ae9482304c64f32023ed75c4f4865cb1d503427616a418f0281710e2",
+   "updated_at": "2026-11-29T00:00:00Z",
+   "version": 1
+  },
+  "OPS database-core": {
+   "sha256": "ed9ed7ba55c4b30f24a70775762ac55c695c868253d745e14636c79e39eef190",
+   "updated_at": "2026-11-29T00:00:00Z",
+   "version": 1
+  },
+  "OPS database-ext": {
+   "sha256": "8eacdc0ae6fa4fe688d4ab09f18763c0ae94f867666523dd4f0ab1ad938e6956",
+   "updated_at": "2026-11-29T00:00:00Z",
+   "version": 1
+  },
+  "OPS devops": {
+   "sha256": "ea574327d4ab2e315118727520c081a8daae508dedaffc37f706c0bc0ebab2dd",
+   "updated_at": "2026-11-29T00:00:00Z",
+   "version": 1
+  },
+  "OPS identity": {
+   "sha256": "aa1441a37685c94618a03d9b6527b61150d6a6b5c8dc2167d27841836bdeae82",
+   "updated_at": "2026-11-29T00:00:00Z",
+   "version": 1
+  },
+  "OPS illumio": {
+   "sha256": "23f2415ba7acd083d334b61e4ae46cb45aa57deb64aa4879eae25c7284f9be6b",
+   "updated_at": "2026-11-29T00:00:00Z",
+   "version": 1
+  },
+  "OPS kubernetes": {
+   "sha256": "9ecfb291e5a2b4fc6ca63fec2029300251df9ddb628d8a308e55255c1d1cc781",
+   "updated_at": "2026-11-29T00:00:00Z",
+   "version": 1
+  },
+  "OPS logging-siem": {
+   "sha256": "e1a2c6eab16bc26d0f51278c044d1f26fbea15e2ea11302a159d671c165fdc48",
+   "updated_at": "2026-11-29T00:00:00Z",
+   "version": 1
+  },
+  "OPS messaging": {
+   "sha256": "ff39501d67a8a1c07212be5deeade5738eb95fb26df3d1718561572c49fd1687",
+   "updated_at": "2026-11-29T00:00:00Z",
+   "version": 1
+  },
+  "OPS microsoft-apps": {
+   "sha256": "6cdbf714263af849c7b2591182e3b448dcb5a00544013d11fe6ac5ee706cc857",
+   "updated_at": "2026-11-29T00:00:00Z",
+   "version": 1
+  },
+  "OPS monitoring": {
+   "sha256": "117dc2587bb79809c23270ba6e0593ffa96a1ac91618362cb89a7e0140510b27",
+   "updated_at": "2026-11-29T00:00:00Z",
+   "version": 1
+  },
+  "OPS proc-windows": {
+   "sha256": "e903f834ea58d3386366822e9bfac52e4784ed4cdd9e9dfed21d6373e8b200a5",
+   "updated_at": "2026-11-29T00:00:00Z",
+   "version": 1
+  },
+  "OPS remote-access": {
+   "sha256": "bf4a78dbcb870c1b7e45e3befb8450a327e6df657c5bb185500cf919e20485ed",
+   "updated_at": "2026-11-29T00:00:00Z",
+   "version": 1
+  },
+  "OPS risk-groups": {
+   "sha256": "0a19a7ad15c38f087674ee4d2ca77475c21137269bd9d4497d89ae707d5e6024",
+   "updated_at": "2026-12-01T00:00:00Z",
+   "version": 2
+  },
+  "OPS risk-watchlist": {
+   "sha256": "d9ad3e745ffdac631c6de6c4133912a05c9c9ab92f97ea02d86d523df23c3f49",
+   "updated_at": "2026-11-29T00:00:00Z",
+   "version": 1
+  },
+  "OPS sap": {
+   "sha256": "ece0c6f4e826b0fbc2230f59e3ccb077824324c27b33708531a2d8a617190516",
+   "updated_at": "2026-11-29T00:00:00Z",
+   "version": 1
+  },
+  "OPS security-tools": {
+   "sha256": "ff993135edb43bb393b7eab67be6d620357a07a93676dfba17c600ecaf763ad2",
+   "updated_at": "2026-12-01T00:00:00Z",
+   "version": 2
+  },
+  "OPS shared-ports": {
+   "sha256": "869886076a7f21205570cedcaad2504b58fa73316def9307700406e27e851e71",
+   "updated_at": "2026-11-29T00:00:00Z",
+   "version": 1
+  },
+  "OPS site-placeholders": {
+   "sha256": "26309337cf4756d89ffdf0fb8f99f606da264f6a774f12ab97b0ea09df517ceb",
+   "updated_at": "2026-11-29T00:00:00Z",
+   "version": 1
+  },
+  "OPS vdi": {
+   "sha256": "68a4abd22939d1bc284f35df83391e64b71f03b953b57427618c8de076171c25",
+   "updated_at": "2026-11-29T00:00:00Z",
+   "version": 1
+  },
+  "OPS virtualization": {
+   "sha256": "dd5c8a8c6878c7fa89bd6722b9372e11d96e973b482f0eb00917bb2479e014fe",
+   "updated_at": "2026-11-29T00:00:00Z",
+   "version": 1
+  },
+  "OPS vpn": {
+   "sha256": "4eb9dda870c75671897636781783a86676ab832f6d03769a4c9eeebce9c4cff0",
+   "updated_at": "2026-11-29T00:00:00Z",
+   "version": 1
+  },
+  "OPS windows-ad": {
+   "sha256": "cc1618655d3d19fcfe1132436b671dd9e0dbf6380ca254e12ff42d5878e7ca09",
+   "updated_at": "2026-11-29T00:00:00Z",
+   "version": 1
+  }
+ }
+}

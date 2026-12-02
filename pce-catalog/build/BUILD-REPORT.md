@@ -8,53 +8,53 @@ Counts include service and IP list rows for every ship value.
 
 - `backup` / `module`: 19
 - `backup` / `reference`: 1
-- `bigdata` / `module`: 46
+- `bigdata` / `module`: 45
 - `bigdata` / `reference`: 3
-- `containers-mesh` / `module`: 29
+- `containers-mesh` / `module`: 28
 - `containers-mesh` / `reference`: 2
-- `core-network` / `core`: 122
+- `core-network` / `core`: 69
 - `core-network` / `do-not-import`: 3
 - `core-network` / `reference`: 21
-- `database-core` / `core`: 8
+- `database-core` / `core`: 3
 - `database-core` / `reference`: 2
-- `database-ext` / `module`: 15
-- `devops` / `module`: 13
+- `database-ext` / `module`: 10
+- `devops` / `module`: 12
 - `devops` / `reference`: 6
 - `egress-fqdn` / `manual`: 3
-- `identity` / `module`: 3
+- `identity` / `module`: 2
 - `identity` / `reference`: 3
 - `illumio` / `module`: 6
 - `illumio` / `reference`: 3
 - `kubernetes` / `module`: 14
 - `kubernetes` / `reference`: 2
-- `logging-siem` / `module`: 16
+- `logging-siem` / `module`: 12
 - `logging-siem` / `reference`: 6
-- `messaging` / `module`: 56
+- `messaging` / `module`: 53
 - `messaging` / `reference`: 6
-- `microsoft-apps` / `module`: 28
+- `microsoft-apps` / `module`: 22
 - `microsoft-apps` / `reference`: 14
-- `monitoring` / `module`: 58
+- `monitoring` / `module`: 53
 - `monitoring` / `reference`: 2
 - `proc-windows` / `module`: 45
-- `proc-windows-outbound` / `module`: 13
 - `reference` / `reference`: 3
-- `remote-access` / `module`: 12
+- `remote-access` / `module`: 8
 - `remote-access` / `reference`: 2
-- `risk-groups` / `module`: 7
+- `risk-groups` / `module`: 9
 - `risk-watchlist` / `module`: 9
 - `risk-watchlist` / `reference`: 4
 - `sap` / `module`: 14
-- `security-tools` / `module`: 83
+- `security-tools` / `module`: 81
 - `security-tools` / `reference`: 9
-- `shared-ports` / `core`: 34
+- `shared-ports` / `core`: 12
 - `site-placeholders` / `module`: 10
-- `vdi` / `module`: 11
+- `vdi` / `module`: 10
 - `vdi` / `reference`: 1
+- `vendor-builtin` / `core`: 89
 - `virtualization` / `module`: 19
 - `virtualization` / `reference`: 3
 - `vpn` / `module`: 2
 - `vpn` / `reference`: 2
-- `windows-ad` / `core`: 11
+- `windows-ad` / `core`: 1
 - `windows-ad` / `do-not-import`: 1
 - `windows-ad` / `module`: 1
 - `windows-ad` / `reference`: 8
@@ -63,7 +63,7 @@ Counts include all service and IP list rows, including reference and do-not-impo
 
 ## Dropped / not imported research entries
 
-Total entries reported: 66
+Total entries reported: 79
 
 - `IP list ship=do-not-ship`: 3
 - `Windows Server 2003/XP-era range only; current Windows uses SVC-MS-RPC-DYNAMIC-HIGH`: 1
@@ -73,6 +73,7 @@ Total entries reported: 66
 - `negotiated or server-selected destination range must be pinned / handled first`: 5
 - `note only`: 5
 - `obsolete RFC 913 protocol retained for reference`: 1
+- `outbound process object (windows_egress_services) not shipped`: 13
 - `removed unexpanded template marker (< or >) in source fields`: 7
 - `requires server-side pinning before a usable port object can be imported`: 4
 - `source port / socket pool, not a destination service`: 1
@@ -92,6 +93,19 @@ Total entries reported: 66
 | `citrix-storefront-xml` | merged into identical effective port/process condition: citrix-storefront-client |
 | `cloud-provider-ip-ranges` | IP list ship=do-not-ship |
 | `cluster-process` | superseded by research/proc_win_curated.json |
+| `curated-out-bitsadmin` | outbound process object (windows_egress_services) not shipped: workloader cannot import it |
+| `curated-out-certutil` | outbound process object (windows_egress_services) not shipped: workloader cannot import it |
+| `curated-out-chrome` | outbound process object (windows_egress_services) not shipped: workloader cannot import it |
+| `curated-out-curl` | outbound process object (windows_egress_services) not shipped: workloader cannot import it |
+| `curated-out-defender` | outbound process object (windows_egress_services) not shipped: workloader cannot import it |
+| `curated-out-msedge` | outbound process object (windows_egress_services) not shipped: workloader cannot import it |
+| `curated-out-mshta` | outbound process object (windows_egress_services) not shipped: workloader cannot import it |
+| `curated-out-msiexec` | outbound process object (windows_egress_services) not shipped: workloader cannot import it |
+| `curated-out-mstsc` | outbound process object (windows_egress_services) not shipped: workloader cannot import it |
+| `curated-out-powershell` | outbound process object (windows_egress_services) not shipped: workloader cannot import it |
+| `curated-out-pwsh` | outbound process object (windows_egress_services) not shipped: workloader cannot import it |
+| `curated-out-regsvr32` | outbound process object (windows_egress_services) not shipped: workloader cannot import it |
+| `curated-out-rundll32` | outbound process object (windows_egress_services) not shipped: workloader cannot import it |
 | `dfsr-process` | superseded by research/proc_win_curated.json |
 | `dfsr-rpc` | note only: narrowing text with a placeholder omitted from description |
 | `dhcp-process` | superseded by research/proc_win_curated.json |
@@ -872,6 +886,8 @@ Assignments use the source-family routing table and explicit overrides in `bin/b
 
 ## Shared-port objects
 
+Names before curation; the workloader path renames, folds or leaves out each one (see Curation below).
+
 | Shared object | Member research IDs |
 |---|---|
 | `SVC-5044-ELASTIC-OR-GRAYLOG-BEATS` | elastic-logstash-beats, graylog-beats |
@@ -909,6 +925,63 @@ Assignments use the source-family routing table and explicit overrides in `bin/b
 | `SVC-UDP-8302-SHARED` | consul-serf-wan, esxi-dvs |
 | `SVC-UDP-8472-SHARED` | cilium-vxlan, flannel-vxlan |
 
+## Curation (workloader path, research/curation.json)
+
+One meaningful name per flow. Released Segmentation Templates keep the original objects.
+
+- Optional import file `3b-services-optional.csv`: 31 wide-range and 171 niche or product-internal objects, 9 S-GRP-* bundles
+- Optional import file `2b-iplists-optional.csv`: 8 IP lists (a second name on most addresses, or never seen in an enterprise network)
+- Ports with no object (no product dominates them): TCP 9100, TCP 9000, TCP 9093, TCP 8081, TCP 8082, TCP 8000, TCP 8888, TCP 7443, TCP 5000, TCP 5001, TCP 50000, TCP 4443, TCP 10000, TCP 10005, TCP 13000, UDP 8301, UDP 8302, TCP 4444
+
+### Renamed
+
+| Before | After |
+|---|---|
+| `SVC-RISK-TOR-RELAY-ORPORT-DIRPORT` | `SVC-TOR-RELAY` |
+| `SVC-RISK-TOR-SOCKS-9050-9150` | `SVC-TOR-SOCKS` |
+| `SVC-RISK-TELNET-ALT-2323` | `SVC-TELNET-ALT-2323` |
+| `SVC-RISK-CRYPTOMINER-STRATUM-PORTS` | `SVC-CRYPTOMINER-STRATUM` |
+| `SVC-VAULT-KMIP` | `SVC-KMIP` |
+| `SVC-SYSLOGNG-NETWORK` | `SVC-SYSLOG-TCP-601` |
+| `SVC-RABBITMQ-STOMP` | `SVC-STOMP` |
+| `SVC-SHAREPOINT-WCF-SQL-SMTP` | `SVC-WCF-NET-TCP` |
+| `SVC-RTP-AVT-PROFILE` | `SVC-RTP-5004` |
+| `SVC-SOCKS-1080` | `SVC-SOCKS-UDP` |
+| `SVC-5044-ELASTIC-OR-GRAYLOG-BEATS` | `SVC-BEATS-5044` |
+| `SVC-HYPERV-LIVE-MIGRATION-CLOUD` | `SVC-HYPERV-LIVE-MIGRATION` |
+| `SVC-PROXMOX-COROSYNC` | `SVC-COROSYNC` |
+
+### Dropped (not shipped on the workloader path)
+
+| Object | Reason |
+|---|---|
+| `SVC-ANYDESK-DIRECT` | TCP 7070 被 gRPC 範例、RealServer 等大量使用（LAB 的 cartservice 就在 7070），名稱多半是錯的 |
+| `SVC-ANYDESK-DISCOVERY` | UDP 50001-50003 與 Teams、MECM PXE 的範圍重疊，又只是區網探索廣播 |
+| `SVC-ARCSIGHT-CONNECTOR-MGMT` | TCP 9001 也是 MinIO console、Supervisor、Tor ORPort 的預設，名稱常常錯 |
+| `SVC-ATERA-AGENT` | UDP 8883 一般是 MQTT over TLS；Atera 走雲端，內網看不到 |
+| `SVC-CASSANDRA-THRIFT-LEGACY` | Cassandra 4.0 已移除 Thrift |
+| `SVC-DFSR-LEGACY-5722` | 只有 Windows Server 2008/2008 R2 的 DC 用，均已停止支援 |
+| `SVC-DHCP-MADCAP` | MADCAP 幾乎沒有人在用 |
+| `SVC-DHCPV4-LEASEQUERY-TCP` | 只有電信 BNG／relay 會用，企業內網不會出現 |
+| `SVC-DHCPV6-BULK-LEASEQUERY` | 只有電信 BNG／relay 會用，企業內網不會出現 |
+| `SVC-FLANNEL-UDP` | Flannel 的 UDP 後端只用於除錯，正式環境不會出現 |
+| `SVC-GRAYLOG-RAW` | TCP/UDP 5555 也是 Android ADB 等的預設，且 raw input 不是 Graylog 預設啟用 |
+| `SVC-INFLUXDB-ENTERPRISE-META` | TCP 8091 在企業裡更常是 Couchbase 管理介面，InfluxDB Enterprise 很少見 |
+| `SVC-ISCSI-SYSTEM` | TCP 860 幾乎沒有 iSCSI 實作使用，3260 才是 |
+| `SVC-ISTIO-SIDECAR-LOCAL` | 這些 port 只在 Pod 內部，VEN 不會看到流量 |
+| `SVC-JAEGER-AGENT-THRIFT` | Jaeger agent 已停止維護，改用 OTLP |
+| `SVC-MEMCACHED-UDP` | Memcached 1.5.6 起預設關閉 UDP；看到這種流量要當異常處理，不是辨識 |
+| `SVC-MONGODB-HTTP-LEGACY` | MongoDB 3.6 起已移除這個 HTTP 介面 |
+| `SVC-MONGODB-MONGOCRYPTD` | mongocryptd 只在本機與驅動程式之間，不會出現在網路流量 |
+| `SVC-MS-TEAMS-QOS-CLIENT-PORTS` | 這是 Teams 用戶端的「來源」port，當目的 port 看會誤導；50000-50059 又撞 SAP／Db2 |
+| `SVC-PINGFEDERATE-ADMIN` | TCP 9999 是許多產品的管理 port，名稱多半是錯的 |
+| `SVC-SOPHOS-ENTERPRISE-CONSOLE-LEGACY` | Sophos Enterprise Console 已於 2023 停止支援 |
+| `SVC-TERADATA` | TCP 1025 是舊版 Windows 動態 port 的起點，多數流量不是 Teradata |
+| `SVC-TFE-REPLICATED-LEGACY` | Terraform Enterprise 舊安裝方式已停用，8800 又是常見的通用 port |
+| `SVC-WEAVE-CONTROL` | Weave Net 已於 2024 停止維護 |
+| `SVC-WEAVE-DATA` | Weave Net 已於 2024 停止維護 |
+| `SVC-WEAVE-METRICS` | Weave Net 已於 2024 停止維護 |
+
 ## 標記擁擠度 / Service marker crowding
 
 | Endpoint | Core | All importable |
@@ -922,20 +995,35 @@ Assignments use the source-family routing table and explicit overrides in `bin/b
 | `tcp/3389` | 1 | 3 |
 | `tcp/8080` | 1 | 2 |
 | `tcp/8443` | 1 | 1 |
-| `tcp/50000` | 2 | 3 |
-| `tcp/9000` | 1 | 2 |
-| `tcp/9100` | 1 | 3 |
+| `tcp/50000` | 1 | 1 |
+| `tcp/9000` | 0 | 1 |
+| `tcp/9100` | 0 | 2 |
 | `udp/53` | 1 | 1 |
 | `udp/161` | 1 | 1 |
 | `udp/514` | 1 | 1 |
 | `udp/123` | 1 | 1 |
 
+## workloader CSV (build/workloader/)
+
+| File | Rows |
+|---|---:|
+| `1-labels.csv` | 2 |
+| `2-iplists-initial.csv` | 11 |
+| `2-iplists.csv` | 15 |
+| `2b-iplists-optional.csv` | 8 |
+| `3-services.csv` | 563 |
+| `3b-services-optional.csv` | 438 |
+| `4-services-meta.csv` | 417 |
+| `4b-services-meta-optional.csv` | 211 |
+| `5-rulesets.csv` | 2 |
+| `6-rules.csv` | 7 |
+
 ## Name lengths
 
-- Maximum service name length: 40
+- Maximum service name length: 39
 - Maximum IP list name length: 31
 
 ## Validation
 
 - Build-time validator exit: `0`
-- validation passed: services=678 iplists=33 templates=26 rule_sets=2 rules=7
+- validation passed: services=632 iplists=33 templates=26 rule_sets=2 rules=7

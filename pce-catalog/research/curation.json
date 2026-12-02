@@ -1,0 +1,407 @@
+{
+ "_comment": "Workloader (API) path curation, 2026-12-01 owner decision: a flow on the Traffic page should carry one name an enterprise admin understands without looking it up; more objects is not better. 'shared' renames the auto shared-port objects after the product or protocol most admins would expect ('merge_into' folds the port into an existing object instead); 'unnamed' ports get no object at all because no product dominates them (the Traffic page then shows the bare port); 'renames' and 'drop_ports' apply to single objects. 'optional_ranges' ships every object with a row spanning RANGE_SPAN or more in a separate, optional import file, except the objects in 'ranges_keep' (used by shipped rules). Released Segmentation Templates keep their original names, ports and descriptions. 'optional' lists niche or product-internal objects that go to the same optional import file as the wide ranges; 'dropped' objects are not shipped on the API path (the reason is listed in BUILD-REPORT). Decisions come from the 2026-12-01 enterprise-view review (owner approved). 's_names' and 's_descriptions' name the catalog objects that keep only the ports Illumio's built-ins lack, or whose S- name a built-in already uses. 'iplists_optional' (2026-12-02 owner decision) moves IP lists that add a second or third name to most addresses on the Traffic page, or that never appear in an enterprise network, to the optional file 2b-iplists-optional.csv. 'optional_reasons' explains the later optional moves (2026-12-02 traffic review); 'bundles_optional' puts every S-GRP-* bundle in the optional file: a bundle adds a name to every flow on its member ports and only helps when writing rules.",
+ "shared": {
+  "6/4369": {
+   "name": "SVC-ERLANG-EPMD",
+   "description": "Erlang Port Mapper Daemon (EPMD) for Erlang clusters such as RabbitMQ and CouchDB. [ops-catalog v1]"
+  },
+  "17/8472": {
+   "name": "SVC-VXLAN-8472",
+   "description": "VXLAN overlay on the Linux kernel default port UDP 8472, used by Kubernetes CNIs such as Flannel and Cilium. [ops-catalog v1]"
+  },
+  "17/3478": {
+   "merge_into": "SVC-STUN-TURN",
+   "note": "UDP 3478 is also used by Azure Virtual Desktop RDP Shortpath and Tailscale"
+  },
+  "17/3479": {
+   "name": "SVC-MEDIA-RELAY-3479",
+   "description": "Real-time media relay on UDP 3479 (Microsoft Teams, Zoom, Splashtop). [ops-catalog v1]"
+  },
+  "6/8080": {
+   "name": "SVC-HTTP-ALT-8080",
+   "description": "Alternate HTTP port of many web consoles and app servers (Jenkins, Keycloak, Trino, Spark, CockroachDB, ZooKeeper admin, vSAN VASA). [ops-catalog v1]"
+  },
+  "6/8443": {
+   "name": "SVC-HTTPS-ALT-8443",
+   "description": "Alternate HTTPS port of many admin consoles (Symantec SEPM, Trellix ePO, Cisco ISE, Keycloak, NetBackup, Horizon Blast, N-able). [ops-catalog v1]"
+  },
+  "6/2222": {
+   "name": "SVC-SSH-ALT-2222",
+   "description": "Alternate SSH port; also used by the ESET PROTECT agent and Forescout HA. [ops-catalog v1]"
+  },
+  "6/3000": {
+   "name": "SVC-GRAFANA",
+   "description": "Grafana web UI (also the PingAccess engine default). [ops-catalog v1]"
+  },
+  "6/5601": {
+   "name": "SVC-KIBANA",
+   "description": "Kibana and OpenSearch Dashboards web UI. [ops-catalog v1]"
+  },
+  "6/9095": {
+   "name": "SVC-GRAFANA-GRPC-9095",
+   "description": "gRPC of Grafana Loki and Grafana Tempo. [ops-catalog v1]"
+  },
+  "6/9887": {
+   "name": "SVC-SPLUNK-REPLICATION",
+   "description": "Splunk indexer cluster and search head cluster replication. [ops-catalog v1]"
+  },
+  "6/8088": {
+   "name": "SVC-SPLUNK-HEC",
+   "description": "Splunk HTTP Event Collector (also InfluxDB RPC). [ops-catalog v1]"
+  },
+  "6/9440": {
+   "name": "SVC-NUTANIX-PRISM",
+   "description": "Nutanix Prism web console and API (also ClickHouse native TLS). [ops-catalog v1]"
+  },
+  "6/8444": {
+   "name": "SVC-ILLUMIO-PCE-8444",
+   "description": "Illumio PCE event service (also Trellix ePO agent-to-server authentication). [ops-catalog v1]"
+  },
+  "6/3200": {
+   "name": "SVC-SAP-DISPATCHER-3200",
+   "description": "SAP dispatcher of instance 00 (also Grafana Tempo HTTP). [ops-catalog v1]"
+  }
+ },
+ "unnamed": [
+  [
+   6,
+   9100
+  ],
+  [
+   6,
+   9000
+  ],
+  [
+   6,
+   9093
+  ],
+  [
+   6,
+   8081
+  ],
+  [
+   6,
+   8082
+  ],
+  [
+   6,
+   8000
+  ],
+  [
+   6,
+   8888
+  ],
+  [
+   6,
+   7443
+  ],
+  [
+   6,
+   5000
+  ],
+  [
+   6,
+   5001
+  ],
+  [
+   6,
+   50000
+  ],
+  [
+   6,
+   4443
+  ],
+  [
+   6,
+   10000
+  ],
+  [
+   6,
+   10005
+  ],
+  [
+   6,
+   13000
+  ],
+  [
+   17,
+   8301
+  ],
+  [
+   17,
+   8302
+  ],
+  [
+   6,
+   4444
+  ]
+ ],
+ "renames": {
+  "SVC-RISK-TOR-RELAY-ORPORT-DIRPORT": "SVC-TOR-RELAY",
+  "SVC-RISK-TOR-SOCKS-9050-9150": "SVC-TOR-SOCKS",
+  "SVC-RISK-TELNET-ALT-2323": "SVC-TELNET-ALT-2323",
+  "SVC-RISK-CRYPTOMINER-STRATUM-PORTS": "SVC-CRYPTOMINER-STRATUM",
+  "SVC-VAULT-KMIP": "SVC-KMIP",
+  "SVC-SYSLOGNG-NETWORK": "SVC-SYSLOG-TCP-601",
+  "SVC-RABBITMQ-STOMP": "SVC-STOMP",
+  "SVC-SHAREPOINT-WCF-SQL-SMTP": "SVC-WCF-NET-TCP",
+  "SVC-RTP-AVT-PROFILE": "SVC-RTP-5004",
+  "SVC-SOCKS-1080": "SVC-SOCKS-UDP",
+  "SVC-5044-ELASTIC-OR-GRAYLOG-BEATS": "SVC-BEATS-5044",
+  "SVC-HYPERV-LIVE-MIGRATION-CLOUD": "SVC-HYPERV-LIVE-MIGRATION",
+  "SVC-PROXMOX-COROSYNC": "SVC-COROSYNC"
+ },
+ "drop_ports": {
+  "SVC-CRYPTOMINER-STRATUM": {
+   "ports": [
+    [
+     6,
+     3333
+    ],
+    [
+     6,
+     7777
+    ]
+   ],
+   "description": "Default stratum ports of cryptominer pools (TCP 14444, 45700); TCP 3333 and 7777 are left out because common applications use them. [ops-catalog v1]"
+  }
+ },
+ "ranges_keep": [
+  "SVC-MS-RPC-DYNAMIC-HIGH",
+  "PROC-WIN-AD-RPC-LSASS-PROCESS",
+  "PROC-WIN-DFSR-PROCESS"
+ ],
+ "optional": [
+  "PROC-WIN-DHCP-PROCESS",
+  "PROC-WIN-HYPERV-LIVE-MIGRATION-PROCESS",
+  "PROC-WIN-IIS-FTP-PROCESS",
+  "PROC-WIN-MECM-REMOTE-CONTROL-PROCESS",
+  "PROC-WIN-MSSQL-DEFAULT-PROCESS",
+  "PROC-WIN-MSSQL-ENDPOINTS-PROCESS",
+  "PROC-WIN-NETBIOS-PROCESS",
+  "PROC-WIN-NPS-RADIUS-PROCESS",
+  "PROC-WIN-OPENSSH-SERVER-PROCESS",
+  "PROC-WIN-RD-GATEWAY-UDP-PROCESS",
+  "PROC-WIN-SCOM-MGMT-SERVER-PROCESS",
+  "PROC-WIN-SNMP-AGENT-PROCESS",
+  "PROC-WIN-SNMP-TRAP-PROCESS",
+  "PROC-WIN-SQL-BROWSER-PROCESS",
+  "PROC-WIN-SSAS-PROCESS",
+  "PROC-WIN-VEEAM-BACKUP-SERVER-PROCESS",
+  "PROC-WIN-VEEAM-INSTALLER-PROCESS",
+  "SVC-ACTIVEMQ-ARTEMIS",
+  "SVC-AH",
+  "SVC-ALERTMANAGER-CLUSTER",
+  "SVC-APPLE-APNS-PROVIDER",
+  "SVC-ARCSIGHT-LOGGER-RECEIVERS",
+  "SVC-ARGOCD-COMMIT-SERVER",
+  "SVC-ARGOCD-DEX",
+  "SVC-ARGOCD-REPO-SERVER",
+  "SVC-ARTIFACTORY-INTERNAL",
+  "SVC-BFD-MULTIHOP",
+  "SVC-BIND-RNDC",
+  "SVC-CALICO-TYPHA",
+  "SVC-CALICO-WIREGUARD",
+  "SVC-CASSANDRA-INTERNODE-SSL-LEGACY",
+  "SVC-CASSANDRA-JMX",
+  "SVC-CILIUM-HEALTH",
+  "SVC-CILIUM-HUBBLE-RELAY",
+  "SVC-CILIUM-HUBBLE-SERVER",
+  "SVC-CILIUM-METRICS",
+  "SVC-CILIUM-MUTUAL-AUTH",
+  "SVC-CILIUM-WIREGUARD",
+  "SVC-CLICKHOUSE-COMPAT",
+  "SVC-CLICKHOUSE-INTERSERVER",
+  "SVC-CLICKHOUSE-KEEPER",
+  "SVC-CLICKHOUSE-METRICS",
+  "SVC-COCKROACHDB-SQL-RPC",
+  "SVC-COHESITY-AGENT",
+  "SVC-COLLECTD-EXPORTER",
+  "SVC-COLLECTD-NETWORK",
+  "SVC-CONSUL-EXPORTER",
+  "SVC-CONSUL-GRPC",
+  "SVC-COREDNS-METRICS",
+  "SVC-COUCHBASE-METRICS",
+  "SVC-COUCHBASE-NODE-TO-NODE",
+  "SVC-COUCHBASE-XDCR",
+  "SVC-DATADOG-APM",
+  "SVC-DNS-OVER-QUIC",
+  "SVC-EIGRP",
+  "SVC-ELASTICSEARCH-EXPORTER",
+  "SVC-ELASTICSEARCH-REMOTE-CLUSTER",
+  "SVC-ESXI-FT",
+  "SVC-FIREBIRD",
+  "SVC-FORESCOUT-SECURECONNECTOR-LINUX",
+  "SVC-FORTINET-FMG-HA",
+  "SVC-FORTINET-FORTIGUARD-QUERIES",
+  "SVC-GOTO-LOGMEIN-PRO-CENTRAL",
+  "SVC-GOTO-RESOLVE",
+  "SVC-GRAYLOG-DATANODE",
+  "SVC-GRAYLOG-FORWARDER",
+  "SVC-H323-GK-DISCOVERY",
+  "SVC-HANA-ADDITIONAL-TENANTS-00",
+  "SVC-HANA-SYSTEMDB-SQL-RESTRICTED-00",
+  "SVC-HAPROXY-EXPORTER",
+  "SVC-HBASE-MASTER-UI",
+  "SVC-HBASE-REGIONSERVER-UI",
+  "SVC-HBASE-REST-THRIFT-UI",
+  "SVC-HDFS-DATANODE-HTTP",
+  "SVC-HDFS-DATANODE-IPC",
+  "SVC-HDFS-JOURNALNODE",
+  "SVC-HDFS-SECONDARY-NAMENODE",
+  "SVC-HSRP",
+  "SVC-IGNITE-COMMUNICATION",
+  "SVC-IGNITE-DISCOVERY",
+  "SVC-IGNITE-REST-JMX",
+  "SVC-IGNITE-THIN-CLIENT",
+  "SVC-IKE-TCP",
+  "SVC-ILLUMIO-SUPERCLUSTER-DB",
+  "SVC-INFORMIX",
+  "SVC-ISTIO-SIDECAR-TELEMETRY",
+  "SVC-ISTIO-SIDECAR-TRAFFIC",
+  "SVC-ISTIOD-MONITORING",
+  "SVC-ISTIOD-WEBHOOK",
+  "SVC-JAEGER-COLLECTOR",
+  "SVC-JAEGER-SAMPLING",
+  "SVC-K8S-CLOUD-CONTROLLER-MANAGER",
+  "SVC-K8S-KUBE-CONTROLLER-MANAGER",
+  "SVC-K8S-KUBE-PROXY-HEALTH",
+  "SVC-K8S-KUBE-SCHEDULER",
+  "SVC-KERBEROS-ADM",
+  "SVC-KSC-AGENT-LEGACY",
+  "SVC-KSC-AGENT-SHUTDOWN-UDP",
+  "SVC-KSC-KSN-PROXY",
+  "SVC-KSC-PACKAGE-WEB-SERVER",
+  "SVC-L2TPV3-IP",
+  "SVC-LIBVIRT-TCP",
+  "SVC-MAPREDUCE-JOBHISTORY-UI",
+  "SVC-MECM-CMG",
+  "SVC-MECM-WOL-PEERCACHE",
+  "SVC-MONGODB-EXPORTER",
+  "SVC-MYSQL-ADMIN-PORT",
+  "SVC-MYSQL-NDB-MGMT",
+  "SVC-NATS-CLUSTER",
+  "SVC-NATS-LEAFNODE",
+  "SVC-NATS-MONITORING",
+  "SVC-NEO4J-BACKUP",
+  "SVC-NEO4J-CLUSTER",
+  "SVC-NEO4J-METRICS",
+  "SVC-NETBACKUP-LEGACY",
+  "SVC-NGINX-EXPORTER",
+  "SVC-NOMAD-HTTP",
+  "SVC-NOMAD-RPC",
+  "SVC-NOMAD-SERF",
+  "SVC-NTS-KE",
+  "SVC-OPENSHIFT-INGRESS-METRICS",
+  "SVC-PANORAMA-HA",
+  "SVC-PANORAMA-LOG-COLLECTOR-GROUP",
+  "SVC-PATRONI-REST",
+  "SVC-PIM",
+  "SVC-PINGFEDERATE-CLUSTER",
+  "SVC-PROCESS-EXPORTER",
+  "SVC-PROXMOX-MIGRATION",
+  "SVC-PRTG-CLUSTER",
+  "SVC-PTP",
+  "SVC-PULSAR-BOOKKEEPER",
+  "SVC-PUPPET-CODE-MANAGER",
+  "SVC-QRADAR-IMQ",
+  "SVC-RABBITMQ-CLI",
+  "SVC-RABBITMQ-DIST",
+  "SVC-RABBITMQ-EXPORTER",
+  "SVC-RABBITMQ-PROMETHEUS",
+  "SVC-RADIUS-DTLS",
+  "SVC-RADSEC",
+  "SVC-RIP",
+  "SVC-RIPNG",
+  "SVC-RKE2-CANAL-HEALTH",
+  "SVC-SAP-DB2-COMMUNICATION",
+  "SVC-SCOM-MISC",
+  "SVC-SCYLLADB-CLIENT",
+  "SVC-SCYLLADB-METRICS",
+  "SVC-SHAREPOINT-DISTRIBUTED-CACHE",
+  "SVC-SHAREPOINT-SEARCH-INDEX",
+  "SVC-SHAREPOINT-SERVICE-APPS",
+  "SVC-SHAREPOINT-USER-CODE",
+  "SVC-SNMP-TLS",
+  "SVC-SNMP-TLS-TRAP",
+  "SVC-SOLR-EMBEDDED-ZK",
+  "SVC-SPARK-REST-SUBMISSION",
+  "SVC-SPARK-SHUFFLE-SERVICE",
+  "SVC-SPLUNK-APPSERVER",
+  "SVC-SPLUNK-KVSTORE",
+  "SVC-SPLUNK-SHC-REPLICATION",
+  "SVC-STATSD-EXPORTER",
+  "SVC-TACACS-PLUS-TLS",
+  "SVC-TELEGRAF-PROMETHEUS-CLIENT",
+  "SVC-TELEPORT-AGENT-DIRECT",
+  "SVC-TELEPORT-AUTH",
+  "SVC-TELEPORT-PROXY-SSH",
+  "SVC-TELEPORT-PROXY-WEB",
+  "SVC-THANOS-GRPC",
+  "SVC-THANOS-HTTP",
+  "SVC-YARN-NODEMANAGER-UI",
+  "SVC-YARN-RM-ADMIN",
+  "SVC-YARN-RM-CLIENT",
+  "SVC-YARN-RM-CLUSTER",
+  "SVC-YARN-TIMELINE",
+  "SVC-CASSANDRA-INTERNODE",
+  "SVC-GITLAB-REGISTRY",
+  "SVC-COUCHBASE-CLIENT-HTTP",
+  "SVC-SIMPLEHELP-SERVER"
+ ],
+ "dropped": {
+  "SVC-ANYDESK-DIRECT": "TCP 7070 被 gRPC 範例、RealServer 等大量使用（LAB 的 cartservice 就在 7070），名稱多半是錯的",
+  "SVC-ANYDESK-DISCOVERY": "UDP 50001-50003 與 Teams、MECM PXE 的範圍重疊，又只是區網探索廣播",
+  "SVC-ARCSIGHT-CONNECTOR-MGMT": "TCP 9001 也是 MinIO console、Supervisor、Tor ORPort 的預設，名稱常常錯",
+  "SVC-ATERA-AGENT": "UDP 8883 一般是 MQTT over TLS；Atera 走雲端，內網看不到",
+  "SVC-CASSANDRA-THRIFT-LEGACY": "Cassandra 4.0 已移除 Thrift",
+  "SVC-DFSR-LEGACY-5722": "只有 Windows Server 2008/2008 R2 的 DC 用，均已停止支援",
+  "SVC-DHCP-MADCAP": "MADCAP 幾乎沒有人在用",
+  "SVC-DHCPV4-LEASEQUERY-TCP": "只有電信 BNG／relay 會用，企業內網不會出現",
+  "SVC-DHCPV6-BULK-LEASEQUERY": "只有電信 BNG／relay 會用，企業內網不會出現",
+  "SVC-FLANNEL-UDP": "Flannel 的 UDP 後端只用於除錯，正式環境不會出現",
+  "SVC-GRAYLOG-RAW": "TCP/UDP 5555 也是 Android ADB 等的預設，且 raw input 不是 Graylog 預設啟用",
+  "SVC-INFLUXDB-ENTERPRISE-META": "TCP 8091 在企業裡更常是 Couchbase 管理介面，InfluxDB Enterprise 很少見",
+  "SVC-ISCSI-SYSTEM": "TCP 860 幾乎沒有 iSCSI 實作使用，3260 才是",
+  "SVC-ISTIO-SIDECAR-LOCAL": "這些 port 只在 Pod 內部，VEN 不會看到流量",
+  "SVC-JAEGER-AGENT-THRIFT": "Jaeger agent 已停止維護，改用 OTLP",
+  "SVC-MEMCACHED-UDP": "Memcached 1.5.6 起預設關閉 UDP；看到這種流量要當異常處理，不是辨識",
+  "SVC-MONGODB-HTTP-LEGACY": "MongoDB 3.6 起已移除這個 HTTP 介面",
+  "SVC-MONGODB-MONGOCRYPTD": "mongocryptd 只在本機與驅動程式之間，不會出現在網路流量",
+  "SVC-MS-TEAMS-QOS-CLIENT-PORTS": "這是 Teams 用戶端的「來源」port，當目的 port 看會誤導；50000-50059 又撞 SAP／Db2",
+  "SVC-PINGFEDERATE-ADMIN": "TCP 9999 是許多產品的管理 port，名稱多半是錯的",
+  "SVC-SOPHOS-ENTERPRISE-CONSOLE-LEGACY": "Sophos Enterprise Console 已於 2023 停止支援",
+  "SVC-TERADATA": "TCP 1025 是舊版 Windows 動態 port 的起點，多數流量不是 Teradata",
+  "SVC-TFE-REPLICATED-LEGACY": "Terraform Enterprise 舊安裝方式已停用，8800 又是常見的通用 port",
+  "SVC-WEAVE-CONTROL": "Weave Net 已於 2024 停止維護",
+  "SVC-WEAVE-DATA": "Weave Net 已於 2024 停止維護",
+  "SVC-WEAVE-METRICS": "Weave Net 已於 2024 停止維護"
+ },
+ "s_names": {
+  "SVC-IRCS": "S-IRCS-6697",
+  "SVC-KLOGIN-KSHELL": "S-KSHELL",
+  "SVC-LLMNR": "S-LLMNR-TCP"
+ },
+ "s_descriptions": {
+  "SVC-KLOGIN-KSHELL": "Kerberos-authenticated BSD rsh on TCP 544; Kerberized rlogin (TCP 543) is Illumio's built-in S-KLOGIN. [ops-catalog v1]",
+  "SVC-LLMNR": "Link-Local Multicast Name Resolution over TCP 5355 (Windows link-local name lookup); UDP 5355 is Illumio's built-in S-LLMNR. [ops-catalog v1]",
+  "SVC-IRCS": "IRC over TLS on TCP 6697, the de-facto port; Illumio's built-in S-IRCS is the IANA port 994. [ops-catalog v1]"
+ },
+ "iplists_optional": {
+  "IPL-ANY-IPV4": "每一筆 IPv4 流量都會掛上這個名稱，沒有辨識作用；內建 Any (0.0.0.0/0 and ::/0) 已涵蓋，只寫 IPv4 規則時再匯入",
+  "IPL-BOGONS-IPV4": "包含 RFC 1918，內網主機在流量紀錄被標成 bogon；邊界阻擋用 IPL-PUBLIC-INTERNET 即可",
+  "IPL-BOGONS-IPV6-STATIC": "把 IPv6 link-local、ULA、多播都標成 bogon；邊界阻擋用 IPL-PUBLIC-INTERNET 即可",
+  "IPL-RFC1918-PRIVATE": "和 IPL-PRIVATE-NONPUBLIC 重疊（後者另含 100.64/10 與 IPv6 ULA），同一個內網位址會掛兩個名稱",
+  "IPL-MULTICAST-LINK-LOCAL-SCOPE": "和 IPL-MULTICAST-ALL 加具名群組（mDNS、LLMNR、SSDP、路由協定）重複",
+  "IPL-MULTICAST-ALL-NODES-ROUTERS": "和 IPL-MULTICAST-ALL 加具名群組重複",
+  "IPL-DOCUMENTATION-BENCHMARK": "文件與測試用網段，企業網路幾乎不會出現",
+  "IPL-IPV6-TRANSITION-TUNNELS": "6to4、Teredo 等過渡機制，企業網路很少見"
+ },
+ "optional_reasons": {
+  "S-CASSANDRA-INTERNODE": "TCP 7000 也是 macOS AirPlay 接收器與許多應用的預設 port（LAB 7 天流量：Online Boutique currencyservice、MacBook），用 Cassandra 的環境再匯入",
+  "S-GITLAB-REGISTRY": "TCP 5050 常被其他應用使用（LAB 7 天流量：Online Boutique checkoutservice），用 GitLab 內建 registry 的環境再匯入",
+  "S-COUCHBASE-CLIENT-HTTP": "這些 port 在 LAB 7 天流量裡是連往 AWS 公網的其他服務，用 Couchbase 的環境再匯入",
+  "S-SIMPLEHELP-SERVER": "UDP 80 很少見，SimpleHelp 的 port 又可自訂，這個名稱幾乎不會出現；用 SimpleHelp 的環境再匯入"
+ },
+ "bundles_optional": "合集會讓每個成員 port 的流量多出一個名稱（LAB 7 天流量：tcp/22、445、3389 各多 2 個，tcp/5900 多 3 個），只在寫規則時需要，移到選用檔"
+}

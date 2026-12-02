@@ -6,11 +6,8 @@
 !/APPLY-GUIDE.md
 !/bin/
 /bin/*
-!/bin/apply.py
-!/bin/pce_csv.py
 !/bin/build_catalog.py
 !/bin/validate_catalog.py
-!/bin/ops-catalog.ini.example
 !/research/
 !/build/
 __pycache__/

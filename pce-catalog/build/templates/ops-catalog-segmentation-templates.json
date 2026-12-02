@@ -6844,7 +6844,7 @@
         "rule_sets": [],
         "services": [
           {
-            "description": "Bundle: all SVC-RISK-* attack-tool / C2 / Tor / miner watchlist ports. No legitimate business use expected; suited to a deny rule. [ops-catalog v1]",
+            "description": "Bundle: all S-RISK-* attack-tool / C2 / Tor / miner watchlist ports. No legitimate business use expected; suited to a deny rule. [ops-catalog v1]",
             "key": "SVC-GRP-ATTACK-TOOLS",
             "name": "SVC-GRP-ATTACK-TOOLS",
             "service_ports": [
@@ -6857,15 +6857,7 @@
                 "proto": 6
               },
               {
-                "port": 3333,
-                "proto": 6
-              },
-              {
                 "port": 3790,
-                "proto": 6
-              },
-              {
-                "port": 7777,
                 "proto": 6
               },
               {
@@ -6928,6 +6920,14 @@
                 "proto": 6
               },
               {
+                "port": 22,
+                "proto": 17
+              },
+              {
+                "port": 23,
+                "proto": 17
+              },
+              {
                 "port": 5900,
                 "proto": 17
               }
@@ -6940,6 +6940,10 @@
             "service_ports": [
               {
                 "port": 135,
+                "proto": 6
+              },
+              {
+                "port": 137,
                 "proto": 6
               },
               {
@@ -6961,6 +6965,15 @@
               {
                 "port": 5986,
                 "proto": 6
+              },
+              {
+                "port": 137,
+                "proto": 17,
+                "to_port": 138
+              },
+              {
+                "port": 445,
+                "proto": 17
               },
               {
                 "port": 3389,
@@ -6990,6 +7003,10 @@
                 "proto": 6
               },
               {
+                "port": 137,
+                "proto": 6
+              },
+              {
                 "port": 139,
                 "proto": 6
               },
@@ -6998,8 +7015,12 @@
                 "proto": 6
               },
               {
-                "port": 5355,
+                "port": 3702,
                 "proto": 6
+              },
+              {
+                "port": 23,
+                "proto": 17
               },
               {
                 "port": 111,
@@ -7007,10 +7028,11 @@
               },
               {
                 "port": 137,
-                "proto": 17
+                "proto": 17,
+                "to_port": 138
               },
               {
-                "port": 138,
+                "port": 1723,
                 "proto": 17
               },
               {
@@ -7032,7 +7054,7 @@
             ]
           },
           {
-            "description": "Bundle: Illumio ransomware-risky services rated Critical (RDP, SMB, MS-RPC EPM, WinRM). Deny cuts AD/file-server 445/135 and admin RDP; add allow exceptions first. [ops-catalog v1]",
+            "description": "Bundle: catalog services tagged ransomware-risky Critical (RDP, SMB, MS-RPC EPM, WinRM). Deny cuts AD/file-server 445/135 and admin access; add allow exceptions first. Generated from the tags. [ops-catalog v1]",
             "key": "SVC-GRP-RANSOMWARE-CRITICAL",
             "name": "SVC-GRP-RANSOMWARE-CRITICAL",
             "service_ports": [
@@ -7057,34 +7079,115 @@
                 "proto": 6
               },
               {
+                "port": 445,
+                "proto": 17
+              },
+              {
                 "port": 3389,
                 "proto": 17
               }
             ]
           },
           {
-            "description": "Bundle: Illumio ransomware-risky services rated High (NetBIOS 137-139, TeamViewer, VNC). Deny cuts legacy Windows name/file sharing and remote support tools. [ops-catalog v1]",
+            "description": "Bundle: catalog services tagged ransomware-risky High (NetBIOS, TeamViewer, VNC, RMM tools). Allow sanctioned RMM servers and admin hosts first. Generated from the tags. [ops-catalog v1]",
             "key": "SVC-GRP-RANSOMWARE-HIGH",
             "name": "SVC-GRP-RANSOMWARE-HIGH",
             "service_ports": [
+              {
+                "port": 137,
+                "proto": 6
+              },
               {
                 "port": 139,
                 "proto": 6
               },
               {
+                "port": 4899,
+                "proto": 6
+              },
+              {
+                "port": 5280,
+                "proto": 6
+              },
+              {
+                "port": 5405,
+                "proto": 6
+              },
+              {
+                "port": 5721,
+                "proto": 6
+              },
+              {
+                "port": 5800,
+                "proto": 6
+              },
+              {
                 "port": 5900,
                 "proto": 6
               },
               {
+                "port": 5931,
+                "proto": 6
+              },
+              {
                 "port": 5938,
+                "proto": 6
+              },
+              {
+                "port": 6129,
+                "proto": 6
+              },
+              {
+                "port": 6568,
+                "proto": 6
+              },
+              {
+                "port": 7075,
+                "proto": 6
+              },
+              {
+                "port": 8040,
+                "proto": 6
+              },
+              {
+                "port": 8041,
+                "proto": 6
+              },
+              {
+                "port": 8783,
+                "proto": 6
+              },
+              {
+                "port": 21114,
+                "proto": 6
+              },
+              {
+                "port": 21115,
+                "proto": 6
+              },
+              {
+                "port": 21116,
+                "proto": 6
+              },
+              {
+                "port": 21117,
+                "proto": 6
+              },
+              {
+                "port": 21118,
+                "proto": 6
+              },
+              {
+                "port": 21119,
                 "proto": 6
               },
               {
                 "port": 137,
-                "proto": 17
+                "proto": 17,
+                "to_port": 138
               },
               {
-                "port": 138,
+                "port": 5721,
                 "proto": 17
               },
               {
@@ -7093,6 +7196,168 @@
               },
               {
                 "port": 5938,
+                "proto": 17
+              },
+              {
+                "port": 16990,
+                "proto": 17
+              },
+              {
+                "port": 21116,
+                "proto": 17
+              }
+            ]
+          },
+          {
+            "description": "Bundle: catalog services tagged ransomware-risky Low (POP3, IMAP, PPTP, rpcbind, attack-tool/C2/Tor ports). Shared 4444 excluded. Suited to a deny rule. Generated from the tags. [ops-catalog v1]",
+            "key": "SVC-GRP-RANSOMWARE-LOW",
+            "name": "SVC-GRP-RANSOMWARE-LOW",
+            "service_ports": [
+              {
+                "port": 110,
+                "proto": 6
+              },
+              {
+                "port": 111,
+                "proto": 6
+              },
+              {
+                "port": 143,
+                "proto": 6
+              },
+              {
+                "port": 1337,
+                "proto": 6
+              },
+              {
+                "port": 1723,
+                "proto": 6
+              },
+              {
+                "port": 2323,
+                "proto": 6
+              },
+              {
+                "port": 3790,
+                "proto": 6
+              },
+              {
+                "port": 9030,
+                "proto": 6
+              },
+              {
+                "port": 9050,
+                "proto": 6
+              },
+              {
+                "port": 9150,
+                "proto": 6
+              },
+              {
+                "port": 14444,
+                "proto": 6
+              },
+              {
+                "port": 31337,
+                "proto": 6
+              },
+              {
+                "port": 45700,
+                "proto": 6
+              },
+              {
+                "port": 50443,
+                "proto": 6
+              },
+              {
+                "port": 111,
+                "proto": 17
+              },
+              {
+                "port": 1723,
+                "proto": 17
+              },
+              {
+                "port": 31337,
+                "proto": 17
+              }
+            ]
+          },
+          {
+            "description": "Bundle: catalog services tagged ransomware-risky Medium (SSH, Telnet, rexec/rlogin, FTP, NFS, name broadcasts). HTTP 80 excluded. Allow jump hosts and NFS clients first. Generated from the tags. [ops-catalog v1]",
+            "key": "SVC-GRP-RANSOMWARE-MEDIUM",
+            "name": "SVC-GRP-RANSOMWARE-MEDIUM",
+            "service_ports": [
+              {
+                "port": 20,
+                "proto": 6
+              },
+              {
+                "port": 21,
+                "proto": 6
+              },
+              {
+                "port": 22,
+                "proto": 6
+              },
+              {
+                "port": 23,
+                "proto": 6
+              },
+              {
+                "port": 512,
+                "proto": 6
+              },
+              {
+                "port": 513,
+                "proto": 6
+              },
+              {
+                "port": 543,
+                "proto": 6
+              },
+              {
+                "port": 544,
+                "proto": 6
+              },
+              {
+                "port": 2049,
+                "proto": 6
+              },
+              {
+                "port": 3702,
+                "proto": 6
+              },
+              {
+                "port": 22,
+                "proto": 17
+              },
+              {
+                "port": 23,
+                "proto": 17
+              },
+              {
+                "port": 543,
+                "proto": 17
+              },
+              {
+                "port": 1900,
+                "proto": 17
+              },
+              {
+                "port": 2049,
+                "proto": 17
+              },
+              {
+                "port": 3702,
+                "proto": 17
+              },
+              {
+                "port": 5353,
+                "proto": 17
+              },
+              {
+                "port": 5355,
                 "proto": 17
               }
             ]
@@ -7141,10 +7406,6 @@
               },
               {
                 "port": 6568,
-                "proto": 6
-              },
-              {
-                "port": 7070,
                 "proto": 6
               },
               {
@@ -7202,17 +7463,12 @@
               {
                 "port": 21116,
                 "proto": 17
-              },
-              {
-                "port": 50001,
-                "proto": 17,
-                "to_port": 50003
               }
             ]
           }
         ],
-        "updated_at": "2026-11-29T00:00:00Z",
-        "version": 1
+        "updated_at": "2026-12-01T00:00:00Z",
+        "version": 2
       },
       {
         "compatible_pce_versions": [],
@@ -7948,6 +8204,17 @@
             ]
           },
           {
+            "description": "The NetSupport Manager client listens on TCP 5405 for connections from Control machines. [ops-catalog v1]",
+            "key": "SVC-NETSUPPORT-MANAGER",
+            "name": "SVC-NETSUPPORT-MANAGER",
+            "service_ports": [
+              {
+                "port": 5405,
+                "proto": 6
+              }
+            ]
+          },
+          {
             "description": "NoMachine nxd accepts NX-protocol connections on TCP 4000, with UDP multimedia on port 4000 (v8+) or the UDPPort range 4011-4999. [ops-catalog v1]",
             "key": "SVC-NOMACHINE-NX",
             "name": "SVC-NOMACHINE-NX",
@@ -8443,6 +8710,18 @@
             ]
           },
           {
+            "description": "Linux/Unix VNC servers listen on TCP 5900 plus the display number, so displays :1 to :10 use TCP 5901-5910. [ops-catalog v1]",
+            "key": "SVC-VNC-DISPLAYS",
+            "name": "SVC-VNC-DISPLAYS",
+            "service_ports": [
+              {
+                "port": 5901,
+                "proto": 6,
+                "to_port": 5910
+              }
+            ]
+          },
+          {
             "description": "VNC servers listen on TCP 5900 (IANA-registered for RFB) for direct connections, with display :N conventionally on 5900+N; also needs SVC-VNC-5900 [ops-catalog v1]",
             "key": "SVC-VNC-RFB",
             "name": "SVC-VNC-RFB",
@@ -8575,8 +8854,8 @@
             ]
           }
         ],
-        "updated_at": "2026-11-29T00:00:00Z",
-        "version": 1
+        "updated_at": "2026-12-01T00:00:00Z",
+        "version": 2
       },
       {
         "compatible_pce_versions": [],

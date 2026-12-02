@@ -11,6 +11,7 @@ import subprocess
 import sys
 import copy
 from collections import Counter, defaultdict
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -187,8 +188,284 @@ def is_range_row(row: dict) -> bool:
     return port is not None and row.get("to_port", port) - port + 1 >= RANGE_SPAN
 
 
+# S-METASPLOIT (built-in) is TCP/UDP 4444, a port other products share (Galera SST among them).
+BUNDLE_FORBIDDEN = {"S-HTTP", "S-HTTPS", "S-DNS", "S-METASPLOIT"}
+PROTO_NAME = {6: "TCP", 17: "UDP"}
+
+
+def bundle_eligible(record: dict) -> bool:
+    """A bundle never holds web/DNS, shared-port or wide-range objects: a deny on it would cut unrelated traffic."""
+    return (record["name"] not in BUNDLE_FORBIDDEN and record["module"] != "shared-ports" and record.get("risk_bundle") is not False
+            and not any(is_range_row(p) for p in record["service_ports"]))
+
+
 def row_bounds(row: dict) -> tuple[int, int | None, int | None]:
     return (row["proto"], row.get("port"), row.get("to_port"))
+
+
+SHARED_NAME_RE = re.compile(r"^SVC-(TCP|UDP)-(\d+)-SHARED$")
+TAG = " [ops-catalog v1]"
+
+
+def _api_rename(r: dict, new: str) -> None:
+    r.setdefault("_template_name", r["name"])
+    r["name"] = r["id"] = new
+    r["external_data_reference"] = new + "@v1"
+
+
+def _api_description(r: dict, text: str) -> None:
+    if len(text) > DESC_MAX or not text.endswith(TAG):
+        raise SystemExit(f"curation: description of {r['name']} is too long or unmarked")
+    r.setdefault("_template_description", r["description"])
+    r["description"] = text
+
+
+def apply_curation(records: list, by_name: dict, cur: dict) -> dict:
+    """Workloader (API) path only (research/curation.json, owner decision 2026-12-01): one name per flow that an
+    enterprise admin understands without looking it up. Shared-port objects are renamed after the product or protocol
+    an admin expects, folded into an existing object, or left out so the Traffic page shows the bare port; objects
+    with wide ranges go to an optional import file. Released templates keep the original names, ports and descriptions
+    (the _template_* fields); objects that exist only there carry _template_only."""
+    shared_specs = {tuple(int(x) for x in k.split("/")): v for k, v in cur["shared"].items()}
+    unnamed = {tuple(p) for p in cur["unnamed"]}
+    renamed: dict = {}  # old name -> new name, or None: no object on the API path
+    merge_notes: list = []  # (object, note) added after the "also needs" rewrite below
+    seen = set()
+    for r in list(records):
+        m = SHARED_NAME_RE.match(r["name"])
+        if not m or r["ship"] not in {"core", "module"}:
+            continue
+        key = ({"TCP": 6, "UDP": 17}[m.group(1)], int(m.group(2)))
+        seen.add(key)
+        old = r["name"]
+        if key in unnamed:
+            r["_template_only"] = True
+            renamed[old] = None
+            by_name.pop(old, None)
+        elif key in shared_specs and "merge_into" in shared_specs[key]:
+            spec = shared_specs[key]
+            tgt = by_name.get(spec["merge_into"])
+            if tgt is None or any(p.get("proto") == key[0] and p.get("port") == key[1] for p in tgt["service_ports"]):
+                raise SystemExit(f"curation.json: cannot fold {old} into {spec['merge_into']}")
+            tgt.setdefault("_template_ports", [dict(p) for p in tgt["service_ports"]])
+            tgt["service_ports"] = sorted(tgt["service_ports"] + [{"proto": key[0], "port": key[1]}],
+                                          key=lambda p: (p["proto"], p.get("port", -1), p.get("to_port", -1)))
+            merge_notes.append((tgt, spec["note"]))
+            r["_template_only"] = True
+            renamed[old] = spec["merge_into"]
+            by_name.pop(old, None)
+        elif key in shared_specs:
+            spec = shared_specs[key]
+            if spec["name"] in by_name:
+                raise SystemExit(f"curation.json: {spec['name']} is already taken")
+            by_name.pop(old, None)
+            _api_rename(r, spec["name"])
+            _api_description(r, spec["description"])
+            by_name[r["name"]] = r
+            renamed[old] = r["name"]
+        else:
+            raise SystemExit(f"curation.json: shared object {old} has no decision")
+    stale = (unnamed | set(shared_specs)) - seen
+    if stale:
+        raise SystemExit(f"curation.json: no shared object for {sorted(stale)}")
+    for old, new in cur["renames"].items():
+        r = by_name.pop(old, None)
+        if r is None or new in by_name:
+            raise SystemExit(f"curation.json: rename {old} -> {new} does not fit")
+        _api_rename(r, new)
+        by_name[new] = r
+        renamed[old] = new
+    for name in cur.get("dropped", {}):
+        # Not shipped on the API path (BUILD-REPORT lists the reason); released templates keep it.
+        r = by_name.pop(name, None)
+        if r is None:
+            raise SystemExit(f"curation.json: dropped {name} is not a shipped object")
+        r["_template_only"] = True
+        renamed[name] = None
+    # Other references to a renamed object ("process-qualified view of …") follow the rename.
+    for r in records:
+        if r.get("_template_only"):
+            continue
+        d = r["description"]
+        for old, new in renamed.items():
+            if new:
+                d = re.sub(rf"(?<![A-Z0-9-]){re.escape(old)}(?![A-Z0-9-])", new, d)
+        if d != r["description"]:
+            _api_description(r, d)
+    # "also needs" pointers follow the renames; a pointer to a port left unnamed becomes plain text.
+    for r in records:
+        needs = r.get("also_needs") or []
+        if r.get("_template_only") or not any(n in renamed for n in needs):
+            continue
+        keep = list(dict.fromkeys(renamed.get(n, n) for n in needs
+                                  if renamed.get(n, n) is not None and renamed.get(n, n) != r["name"]))
+        plain = []
+        for n in needs:
+            m = SHARED_NAME_RE.match(n)
+            if n in renamed and renamed[n] is None and m:
+                plain.append(f"{m.group(1)} {m.group(2)}")
+        d = r["description"][:-len(TAG)]
+        base = d.split("; also needs ", 1)[0].rstrip(" .")
+        uses = ("; also uses " + ", ".join(plain) + (", which several products share" if len(plain) == 1
+                                                      else ", which several products each share")) if plain else ""
+        shown = list(keep)
+        while True:
+            more = len(keep) - len(shown)
+            note = ("; also needs " + ", ".join(shown) + (f" (+{more} more)" if more else "") if shown else "") + uses
+            room = DESC_MAX - len(TAG) - len(note)
+            if room >= 40:
+                break
+            if not shown:
+                raise SystemExit(f"curation: no room for the note on {r['name']}")
+            shown.pop()
+        _api_description(r, base[:room].rstrip(" .") + note + TAG)
+        r["also_needs"] = keep
+    for tgt, note in merge_notes:
+        _api_description(tgt, tgt["description"][:-len(TAG)].rstrip(" .") + "; " + note + TAG)
+    for name, spec in cur["drop_ports"].items():
+        r = by_name.get(name)
+        drop = {tuple(p) for p in spec["ports"]}
+        if r is None or not drop <= {(p.get("proto"), p.get("port")) for p in r["service_ports"]}:
+            raise SystemExit(f"curation.json: drop_ports {name} does not fit")
+        r.setdefault("_template_ports", [dict(p) for p in r["service_ports"]])
+        r["service_ports"] = [p for p in r["service_ports"] if (p.get("proto"), p.get("port")) not in drop]
+        _api_description(r, spec["description"])
+        r["also_needs"] = []
+    keep_ranges = set(cur["ranges_keep"])
+    for r in records:
+        if r.get("_template_only") or r["ship"] not in {"core", "module"} or r["name"] in keep_ranges:
+            continue
+        if any(is_range_row(p) for p in (r.get("service_ports") or r.get("windows_services") or [])):
+            r["optional"] = "ranges"
+    for name in cur.get("optional", []):
+        r = by_name.get(name)
+        if r is None or r.get("optional"):
+            raise SystemExit(f"curation.json: optional {name} is not a shipped object or is already optional")
+        r["optional"] = "niche"
+    return renamed
+
+
+VENDOR_MODULE = "vendor-builtin"
+
+
+def s_name(name: str) -> str:
+    """Catalog naming on the workloader path (owner decision 2026-12-02): the S- prefix Illumio uses for built-ins."""
+    if name.startswith("PROC-WIN-"):
+        base = name[len("PROC-WIN-"):]
+        return "S-" + (base[:-len("-PROCESS")] if base.endswith("-PROCESS") else base) + "-PROCESS"
+    if name.startswith("SVC-"):
+        return "S-" + name[len("SVC-"):]
+    return name
+
+
+def _pairs(rows: list) -> tuple[set, set]:
+    """(single (proto, port|None) pairs, wide (proto, from, to) range rows) of a port list."""
+    single, wide = set(), set()
+    for p in rows:
+        if p.get("port") is None:
+            single.add((p["proto"], None))
+        elif is_range_row(p):
+            wide.add((p["proto"], p["port"], p["to_port"]))
+        else:
+            single |= {(p["proto"], q) for q in range(p["port"], p.get("to_port", p["port"]) + 1)}
+    return single, wide
+
+
+def apply_vendor(records: list, by_name: dict, vendor: dict, cur: dict) -> tuple[dict, list]:
+    """Workloader (API) path: Illumio's built-in S-* services ship unchanged as catalog objects (a fresh PCE already has
+    them, so initial deployment deletes nothing). A catalog object whose ports the built-ins cover merges into them; one
+    with extra ports keeps only those; everything else takes the S- name. Returns (old name -> new names, report)."""
+    report = []
+    vrecs = {}
+    for v in vendor["services"]:
+        rows = [dict(p) for p in v["service_ports"]]
+        rec = {"id": v["name"], "name": v["name"], "module": VENDOR_MODULE, "ship": "core", "kind": "port",
+               "service_ports": rows, "description": v["description"], "external_data_reference": v["name"],
+               "sources": ["Illumio PCE built-in service (research/vendor_services.json)"], "confidence": "high",
+               "range_required": any(is_range_row(p) for p in rows), "collides_with": [], "research_ids": [],
+               "vendor_builtin": True, "_no_template": True}
+        if v.get("risk_details"):
+            rec["risk_details"] = json.loads(json.dumps(v["risk_details"]))
+        vrecs[v["name"]] = rec
+    vsingle, vwide = {}, {}
+    for v in vrecs.values():
+        s, w = _pairs(v["service_ports"])
+        for k in s:
+            vsingle[k] = v["name"]
+        for k in w:
+            vwide[k] = v["name"]
+    mapping: dict = {}
+    for r in list(records):
+        if r.get("_template_only") or r["ship"] not in {"core", "module"} or r["kind"] != "port":
+            continue
+        single, wide = _pairs(r["service_ports"])
+        cov = {k for k in single if k in vsingle}
+        wcov = {k for k in wide if k in vwide}
+        if not cov and not wcov:
+            continue
+        into = sorted({vsingle[k] for k in cov} | {vwide[k] for k in wcov})
+        extra_single, extra_wide = single - cov, wide - wcov
+        if not extra_single and not extra_wide:
+            r["_template_only"] = True
+            by_name.pop(r["name"], None)
+            mapping[r["name"]] = into
+            for n in into:
+                vrecs[n]["research_ids"] = sorted(set(vrecs[n]["research_ids"]) | set(r["research_ids"]))
+            report.append(("merged", r["name"], into, "", ""))
+            continue
+        # Extra ports stay on a catalog object; the built-ins own the rest (the vendor object wins).
+        r.setdefault("_template_ports", [dict(p) for p in r["service_ports"]])
+        kept = [p for p in r["service_ports"] if (p.get("port") is None and (p["proto"], None) not in cov)
+                or (p.get("port") is not None and is_range_row(p) and (p["proto"], p["port"], p["to_port"]) not in wcov)]
+        kept += [{"proto": a, "port": b} for a, b in sorted(k for k in extra_single if k[1] is not None)]
+        r["service_ports"] = sorted(kept, key=lambda p: (p["proto"], p.get("port", -1), p.get("to_port", -1)))
+        fmt = lambda ks: ", ".join(f"{PROTO_NAME.get(a, a)} {b}" for a, b in sorted(k for k in ks if k[1] is not None))
+        wfmt = lambda ws: ", ".join(f"{PROTO_NAME.get(a, a)} {b}-{c}" for a, b, c in sorted(ws))
+        report.append(("extras", r["name"], into, ", ".join(x for x in (fmt(cov), wfmt(wcov)) if x),
+                       ", ".join(x for x in (fmt(extra_single), wfmt(extra_wide)) if x)))
+    names = {}
+    for r in records:
+        if r.get("_template_only") or r["ship"] not in {"core", "module", "manual"}:
+            continue
+        old = r["name"]
+        new = cur.get("s_names", {}).get(old) or s_name(old)
+        if new in vrecs:
+            raise SystemExit(f"vendor: {old} -> {new} collides with a built-in it does not merge into; add an s_names entry")
+        if new in names:
+            raise SystemExit(f"vendor: {old} and {names[new]} both become {new}")
+        names[new] = old
+        if new != old:
+            by_name.pop(old, None)
+            _api_rename(r, new)
+            by_name[new] = r
+            mapping[old] = [new]
+    for old, text in cur.get("s_descriptions", {}).items():
+        r = by_name.get(mapping.get(old, [old])[0])
+        if r is None:
+            raise SystemExit(f"vendor: s_descriptions {old} is not shipped")
+        _api_description(r, text)
+    for n, rec in vrecs.items():
+        records.append(rec)
+        by_name[n] = rec
+    # Every other reference follows: "also needs" lists, "process-qualified view of", free text.
+    def swap(text: str) -> str:
+        for old in sorted(mapping, key=len, reverse=True):
+            text = re.sub(rf"(?<![A-Z0-9.-]){re.escape(old)}(?![A-Z0-9-])", ", ".join(mapping[old]), text)
+        return text
+    for r in records:
+        if r.get("_template_only") or r.get("vendor_builtin"):
+            continue
+        if r.get("also_needs"):
+            r["also_needs"] = list(dict.fromkeys(n for o in r["also_needs"] for n in mapping.get(o, [o]) if n != r["name"]))
+        d = swap(r["description"])
+        if d != r["description"]:
+            d = re.sub(r"; also needs ([^;\[]*?)(\s*)(?=;|\[|$)", lambda m: "; also needs " + ", ".join(
+                dict.fromkeys(x.strip() for x in m.group(1).split(",") if x.strip() and x.strip() != r["name"])) + m.group(2), d)
+            d = re.sub(r"; also needs (?=\s*(;|\[|$))", "", d)
+            if len(d) > DESC_MAX:
+                d = d[:DESC_MAX - len(TAG)].rsplit(",", 1)[0] + TAG
+            _api_description(r, d)
+    return mapping, report
 
 
 def apply_v11(records: list[dict]) -> tuple[list[dict], list[str], list[tuple[str, str]]]:
@@ -643,6 +920,226 @@ def parse_proto_note(text: str) -> None:
     pass
 
 
+TEMPLATE_VERSIONS = ROOT / "research" / "template_versions.json"
+
+
+def template_sha256(t: dict) -> str:
+    body = {k: t[k] for k in ("services", "ip_lists", "rule_sets", "labels", "label_groups")}
+    return hashlib.sha256(json.dumps(body, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def apply_template_versions(templates: list, bump: bool) -> None:
+    """Set version/updated_at from research/template_versions.json.
+
+    The PCE offers "Update" for an installed template only when the file's version is higher, so a
+    template whose content changed must get a new version. The build fails instead of shipping a changed
+    template under an old version; --bump-templates raises the version and stamps today (UTC).
+    """
+    doc = read_json(TEMPLATE_VERSIONS)
+    known = doc["templates"]
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%dT00:00:00Z")
+    stale = []
+    for t in templates:
+        sha = template_sha256(t)
+        entry = known.get(t["name"])
+        if entry is None or entry["sha256"] != sha:
+            if not bump:
+                stale.append(t["name"])
+                continue
+            entry = {"version": (entry["version"] + 1) if entry else 1, "updated_at": today, "sha256": sha}
+            known[t["name"]] = entry
+            print(f"template {t['name']}: version {entry['version']}")
+        t["version"], t["updated_at"] = entry["version"], entry["updated_at"]
+    if stale:
+        raise SystemExit("template content changed without a new version: " + ", ".join(stale)
+                         + "\nrerun with --bump-templates to raise their versions in research/template_versions.json")
+    if bump:
+        TEMPLATE_VERSIONS.write_text(json.dumps(doc, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+
+
+WL_MARK = "ops-catalog"
+WL_PROTO = {6: "tcp", 17: "udp"}
+
+
+def write_workloader(services: list, ips: list, ad: dict) -> dict:
+    """Write build/workloader/*.csv, the import files for workloader (illumio-community/workloader).
+
+    Column names follow workloader's own export headers (lab test, workloader v12.3.8, PCE 26.2.20).
+    Placeholder IP lists go to a separate initial-only file: ipl-import always updates same-name lists,
+    so re-importing them would overwrite the values a customer filled in.
+    Rules carry external_data so a rerun with rule-import --match-on-ext updates instead of duplicating.
+    """
+    out = BUILD / "workloader"
+    out.mkdir(parents=True, exist_ok=True)
+    counts = {}
+
+    def wcsv(name, header, rows):
+        with (out / name).open("w", encoding="utf-8", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(header)
+            w.writerows(rows)
+        counts[name] = len(rows)
+
+    def port(r):
+        if r.get("port") is None:
+            return ""
+        return f"{r['port']}-{r['to_port']}" if r.get("to_port") else str(r["port"])
+
+    def proto(r):
+        return WL_PROTO.get(r["proto"], str(r["proto"])) if "proto" in r else ""
+
+    wcsv("1-labels.csv", ["key", "value", "ext_dataset", "ext_dataset_ref"],
+         [[lb["key"], lb["value"], WL_MARK, f"{lb['key']}={lb['value']}"] for lb in ad["labels"]])
+
+    ipl_header = ["name", "description", "include", "exclude", "fqdns", "external_data_set", "external_data_ref"]
+    def ipl_row(i):
+        def rng(r):
+            return r["from_ip"] + (f"-{r['to_ip']}" if r.get("to_ip") else "")
+        rr = i.get("ip_ranges") or []
+        return [i["name"], i["description"], ";".join(rng(r) for r in rr if not r.get("exclusion")),
+                ";".join(rng(r) for r in rr if r.get("exclusion")), ";".join(f["fqdn"] for f in i.get("fqdns") or []),
+                WL_MARK, i["name"]]
+    initial = [i for i in ips if i["module"] == "site-placeholders"] + ad["ip_lists"]
+    wcsv("2-iplists.csv", ipl_header, [ipl_row(i) for i in ips if i["module"] != "site-placeholders" and not i.get("optional")])
+    wcsv("2b-iplists-optional.csv", ipl_header, [ipl_row(i) for i in ips if i["module"] != "site-placeholders" and i.get("optional")])
+    wcsv("2-iplists-initial.csv", ipl_header, [ipl_row(i) for i in initial])
+
+    # Optional objects (curation.json) go to one optional pair: wide ranges overlay hundreds of single ports and would add
+    # a second name to their flows on the Traffic page; niche or product-internal objects only help where that product runs.
+    for svc_file, meta_file, part in (("3-services.csv", "4-services-meta.csv", [s for s in services if not s.get("optional")]),
+                                      ("3b-services-optional.csv", "4b-services-meta-optional.csv",
+                                       [s for s in services if s.get("optional")])):
+        rows = []
+        for s in part:
+            for r in s.get("service_ports") or []:
+                rows.append([s["name"], s["description"], "false", port(r), proto(r), "", "", r.get("icmp_code", ""), r.get("icmp_type", "")])
+            for r in s.get("windows_services") or []:
+                rows.append([s["name"], s["description"], "true", port(r), proto(r), r.get("process_name", ""),
+                             r.get("service_name", ""), r.get("icmp_code", ""), r.get("icmp_type", "")])
+        wcsv(svc_file, ["name", "description", "is_windows_service", "ports", "protocol", "process_name",
+                        "service_name", "icmp_code", "icmp_type"], rows)
+        meta = []
+        for s in part:
+            rw = (s.get("risk_details") or {}).get("ransomware") or {}
+            meta.append([s["name"], s["description"], WL_MARK, s["name"], rw.get("category", ""), rw.get("severity", ""),
+                         ";".join(rw.get("os_platforms") or [])])
+        wcsv(meta_file, ["name", "description", "external_data_set", "external_data_reference",
+                         "ransomware_category", "ransomware_severity", "ransomware_os_platform"], meta)
+
+    wcsv("5-rulesets.csv", ["name", "enabled", "description", "scope"],
+         [[rs["name"], "false", rs["description"], ""] for rs in ad["rule_sets"]])
+
+    def side(actors):
+        return ["true" if any(a.get("actors") == "ams" for a in actors) else "false",
+                ";".join(f"role:{a['label']}" for a in actors if "label" in a),
+                ";".join(a["ip_list"] for a in actors if "ip_list" in a)]
+    rules = []
+    for rs in ad["rule_sets"]:
+        for k, r in enumerate(rs["rules"], 1):
+            rules.append([rs["name"], "allow", r["description"], "true", "false", *side(r["consumers"]), *side(r["providers"]),
+                          ";".join(r["ingress_services"]), "workloads", "workloads", WL_MARK, f"{rs['name']}#{k}"])
+    wcsv("6-rules.csv", ["ruleset_name", "rule_type", "rule_description", "rule_enabled", "unscoped_consumers",
+                         "src_all_workloads", "src_labels", "src_iplists", "dst_all_workloads", "dst_labels", "dst_iplists",
+                         "services", "src_resolve_labels_as", "dst_resolve_labels_as", "external_data_set",
+                         "external_data_reference"], rules)
+    return counts
+
+
+RELEASES = ROOT / "research" / "releases"
+
+
+def workloader_manifest(wl_dir: Path) -> dict:
+    """Per service and IP list in the workloader files: a hash of its definition (ports and processes, description,
+    ransomware value; or addresses and FQDNs), its ransomware severity and which file ships it. Works on any release's
+    build/workloader directory."""
+    objs: dict = {}
+    for svc_file, meta_file, part in (("3-services.csv", "4-services-meta.csv", "main"),
+                                      ("3b-services-optional.csv", "4b-services-meta-optional.csv", "optional"),
+                                      ("3b-services-ranges.csv", "4b-services-meta-ranges.csv", "optional")):
+        if not (wl_dir / svc_file).exists():
+            continue
+        rows: dict = {}
+        desc: dict = {}
+        with (wl_dir / svc_file).open(encoding="utf-8-sig") as f:
+            for r in csv.DictReader(f):
+                rows.setdefault(r["name"], []).append("|".join(r.get(k, "") for k in ("is_windows_service", "ports", "protocol", "process_name",
+                                                                                     "service_name", "icmp_code", "icmp_type")))
+                desc[r["name"]] = r["description"]
+        meta = {}
+        if (wl_dir / meta_file).exists():
+            with (wl_dir / meta_file).open(encoding="utf-8-sig") as f:
+                meta = {r["name"]: r for r in csv.DictReader(f)}
+        for n, rr in rows.items():
+            m = meta.get(n, {})
+            risk = "|".join(m.get(k, "") for k in ("ransomware_category", "ransomware_severity", "ransomware_os_platform"))
+            body = json.dumps({"rows": sorted(rr), "description": desc[n], "risk": risk}, sort_keys=True, ensure_ascii=False)
+            objs[n] = {"sha256": hashlib.sha256(body.encode("utf-8")).hexdigest()[:16], "file": part,
+                       "ransomware": m.get("ransomware_severity") or None}
+    # IP lists (type iplist): addresses, exclusions, FQDNs and description. Placeholders are "initial": customers fill them in.
+    for ipl_file, part in (("2-iplists.csv", "main"), ("2b-iplists-optional.csv", "optional"), ("2-iplists-initial.csv", "initial")):
+        if not (wl_dir / ipl_file).exists():
+            continue
+        with (wl_dir / ipl_file).open(encoding="utf-8-sig") as f:
+            for r in csv.DictReader(f):
+                body = json.dumps({k: r.get(k, "") for k in ("include", "exclude", "fqdns", "description")}, sort_keys=True, ensure_ascii=False)
+                objs[r["name"]] = {"sha256": hashlib.sha256(body.encode("utf-8")).hexdigest()[:16], "file": part,
+                                   "ransomware": None, "type": "iplist"}
+    return objs
+
+
+def write_release_outputs(current: dict, reasons: dict, label: str | None) -> tuple[int, str]:
+    """build/manifest.json, build/workloader/0-retired.csv and build/CHANGELOG.md from research/releases/*.json."""
+    (BUILD / "manifest.json").write_text(json.dumps({"objects": current}, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    if label:
+        RELEASES.mkdir(parents=True, exist_ok=True)
+        (RELEASES / f"{label}.json").write_text(json.dumps({"release": label, "objects": current}, indent=1, sort_keys=True) + "\n",
+                                                encoding="utf-8")
+    releases = [read_json(f) for f in sorted(RELEASES.glob("*.json"))] if RELEASES.exists() else []
+    # A name every release before has shipped and this build does not: it is retired from the release after it was last seen.
+    retired = {}
+    for i, rel in enumerate(releases):
+        nxt = releases[i + 1]["release"] if i + 1 < len(releases) else "next release"
+        for n, o in rel["objects"].items():
+            if n not in current:
+                retired[n] = (nxt, o, "no", reasons.get(n, "no longer shipped"))
+            elif o.get("ransomware") and not current[n].get("ransomware"):
+                # same name, value removed: the PCE cannot clear it, so delete and recreate
+                retired[n] = (nxt, o, "yes", reasons.get(n, "ransomware value removed"))
+            elif o.get("file") == "main" and current[n].get("file") == "optional":
+                # main -> optional: an upgraded PCE should look like a fresh one, so remove it unless the customer uses it
+                retired[n] = (nxt, o, "no", "moved to the optional file: " + reasons.get(n, "optional"))
+    with (BUILD / "workloader" / "0-retired.csv").open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["name", "type", "retired_in", "reason", "recreate"])
+        for n in sorted(retired):
+            when, o, recreate, why = retired[n]
+            w.writerow([n, o.get("type", "service"), when, why, recreate])
+    base = None
+    if releases:
+        base = releases[-1]
+        if base["objects"] == current and len(releases) > 1:
+            base = releases[-2]
+    lines = ["# 目錄變更（CHANGELOG）", "", "由 `bin/build_catalog.py` 比對 `research/releases/` 產生；列出 service 與 IP list（IP list 標 `[IP list]`）。", ""]
+    if base is None:
+        lines += ["（沒有可比對的版本）", ""]
+    else:
+        old = base["objects"]
+        added = sorted(set(current) - set(old))
+        gone = sorted(set(old) - set(current))
+        changed = sorted(n for n in set(current) & set(old) if current[n]["sha256"] != old[n]["sha256"])
+        moved = sorted(n for n in set(current) & set(old) if current[n]["file"] != old[n]["file"])
+        lines += [f"比對基準：`{base['release']}`。新增 {len(added)}、內容變更 {len(changed)}、換檔案 {len(moved)}、退役 {len(gone)}。", ""]
+        tag = lambda n, objs: " [IP list]" if objs[n].get("type") == "iplist" else ""
+        for title, names, fmt in (("新增", added, lambda n: f"- `{n}`{tag(n, current)}（{current[n]['file']}）"),
+                                  ("內容變更（port、位址、說明或勒索防護值）", changed, lambda n: f"- `{n}`{tag(n, current)}"),
+                                  ("換檔案（主要／選用）", moved, lambda n: f"- `{n}`{tag(n, current)}：{old[n]['file']} → {current[n]['file']}"
+                                   + (f"（{reasons[n]}）" if n in reasons else "")),
+                                  ("退役（見 `build/workloader/0-retired.csv`）", gone, lambda n: f"- `{n}`{tag(n, old)}：{reasons.get(n, 'no longer shipped')}")):
+            lines += [f"## {title}（{len(names)}）", ""] + [fmt(n) for n in names] + [""]
+    (BUILD / "CHANGELOG.md").write_text("\n".join(lines), encoding="utf-8")
+    return len(retired), base["release"] if base else ""
+
+
 def main() -> int:
     research_items = []
     for source in PORT_FILES:
@@ -750,12 +1247,14 @@ def main() -> int:
         })
     records, r1_history, shared_members = apply_v11(records)
     for c in read_json(ROOT / "research" / "proc_win_curated.json"):
-        egress = c["direction"] == "outbound"
-        field = "windows_egress_services" if egress else "windows_services"
-        rows = c[field]
+        if c["direction"] == "outbound":
+            # Initiator-side process objects are not shipped: workloader cannot import windows_egress_services.
+            dropped.append((c["id"], "outbound process object (windows_egress_services) not shipped: workloader cannot import it"))
+            continue
+        rows = c["windows_services"]
         records.append({
-            "id": c["name"], "name": c["name"], "module": "proc-windows-outbound" if egress else "proc-windows",
-            "ship": "module", "kind": "proc-win-egress" if egress else "proc-win", field: rows,
+            "id": c["name"], "name": c["name"], "module": "proc-windows",
+            "ship": "module", "kind": "proc-win", "windows_services": rows,
             "description": c["description"] + " [ops-catalog v1]", "external_data_reference": c["name"] + "@v1",
             "sources": c["sources"], "confidence": c["confidence"], "lab_verified": c["lab_verified"],
             "range_required": any(x.get("to_port", 0) - x.get("port", 0) >= RANGE_SPAN for x in rows if x.get("to_port")),
@@ -837,11 +1336,39 @@ def main() -> int:
     # Ransomware risk metadata + risk bundles (research/risk_groups.json, API path; lab test, PCE 26.2.20).
     rg = read_json(ROOT / "research" / "risk_groups.json")
     by_name = {r["name"]: r for r in records if r["ship"] in {"core", "module"}}
+    cur = read_json(ROOT / "research" / "curation.json")
+    curation_renamed = apply_curation(records, by_name, cur)
+    vendor_doc = read_json(ROOT / "research" / "vendor_services.json")
+    name_map, vendor_report = apply_vendor(records, by_name, vendor_doc, cur)
     for name, spec in rg["ransomware_risk"].items():
-        if name not in by_name or by_name[name]["kind"] != "port":
-            raise SystemExit(f"risk_groups.json: ransomware_risk target {name} is not a shipped port object")
+        # Catalog-assigned values live on catalog objects; the built-ins keep their own (vendor_services.json).
+        if name not in by_name or by_name[name]["kind"] != "port" or by_name[name].get("vendor_builtin"):
+            raise SystemExit(f"risk_groups.json: ransomware_risk target {name} is not a shipped catalog port object")
+        if not (spec.get("basis") and spec.get("sources")):
+            raise SystemExit(f"risk_groups.json: {name} needs 'basis' and 'sources'")
+        if any(p.get("to_port") is not None for p in by_name[name]["service_ports"]):
+            # The PCE expands a tagged range into one risk entry per port on every workload of that OS (LAB 26.2.20).
+            raise SystemExit(f"risk_groups.json: {name} has a port range; tag single-port objects only")
         by_name[name]["risk_details"] = {"ransomware": dict(spec["ransomware"])}
+        if spec.get("bundle") is False:
+            # A direction mark on a business service: on the dashboard, in no severity (deny-list) bundle.
+            by_name[name]["risk_bundle"] = False
+    for name, spec in rg.get("vendor_receives", {}).items():
+        # A catalog-assigned value on a built-in that has none, because the catalog object merged into it.
+        rec = by_name.get(name)
+        if rec is None or not rec.get("vendor_builtin") or rec.get("risk_details") or not (spec.get("basis") and spec.get("sources")):
+            raise SystemExit(f"risk_groups.json: vendor_receives {name} must be an untagged built-in with basis and sources")
+        if any(p.get("to_port") is not None for p in rec["service_ports"]):
+            raise SystemExit(f"risk_groups.json: vendor_receives {name} has a port range")
+        rec["risk_details"] = {"ransomware": dict(spec["ransomware"])}
+        if spec.get("bundle") is False:
+            rec["risk_bundle"] = False
     for g in rg["groups"]:
+        if "severity" in g:
+            # Severity bundles take every tagged object of that severity that a bundle may hold, built-ins included.
+            g["members"] = sorted(n for n, r in by_name.items() if r["kind"] == "port"
+                                  and ((r.get("risk_details") or {}).get("ransomware") or {}).get("severity") == g["severity"]
+                                  and bundle_eligible(r))
         missing = [m for m in g["members"] if m not in by_name or by_name[m]["kind"] != "port"]
         if missing or g["name"] in by_name:
             raise SystemExit(f"risk_groups.json: {g['name']} bad members {missing} or name taken")
@@ -851,28 +1378,42 @@ def main() -> int:
                 rows.setdefault(json.dumps(p, sort_keys=True), dict(p))
         records.append({
             "id": g["name"], "name": g["name"], "module": "risk-groups", "ship": "module", "kind": "group",
+            # A bundle puts a second name on every flow of its member ports; it only helps when writing rules (curation.json).
+            **({"optional": "bundles"} if cur.get("bundles_optional") else {}),
             "service_ports": sorted(rows.values(), key=lambda x: (x.get("proto"), x.get("port"), x.get("to_port") or 0)),
             "members": list(g["members"]), "description": g["description"],
             "external_data_reference": g["name"] + "@v1", "sources": sorted(g["sources"]), "confidence": "high",
             "range_required": False, "collides_with": [], "research_ids": [g["name"]],
+            "_template_name": "SVC-" + g["name"][len("S-"):],  # the template fallback keeps the SVC- names
         })
     # windows_egress_services objects are API-only: a template containing them is rejected as invalid (lab test, PCE 26.2.20).
-    modules = sorted({r["module"] for r in records if r["ship"] in {"core", "module"} and r["kind"] != "proc-win-egress"} | {r["module"] for r in ip_records if r["ship"] in {"core", "module"}})
+    modules = sorted({r["module"] for r in records if r["ship"] in {"core", "module"} and r["kind"] != "proc-win-egress"
+                      and r["module"] != VENDOR_MODULE} | {r["module"] for r in ip_records if r["ship"] in {"core", "module"}})
     # A fixed key namespace produces stable keys while ensuring cross-type global uniqueness.
-    importable_services = sorted((r for r in records if r["ship"] in {"core", "module"}), key=lambda r: (r["module"], r["name"]))
+    # Templates keep the names they were released with (_template_name, see apply_curation).
+    importable_services = sorted((r for r in records if r["ship"] in {"core", "module"}), key=lambda r: (r["module"], r.get("_template_name", r["name"])))
     importable_ips = sorted((r for r in ip_records if r["ship"] in {"core", "module"}), key=lambda r: (r["module"], r["name"]))
     for i, r in enumerate(importable_services, 1):
-        r["_template_key"] = r["name"]  # stable across versions: Update matches objects by key
+        r["_template_key"] = r.get("_template_name", r["name"])  # stable across versions: Update matches objects by key
     for i, r in enumerate(importable_ips, 1):
         r["_template_key"] = r["name"]
 
     # The catalogs avoid private build-only fields and sort every array/key source deterministically.
     clean_services = []
-    for r in sorted(records, key=lambda r: (r["module"], r["name"])):
+    for r in sorted((r for r in records if not r.get("_template_only")), key=lambda r: (r["module"], r["name"])):
         clean_services.append({k: v for k, v in sorted(r.items()) if not k.startswith("_")})
     clean_ips = [{k: v for k, v in sorted(r.items()) if not k.startswith("_")} for r in sorted(ip_records, key=lambda r: (r["module"], r["name"]))]
     catalog_services = [r for r in clean_services if r["ship"] != "reference"]
     catalog_ips = [r for r in clean_ips if r["ship"] != "reference"]
+    # IP lists the Traffic page would show next to a more meaningful one, or that an enterprise never sees: optional file.
+    ip_by_name = {r["name"]: r for r in catalog_ips}
+    rule_ips = {a["ip_list"] for rs in read_json(ROOT / "research" / "ad_rules.json")["rule_sets"] for ru in rs["rules"]
+                for a in ru["consumers"] + ru["providers"] if "ip_list" in a}
+    for name in cur.get("iplists_optional", {}):
+        r = ip_by_name.get(name)
+        if r is None or r["ship"] not in {"core", "module"} or name in rule_ips:
+            raise SystemExit(f"curation.json: optional IP list {name} is not a shipped static list or a shipped rule uses it")
+        r["optional"] = "niche"
 
     BUILD.mkdir(parents=True, exist_ok=True)
     (BUILD / "templates").mkdir(parents=True, exist_ok=True)
@@ -909,13 +1450,12 @@ def main() -> int:
                         "confidence":r["confidence"],"collides_with":"","source_url":"; ".join(r["sources"])})
 
     templates = []
-    stamp = "2026-11-29T00:00:00Z"
     for module in modules:
         services = []
         for r in importable_services:
-            if r["module"] != module or r["kind"] == "proc-win-egress": continue
-            row = {"key":r["_template_key"], "name":r["name"], "description":r["description"]}
-            row["windows_services" if r["kind"] == "proc-win" else "service_ports"] = r["windows_services"] if r["kind"] == "proc-win" else r["service_ports"]
+            if r["module"] != module or r["kind"] == "proc-win-egress" or r.get("_no_template"): continue
+            row = {"key":r["_template_key"], "name":r.get("_template_name", r["name"]), "description":r.get("_template_description", r["description"])}
+            row["windows_services" if r["kind"] == "proc-win" else "service_ports"] = r["windows_services"] if r["kind"] == "proc-win" else r.get("_template_ports", r["service_ports"])
             services.append(row)
         ips = []
         for r in importable_ips:
@@ -923,9 +1463,10 @@ def main() -> int:
             row = {"key":r["_template_key"], "name":r["name"], "description":r["description"], "ip_ranges":r["ip_ranges"]}
             if r["fqdns"]: row["fqdns"] = r["fqdns"]
             ips.append(row)
-        templates.append({"name":"OPS " + module, "version":1, "os_family":"All", "dependencies":[],
-                          "icon":"OC", "compatible_pce_versions":[], "updated_at":stamp,
+        templates.append({"name":"OPS " + module, "version":None, "os_family":"All", "dependencies":[],
+                          "icon":"OC", "compatible_pce_versions":[], "updated_at":None,
                           "services":services,"rule_sets":[],"labels":[],"label_groups":[],"ip_lists":ips})
+    apply_template_versions(templates, "--bump-templates" in sys.argv[1:])
     template_doc = [{"illumio_security_templates":templates}]
     (BUILD / "templates" / "ops-catalog-segmentation-templates.json").write_text(json.dumps(template_doc, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     notes = ["# 範本安裝說明", "",
@@ -940,21 +1481,60 @@ def main() -> int:
              "7. FQDN IP list 不在範本內，需要時依 `MANUAL-FQDN-IPLISTS.md` 手動建立。",
              "8. PCE 安裝範本時會丟掉 **IP list 的說明欄**（原廠範本也一樣）；辨識靠 `IPL-` 前綴與 External Data Reference（`… - OPS <模組> - Version N`）。",
              "9. **PCE 上 service 超過 500 個時，範本清單的狀態不可信**：UI 只讀前 500 個 service，已裝好的範本可能仍顯示「Install」。以物件數對照為準；誤按 Install 時會跳出「External data reference must be unique.」，不會產生重複物件，按 OK 關掉即可。", "",
-             "## 各範本物件數", "", "| 範本 | Services | IP lists |", "|---|---:|---:|"]
-    notes += [f"| {t['name']} | {len(t['services'])} | {len(t['ip_lists'])} |" for t in templates]
-    notes += [f"| **合計** | **{sum(len(t['services']) for t in templates)}** | **{sum(len(t['ip_lists']) for t in templates)}** |", ""]
-    egress_n = sum(1 for r in records if r["kind"] == "proc-win-egress" and r["ship"] in {"core", "module"})
+             "## 各範本物件數", "", "| 範本 | Version | Services | IP lists |", "|---|---:|---:|---:|"]
+    notes += [f"| {t['name']} | {t['version']} | {len(t['services'])} | {len(t['ip_lists'])} |" for t in templates]
+    notes += [f"| **合計** | | **{sum(len(t['services']) for t in templates)}** | **{sum(len(t['ip_lists']) for t in templates)}** |", ""]
     notes[notes.index("## 各範本物件數")-1:notes.index("## 各範本物件數")-1] = [
-        f"10. **範本不含 Windows 發起端物件**（{egress_n} 個 `PROC-WIN-OUT-*`，windows_egress_services）：範本裡只要有一個，整份檔就被判為無效（LAB 實測），只能用 `apply.py` 建立。",
-        "11. **範本不含 AD 規則模組**（`RS-AD-*` ruleset、`TPL-AD-*` 標籤、`IPL-TPL-AD-UNMANAGED-CLIENTS`）：規則用到發起端物件，而且範本安裝的 ruleset 一律是啟用狀態；只能用 `apply.py` 建立（建立時為停用）。",
-        "12. **範本不帶勒索防護值**（23 個物件的 risk_details）：本範本檔不帶這個欄位（範本能不能承載未實測），Ransomware Protection 儀表板要的值只能用 `apply.py` 寫入，或在 PCE UI 逐一設定 Severity。合集物件（`SVC-GRP-*`）在 `OPS risk-groups` 範本裡，但這個範本還沒有在 GUI 實際匯入過。", ""]
+        "10. **範本不含 AD 規則模組**（`RS-AD-*` ruleset、`TPL-AD-*` 標籤、`IPL-TPL-AD-UNMANAGED-CLIENTS`）：範本安裝的 ruleset 一律是啟用狀態；只能用 workloader 建立（建立時為停用，見 `APPLY-GUIDE.md`）。",
+        f"11. **範本不帶勒索防護值**（{len(rg['ransomware_risk'])} 個物件的 risk_details）：範本安裝程式建立 service 時不送這個欄位，寫在範本裡也會被丟掉（lab test, PCE 26.2.20），所以本範本檔不帶。Ransomware Protection 儀表板要的值只能用 workloader（`svc-import --meta`）寫入，或在 PCE UI 逐一設定 Severity。合集物件（`SVC-GRP-*`）在 `OPS risk-groups` 範本裡，但這個範本還沒有在 GUI 實際匯入過。",
+        "12. **版本**：下表的 Version 是本檔各範本的版本。內容有變的範本會升版，已安裝舊版的 PCE 會在範本清單看到 Update（升版的影響見第 5 點）。", ""]
     # AD rule module (API-only): research/ad_rules.json -> build/catalog_rules.json, rulesets always disabled.
     ad = read_json(ROOT / "research" / "ad_rules.json")
     ad_rules = {"module": ad["module"], "labels": ad["labels"],
                 "ip_lists": [dict(i, module=ad["module"], ship="module") for i in ad["ip_lists"]],
                 "rule_sets": [dict(rs, enabled=False) for rs in ad["rule_sets"]]}
+    # Rule services follow the workloader-path names (a merged object becomes the built-ins that cover it).
+    rule_refs = []
+    for rs in ad_rules["rule_sets"]:
+        rs["rules"] = [dict(ru) for ru in rs["rules"]]
+        for k, ru in enumerate(rs["rules"], 1):
+            for side in ("ingress_services", "egress_services"):
+                if side in ru:
+                    new = list(dict.fromkeys(n for o in ru[side] for n in name_map.get(o, [o])))
+                    if new != ru[side]:
+                        rule_refs.append((f"{rs['name']}#{k}", side, ru[side], new))
+                    ru[side] = new
     (BUILD / "catalog_rules.json").write_text(json.dumps(ad_rules, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     (BUILD / "INSTALL-NOTES.md").write_text("\n".join(notes), encoding="utf-8")
+    wl_services = [r for r in catalog_services if r["ship"] in {"core", "module", "manual"}]
+    wl_ips = [r for r in catalog_ips if r["ship"] in {"core", "module", "manual"}]
+    wl_counts = write_workloader(wl_services, wl_ips, ad_rules)
+    # Why each earlier name is gone: curation (rename, drop, shared port left unnamed), then the S- scheme and merges.
+    vendor_names = {v["name"] for v in vendor_doc["services"]}
+    def final(n):
+        to = name_map.get(n, [n])
+        return ("merged into built-in " if all(t in vendor_names for t in to) else "renamed to ") + ", ".join(to)
+    reasons = {}
+    for old, new in curation_renamed.items():
+        reasons[old] = "port left without an object (several products share it)" if new is None else final(new)
+    for old, why in cur.get("dropped", {}).items():
+        reasons[old] = "dropped: " + why
+    for old in name_map:
+        reasons.setdefault(old, final(old))
+    for kind, old, into, cov, extra in vendor_report:
+        if kind == "extras":
+            reasons[old] = f"{cov} merged into built-in {', '.join(into)}; {extra.strip()} renamed to {', '.join(name_map.get(old, [old]))}"
+    for g in rg["groups"]:
+        reasons["SVC-" + g["name"][len("S-"):]] = "renamed to " + g["name"]
+    # Objects the earlier vendor alignment made; the built-ins carry these ports now.
+    reasons.update({"SVC-METASPLOIT": "replaced by built-in S-METASPLOIT", "SVC-FTP-DATA": "replaced by built-in S-FTP-DATA",
+                    "SVC-LLMNR-TCP": "renamed to S-LLMNR-TCP"})
+    reasons.update(cur.get("iplists_optional", {}))
+    reasons.update(cur.get("optional_reasons", {}))
+    if cur.get("bundles_optional"):
+        reasons.update({g["name"]: cur["bundles_optional"] for g in rg["groups"]})
+    label = sys.argv[sys.argv.index("--release") + 1] if "--release" in sys.argv[1:] else None
+    retired_count, changelog_base = write_release_outputs(workloader_manifest(BUILD / "workloader"), reasons, label)
     # Full plain-text list of everything this catalog ships (API path), grouped by module.
     P = {1: "ICMP", 6: "TCP", 17: "UDP", 58: "ICMPv6"}
     def fmt_row(x):
@@ -965,11 +1545,11 @@ def main() -> int:
         if x.get("process_name") or x.get("service_name"):
             s += " [" + " / ".join(v for v in (x.get("process_name"), x.get("service_name")) if v) + "]"
         return s
-    ship_svc = [r for r in records if r["ship"] in {"core", "module"}]
+    ship_svc = [r for r in records if r["ship"] in {"core", "module"} and not r.get("_template_only")]  # API path
     ship_ip = [r for r in ip_records if r["ship"] in {"core", "module", "manual"}]
-    L = ["OPS PCE 服務目錄：完整清單", f"service {len(ship_svc)} 個、IP list {len(ship_ip)} 個（皆由 apply.py 建立；範本備援不含 PROC-WIN-OUT-* 與 FQDN IP list）",
+    L = ["OPS PCE 服務目錄：完整清單", f"service {len(ship_svc)} 個、IP list {len(ship_ip)} 個（皆由 workloader 匯入 build/workloader/ 的 CSV；範本備援不含 FQDN IP list）",
          "格式：名稱 | port／IP 範圍／FQDN | 說明。[] 內是 Windows 程式名／服務名；any port 表示只比對程式；! 表示排除範圍",
-         "［勒索風險 分類／嚴重度／OS］：Ransomware Protection 儀表板用的值（照 PCE 內建 S-* 物件，只由 apply.py 寫入，範本不帶）",
+         "［勒索風險 分類／嚴重度／OS］：Ransomware Protection 儀表板用的值（照 PCE 內建 S-* 物件，只由 workloader svc-import --meta 寫入，範本不帶）",
          "［合集成員］：risk-groups 模組的合集物件，port 是成員物件的聯集，方便一條規則涵蓋一整類；合集不帶勒索風險值，避免儀表板重複計算", ""]
     for mod in sorted({r["module"] for r in ship_svc} | {r["module"] for r in ship_ip}):
         svcs = sorted((r for r in ship_svc if r["module"] == mod), key=lambda r: r["name"])
@@ -977,7 +1557,7 @@ def main() -> int:
         L += ["=" * 80, f"{mod}（service {len(svcs)}、IP list {len(ips)}）", "=" * 80]
         for r in svcs:
             rows = r.get("service_ports") or r.get("windows_services") or []
-            body = ", ".join(fmt_row(x) for x in rows) if rows else "outbound process: " + ", ".join(x["process_name"] for x in r["windows_egress_services"])
+            body = ", ".join(fmt_row(x) for x in rows)
             extra = ""
             if r.get("risk_details"):
                 rw = r["risk_details"]["ransomware"]
@@ -991,7 +1571,7 @@ def main() -> int:
         L.append("")
     def actor(a):
         return "All Workloads" if a.get("actors") == "ams" else (f"label role={a['label']}" if "label" in a else f"IP list {a['ip_list']}")
-    L += ["=" * 80, f"{ad_rules['module']}（ruleset {len(ad_rules['rule_sets'])}、標籤 {len(ad_rules['labels'])}、IP list {len(ad_rules['ip_lists'])}；只能用 apply.py 建立，建立時停用）", "=" * 80]
+    L += ["=" * 80, f"{ad_rules['module']}（ruleset {len(ad_rules['rule_sets'])}、標籤 {len(ad_rules['labels'])}、IP list {len(ad_rules['ip_lists'])}；只能用 workloader 建立，建立時停用）", "=" * 80]
     L += [f"label {lb['key']}={lb['value']} | 佔位標籤；部署時在規則裡換成既有標籤（每台主機每個維度只能有一個標籤，直接改貼會換掉原本的標籤）" for lb in ad_rules["labels"]]
     L += [f"{i['name']} | {', '.join(x['from_ip'] for x in i['ip_ranges'])} | {i['description']}" for i in ad_rules["ip_lists"]]
     for rs in ad_rules["rule_sets"]:
@@ -1013,13 +1593,37 @@ def main() -> int:
     def owners_of(proto, port):
         return [r for r in singles for p in r["service_ports"] if p.get("proto") == proto and p.get("port") is not None
                 and p["port"] <= port <= p.get("to_port", p["port"]) and p.get("to_port", p["port"]) - p["port"] < RANGE_SPAN]
-    G = ["# 勒索防護值與合集物件", "", "由 `bin/build_catalog.py` 依 `research/risk_groups.json` 產生。", "",
-         "## 勒索防護值（照 PCE 內建 S-* 的值，LAB 26.2.20）", "", "| 目錄物件 | 原廠物件 | 分類 | 嚴重度 | OS |", "|---|---|---|---|---|"]
-    for name, spec in rg["ransomware_risk"].items():
+    G = ["# 勒索防護值與合集物件", "", "由 `bin/build_catalog.py` 依 `research/vendor_services.json`、`research/risk_groups.json` 產生。", "",
+         "## 原廠內建物件的勒索防護值（LAB 26.2.20）", "",
+         "目錄照原樣附上 PCE 的 89 個內建 `S-*`（名稱、說明、port、值都不改，validator `vendor_services` 逐一比對），其中 "
+         + str(sum(1 for v in vendor_doc["services"] if v.get("risk_details"))) + " 個帶原廠的值：", "",
+         "| 內建物件 | port | 分類 | 嚴重度 | OS |", "|---|---|---|---|---|"]
+    for v in vendor_doc["services"]:
+        rw = (v.get("risk_details") or {}).get("ransomware")
+        if rw:
+            G.append(f"| `{v['name']}` | {', '.join(fmt_row(x) for x in v['service_ports'])} | {rw['category']} | {rw['severity']} | {', '.join(rw['os_platforms'])} |")
+    G += ["", "內建物件本身沒有值、由目錄標上去的（`vendor_receives`）：目錄物件併入內建物件時帶過去的值，以及標在內建業務服務上的方向標記：", "",
+          "| 內建物件 | 分類 | 嚴重度 | OS | 依據 |", "|---|---|---|---|---|"]
+    for n, spec in rg.get("vendor_receives", {}).items():
         rw = spec["ransomware"]
-        G.append(f"| `{name}` | {', '.join(spec['vendor'])} | {rw['category']} | {rw['severity']} | {', '.join(rw['os_platforms'])} |")
-    G += ["", "原廠 port 中目錄沒有物件、因此沒有值的：", ""]
-    G += [f"- {g['port']}（{g['vendor']}）" + (f"：{g['note']}" if g.get("note") else "") for g in rg["vendor_gaps"]]
+        G.append(f"| `{n}` | {rw['category']} | {rw['severity']} | {', '.join(rw['os_platforms'])} | {spec['basis']} |")
+    own_tags = rg["ransomware_risk"]
+    G += ["", "## 勒索防護值（目錄自訂，比照最接近的原廠前例）", "",
+          "PCE 只接受分類 admin／legacy、OS windows／linux（lab test, PCE 26.2.20），資料庫與 ESXi 也只能套這兩組值。", "",
+          "| 目錄物件 | 分類 | 嚴重度 | OS | 依據 | 來源 |", "|---|---|---|---|---|---|"]
+    sev_order = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+    for name, spec in sorted(own_tags.items(), key=lambda x: (sev_order[x[1]["ransomware"]["severity"]], x[0])):
+        rw = spec["ransomware"]
+        G.append(f"| `{name}` | {rw['category']} | {rw['severity']} | {', '.join(rw['os_platforms'])} | {spec['basis']} | {'<br>'.join(spec['sources'])} |")
+    G += ["", "### 評估過但不標的", "",
+          "以下服務評估過但不標：VEN 管不到、走雲端中繼而封鎖不到、port 範圍太大，或找不到勒索利用紀錄。", "",
+          "| 目錄物件 | 不標原因 | 利用紀錄 | 來源 |", "|---|---|---|---|"]
+    for name, spec in rg.get("not_tagged", {}).items():
+        if name in rg["ransomware_risk"]:
+            raise SystemExit(f"risk_groups.json: {name} is both tagged and not_tagged")
+        G.append(f"| `{name}` | {spec['reason']} | {spec['evidence']} | {'<br>'.join(spec['sources'])} |")
+    left_out = sorted(n for n in list(rg["ransomware_risk"]) + list(rg.get("vendor_receives", {})) if not bundle_eligible(by_name[n]))
+    G += ["", f"有勒索防護值、但不放進嚴重度合集的（web／DNS、多產品共用 port、大範圍，以及方向標記：正常業務服務，只供儀表板檢視、用 allow 規則限制來源）：{', '.join(f'`{n}`' for n in left_out) or '無'}", ""]
     G += ["", "## 合集物件", ""]
     for r in bundles:
         G += [f"### `{r['name']}`", "", r["description"], "", f"- 成員：{', '.join(r['members'])}",
@@ -1099,8 +1703,22 @@ def main() -> int:
         outcome = "reference (all port rows removed)" if status["reference"] else "trimmed overlapping port rows"
         owner = ", ".join(sorted(status["owners"])) or "see description"
         lines.append(f"| `{original}` | {outcome} | {owner} |")
-    lines += ["", "## Shared-port objects", "", "| Shared object | Member research IDs |", "|---|---|"]
+    lines += ["", "## Shared-port objects", "", "Names before curation; the workloader path renames, folds or leaves out each one (see Curation below).", "",
+              "| Shared object | Member research IDs |", "|---|---|"]
     lines += [f"| `{name}` | {members} |" for name, members in sorted(shared_members)] or ["| None | — |"]
+    cur = read_json(ROOT / "research" / "curation.json")
+    lines += ["", "## Curation (workloader path, research/curation.json)", "",
+              "One meaningful name per flow. Released Segmentation Templates keep the original objects.", "",
+              f"- Optional import file `3b-services-optional.csv`: {sum(1 for r in clean_services if r.get('optional') == 'ranges')} wide-range "
+              f"and {sum(1 for r in clean_services if r.get('optional') == 'niche')} niche or product-internal objects, "
+              f"{sum(1 for r in clean_services if r.get('optional') == 'bundles')} S-GRP-* bundles",
+              f"- Optional import file `2b-iplists-optional.csv`: {sum(1 for r in clean_ips if r.get('optional'))} IP lists "
+              "(a second name on most addresses, or never seen in an enterprise network)",
+              "- Ports with no object (no product dominates them): " + ", ".join(f"{PROTO_NAME.get(a, a)} {b}" for a, b in cur["unnamed"]), "",
+              "### Renamed", "", "| Before | After |", "|---|---|"]
+    lines += [f"| `{a}` | `{b}` |" for a, b in cur["renames"].items()]
+    lines += ["", "### Dropped (not shipped on the workloader path)", "", "| Object | Reason |", "|---|---|"]
+    lines += [f"| `{a}` | {b} |" for a, b in cur.get("dropped", {}).items()]
     proto_alias = {6: "tcp", 17: "udp", 132: "sctp"}
     crowding = ((6,443),(6,80),(6,22),(6,53),(6,445),(6,135),(6,3389),(6,8080),(6,8443),(6,50000),(6,9000),(6,9100),(17,53),(17,161),(17,514),(17,123))
     def covers(record, proto, port):
@@ -1111,6 +1729,8 @@ def main() -> int:
         core_count = sum(covers(r, proto, port) for r in clean_services if r["ship"] == "core")
         all_count = sum(covers(r, proto, port) for r in clean_services)
         lines.append(f"| `{proto_alias.get(proto, proto)}/{port}` | {core_count} | {all_count} |")
+    lines += ["", "## workloader CSV (build/workloader/)", "", "| File | Rows |", "|---|---:|"]
+    lines += [f"| `{name}` | {n} |" for name, n in sorted(wl_counts.items())]
     lines += ["", "## Name lengths", "", f"- Maximum service name length: {max((len(r['name']) for r in clean_services), default=0)}", f"- Maximum IP list name length: {max((len(r['name']) for r in clean_ips), default=0)}", "",
               "## Validation", "", f"- Build-time validator exit: `{validation.returncode}`", "- " + validation_summary.replace("\n", "\n  "), ""]
     (BUILD / "BUILD-REPORT.md").write_text("\n".join(lines), encoding="utf-8")

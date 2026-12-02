@@ -1,0 +1,3 @@
+name,enabled,description,scope
+RS-AD-DOMAIN-SERVICES,false,"AD domain services, port-based. Placeholder labels TPL-AD-DC / TPL-AD-ADMIN; created disabled. Enable this OR RS-AD-DOMAIN-SERVICES-PROCESS, not both. [ops-catalog v1]",
+RS-AD-DOMAIN-SERVICES-PROCESS,false,"AD domain services, narrowed to the DC process that owns each port (Windows VEN). Placeholder labels; created disabled. Enable this OR RS-AD-DOMAIN-SERVICES, not both. [ops-catalog v1]",

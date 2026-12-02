@@ -28,7 +28,8 @@ def validate_data(services, iplists, templates):
     for idx, item in enumerate(services):
         where = f"service[{idx}] {item.get('name', '<unnamed>')}"
         name = item.get("name")
-        if not isinstance(name, str) or not NAME_RE.fullmatch(name):
+        vendor = bool(item.get("vendor_builtin"))  # Illumio's built-ins ship verbatim (check_vendor_services compares them)
+        if not vendor and (not isinstance(name, str) or not NAME_RE.fullmatch(name)):
             fail("name_format", where, "name must use uppercase A-Z, 0-9 and hyphens")
         elif len(name) > 48:
             fail("name_length", where, "name exceeds 48 characters")
@@ -43,7 +44,7 @@ def validate_data(services, iplists, templates):
             fail("template_marker", where, "no field may contain < or > template markers")
         if not isinstance(description, str) or len(description) > 250:
             fail("description_length", where, "description must be at most 255 characters")
-        if not isinstance(description, str) or not description.endswith(" [ops-catalog v1]"):
+        if not vendor and (not isinstance(description, str) or not description.endswith(" [ops-catalog v1]")):
             fail("description_marker", where, "description must end with [ops-catalog v1]")
         want_field = {"port": "service_ports", "group": "service_ports", "proc-win": "windows_services", "proc-win-egress": "windows_egress_services"}.get(item.get("kind"))
         present = [f for f in ("service_ports", "windows_services", "windows_egress_services") if f in item]
@@ -180,14 +181,14 @@ def validate_data(services, iplists, templates):
         if item.get("ship") not in {"core", "module"}:
             continue
         where = f"service[{idx}] {item.get('name', '<unnamed>')}"
-        for target in re.findall(r"also needs ([A-Z0-9, -]+?)(?:;| \[|$)", item.get("description", "")):
+        for target in re.findall(r"also needs ([A-Z0-9., -]+?)(?:;| \[|$)", item.get("description", "")):
             for name in [t.strip() for t in target.split(",") if t.strip()]:
                 if name in range_only:
                     fail("also_needs_range", where, f"'also needs' points at range object {name}")
                 elif name not in importable_names:
                     fail("also_needs_exists", where, f"'also needs' target {name} is not importable")
 
-        m = re.search(r"process-qualified view of ([A-Z0-9, -]+?)(?: \[|;|$)", item.get("description", ""))
+        m = re.search(r"process-qualified view of ([A-Z0-9., -]+?)(?: \[|;|$)", item.get("description", ""))
         for name in ([t.strip() for t in m.group(1).split(",") if t.strip()] if m else []):
             if name not in importable_names:
                 fail("proc_target_exists", where, f"process object refers to missing {name}")
@@ -240,7 +241,7 @@ RISK_CATEGORIES = {"admin", "legacy"}
 RISK_SEVERITIES = {"low", "medium", "high", "critical"}
 RISK_OS = {"windows", "linux"}
 # Never inside a bundle: a deny on these would cut ordinary traffic (web, DNS) or ports shared by several products.
-GROUP_FORBIDDEN = {"SVC-HTTP", "SVC-HTTPS", "SVC-DNS"}
+GROUP_FORBIDDEN = {"S-HTTP", "S-HTTPS", "S-DNS", "S-METASPLOIT"}  # METASPLOIT: TCP 4444 is shared by other products
 
 
 def validate_risk(services):
@@ -259,10 +260,14 @@ def validate_risk(services):
                     or rw.get("severity") not in RISK_SEVERITIES or not isinstance(rw.get("os_platforms"), list)
                     or not rw["os_platforms"] or not set(rw["os_platforms"]) <= RISK_OS):
                 errors.append(("risk_values", where, "risk_details.ransomware needs category admin|legacy, severity low..critical, os_platforms windows/linux"))
+            if not item.get("vendor_builtin") and any(
+                    isinstance(p, dict) and p.get("to_port") is not None for p in item.get("service_ports", [])):
+                # The PCE expands a tagged range into one risk entry per port on every workload of that OS.
+                errors.append(("risk_range", where, "risk_details only on objects of single ports (no port ranges)"))
         if item.get("kind") != "group" or item.get("ship") not in {"core", "module"}:
             continue
-        if not str(item.get("name", "")).startswith("SVC-GRP-"):
-            errors.append(("group_name", where, "bundle names start with SVC-GRP-"))
+        if not str(item.get("name", "")).startswith("S-GRP-"):
+            errors.append(("group_name", where, "bundle names start with S-GRP-"))
         members = item.get("members") if isinstance(item.get("members"), list) else []
         bad = [m for m in members if m not in by_name or by_name[m].get("kind") != "port"]
         if not members or bad:
@@ -277,6 +282,16 @@ def validate_risk(services):
             errors.append(("group_union", where, "service_ports must be exactly the de-duplicated union of the members' ports"))
         if any(isinstance(p, dict) and is_range_row(p) for p in item.get("service_ports", [])):
             errors.append(("group_range", where, "bundles carry no wide ranges (a deny would cut every port in it)"))
+        gname = str(item.get("name", ""))
+        sev = gname[len("S-GRP-RANSOMWARE-"):].lower()  # no str.removeprefix: Python 3.8 support
+        if gname.startswith("S-GRP-RANSOMWARE-") and sev in RISK_SEVERITIES:
+            want = {n for n, s in by_name.items() if s.get("kind") == "port"
+                    and ((s.get("risk_details") or {}).get("ransomware") or {}).get("severity") == sev
+                    and n not in GROUP_FORBIDDEN and s.get("module") != "shared-ports" and s.get("risk_bundle") is not False
+                    and not any(isinstance(p, dict) and is_range_row(p) for p in s.get("service_ports", []))}
+            if set(members) != want:
+                errors.append(("group_severity", where, f"severity bundle must hold exactly the eligible {sev}-tagged objects; "
+                               f"missing {sorted(want - set(members))}, extra {sorted(set(members) - want)}"))
     return errors
 
 
@@ -291,6 +306,7 @@ def validate_rules(rules, services, iplists):
     ship = {"core", "module", "manual"}
     svc = {s["name"]: s for s in services if s.get("ship") in ship}
     ips = {i["name"] for i in iplists if i.get("ship") in ship}
+    optional_ips = {i["name"] for i in iplists if i.get("ship") in ship and i.get("optional")}
     for ip in rules.get("ip_lists", []):
         where = f"rules ip_list {ip.get('name')}"
         if "-TPL-" not in ip.get("name", "") or not ip.get("name", "").startswith("IPL-"):
@@ -330,6 +346,8 @@ def validate_rules(rules, services, iplists):
                         fail("rules_ref_exists", w, f"label {a['label']} not declared")
                     elif "ip_list" in a and a["ip_list"] not in ips:
                         fail("rules_ref_exists", w, f"IP list {a['ip_list']} not importable")
+                    elif "ip_list" in a and a["ip_list"] in optional_ips:
+                        fail("rules_ref_optional", w, f"IP list {a['ip_list']} is in an optional import file; a shipped rule needs it imported")
                     elif not ({"label", "ip_list"} & a.keys()) and a.get("actors") != "ams":
                         fail("rules_ref_exists", w, f"unknown actor {a}")
             if not rule.get("ingress_services"):
@@ -341,6 +359,8 @@ def validate_rules(rules, services, iplists):
                         fail("rules_ref_exists", w, f"service {name} not importable")
                     elif (s.get("kind") == "proc-win-egress") != (side == "egress_services"):
                         fail("rules_egress_kind", w, f"{name} ({s.get('kind')}) cannot be used in {side}")
+                    elif s.get("optional"):
+                        fail("rules_ref_optional", w, f"{name} is in an optional import file; a shipped rule needs it imported")
     return errors
 
 
@@ -371,8 +391,7 @@ GOLDEN_OWNERS = {
     (6, 4567): "galera-replication", (6, 4648): "nomad-serf", (6, 1723): "pptp", (6, 2049): "nfs",
     (6, 111): "rpcbind", (6, 25): "smtp", (17, 123): "ntp", (17, 161): "snmp", (17, 514): "syslog-udp",
     (17, 443): "http3-quic", (17, 67): "dhcpv4", (17, 500): "ike", (17, 4789): "vxlan", (17, 6081): "geneve",
-    (6, 8080): "SVC-TCP-8080-SHARED", (6, 8443): "SVC-TCP-8443-SHARED", (6, 8000): "SVC-TCP-8000-SHARED",
-    (6, 50000): "SVC-TCP-50000-SHARED", (6, 9100): "SVC-TCP-9100-SHARED", (6, 8888): "SVC-TCP-8888-SHARED",
+    (6, 8080): "S-ALT-HTTP", (6, 8443): "S-ALT-HTTPS",
     (17, 1701): "l2tp", (17, 4500): "ipsec-nat-t", (17, 51820): "wireguard", (17, 3343): "cluster-heartbeat",
     (17, 1812): "radius-auth", (47, None): "gre", (50, None): "esp", (1, None): "icmp",
 }
@@ -384,9 +403,29 @@ COVERAGE_EXCLUSIONS = {
 }
 
 
-def check_coverage(services, research_rows, exclusions=COVERAGE_EXCLUSIONS):
-    """Every research port must be covered by some importable port object unless excluded by id."""
-    cov = set()
+def curation_uncovered():
+    """(proto, port) pairs the API path names on purpose with no object (research/curation.json)."""
+    cur = read(ROOT / "research" / "curation.json")
+    out = {tuple(p) for p in cur["unnamed"]}
+    for spec in cur["drop_ports"].values():
+        out |= {tuple(p) for p in spec["ports"]}
+    # Dropped objects ship only in the released templates; their ports are uncovered on purpose.
+    dropped = set(cur.get("dropped", {}))
+    for t in read(BUILD / "templates" / "ops-catalog-segmentation-templates.json")[0]["illumio_security_templates"]:
+        for svc in t["services"]:
+            if svc["name"] in dropped:
+                for row in svc.get("service_ports", []):
+                    if isinstance(row.get("port"), int):
+                        out |= {(row["proto"], q) for q in range(row["port"], row.get("to_port", row["port"]) + 1)}
+    return out
+
+
+def check_coverage(services, research_rows, exclusions=COVERAGE_EXCLUSIONS, uncovered=None):
+    """Every research port must be covered by some importable port object unless excluded by id, or left unnamed on
+    purpose (curation.json)."""
+    if uncovered is None:
+        uncovered = curation_uncovered()
+    cov = set(uncovered)
     for item in services:
         if item.get("kind") != "port" or item.get("ship") not in {"core", "module"}:
             continue
@@ -417,6 +456,54 @@ def research_port_rows():
             if item.get("kind", "port") == "port":
                 rows.append((item["id"], item.get("ports", [])))
     return rows
+def canon_rows(rows):
+    return sorted(json.dumps({k: v for k, v in r.items() if v is not None}, sort_keys=True) for r in rows or [])
+
+
+def check_vendor_services(services, vendor, rg):
+    """Illumio's built-ins ship exactly as research/vendor_services.json has them (name, description, ports, values),
+    once each and in the main import file; a catalog-assigned value sits on a catalog object, or on a built-in listed in
+    risk_groups.json 'vendor_receives' that has no value of its own."""
+    errors = []
+    want = {v["name"]: v for v in vendor.get("services", [])}
+    receives = rg.get("vendor_receives", {})
+    catalog_tags = rg.get("ransomware_risk", {})
+    seen = {}
+    for s in services:
+        n = s.get("name")
+        if s.get("vendor_builtin"):
+            if n not in want:
+                errors.append(("vendor_services", n, "marked as a built-in but not in vendor_services.json")); continue
+            if n in seen:
+                errors.append(("vendor_services", n, "shipped twice")); continue
+            seen[n] = s
+            v = want[n]
+            if s.get("ship") != "core" or s.get("optional"):
+                errors.append(("vendor_services", n, "built-ins ship in the main import file"))
+            if s.get("description") != v["description"]:
+                errors.append(("vendor_services", n, "description differs from the built-in"))
+            if canon_rows(s.get("service_ports")) != canon_rows(v["service_ports"]):
+                errors.append(("vendor_services", n, "ports differ from the built-in"))
+            got = (s.get("risk_details") or {}).get("ransomware")
+            own = (v.get("risk_details") or {}).get("ransomware")
+            if n in receives:
+                if own is not None:
+                    errors.append(("vendor_tag", n, "vendor_receives names a built-in that has its own value"))
+                elif got != receives[n].get("ransomware"):
+                    errors.append(("vendor_tag", n, "value differs from vendor_receives"))
+            elif got != own:
+                errors.append(("vendor_services", n, f"ransomware value {got} differs from the built-in {own}"))
+        elif n in want:
+            errors.append(("vendor_services", n, "a catalog object uses a built-in's name"))
+        elif (s.get("risk_details") or {}).get("ransomware") and s.get("kind") == "port" and n not in catalog_tags:
+            errors.append(("vendor_tag", n, "catalog object carries a value not listed in risk_groups.json ransomware_risk"))
+    for n in sorted(set(want) - set(seen)):
+        errors.append(("vendor_services", n, "built-in is not shipped"))
+    for n in sorted(set(catalog_tags) & set(want)):
+        errors.append(("vendor_tag", n, "ransomware_risk tags a built-in; use vendor_receives"))
+    return errors
+
+
 # Range objects: exact rows and ship.
 GOLDEN_RANGES = {
     "ms-rpc-dynamic-high": ([{"proto": 6, "port": 49152, "to_port": 65535}], "core"),
@@ -424,7 +511,11 @@ GOLDEN_RANGES = {
 }
 
 
-def check_golden(services, owners=GOLDEN_OWNERS, ranges=GOLDEN_RANGES):
+# Ports deliberately left without an object (research/curation.json 'unnamed'): no product dominates them.
+GOLDEN_UNNAMED = {(6, 50000), (6, 9100), (6, 8888)}  # TCP 8000 is the built-in S-SPLUNK-WEB (the vendor object wins)
+
+
+def check_golden(services, owners=GOLDEN_OWNERS, ranges=GOLDEN_RANGES, unnamed=GOLDEN_UNNAMED):
     errors = []
     cover = {}
     for item in services:
@@ -438,6 +529,9 @@ def check_golden(services, owners=GOLDEN_OWNERS, ranges=GOLDEN_RANGES):
                 continue
             for q in range(row["port"], row.get("to_port", row["port"]) + 1):
                 cover.setdefault((row["proto"], q), []).append(item)
+    for key in sorted(unnamed):
+        if cover.get(key):
+            errors.append(("golden_unnamed", f"{key[0]}/{key[1]}", f"expected no object, got {[g.get('name') for g in cover[key]]}"))
     for key, expected in owners.items():
         got = cover.get(key, [])
         if len(got) != 1:
@@ -541,6 +635,13 @@ def self_test() -> int:
     s=[dict(base_service), {"id":"SVC-R","name":"SVC-R","module":"windows-ad","ship":"core","kind":"port","range_required":True,"service_ports":[{"proto":6,"port":1,"to_port":1000}],"description":"r [ops-catalog v1]"}]
     if any(code=="port_ownership" for code,_,_ in validate_data(s,[base_ip],base_template)):
         failed.append(("range_exempt","no port_ownership",["port_ownership"]))
+    # A built-in owns its ports like any object: a catalog object on the same port is an ownership violation.
+    s=[dict(base_service), dict(base_service, id="S-V", name="S-V.X", vendor_builtin=True, description="vendor text",
+                                service_ports=[{"proto":6,"port":22},{"proto":17,"port":22}])]
+    found={code for code,_,_ in validate_data(s,[base_ip],base_template)}
+    if "port_ownership" not in found: failed.append(("vendor_owns_ports","port_ownership",sorted(found)))
+    if found & {"name_format","description_marker"}: failed.append(("vendor_verbatim_exempt","no name/marker error",sorted(found)))
+    cases.append(None); cases.append(None)
     # Golden checker: wrong owner, two owners, broken range.
     gs=[dict(base_service, research_ids=["telnet"])]
     if not check_golden(gs, {(6,22):"ssh"}, {}): failed.append(("golden_wrong_owner","golden_owner",[]))
@@ -553,7 +654,10 @@ def self_test() -> int:
     if not check_coverage([base_service], [("x", [{"proto":"tcp","port":23}])], {}): failed.append(("coverage_missing","coverage",[]))
     if check_coverage([base_service], [("x", [{"proto":"tcp","port":23}])], {"x":"why"}): failed.append(("coverage_excluded","no error",["coverage"]))
     if check_coverage([base_service], [("x", [{"proto":"tcp","port":22}])], {}): failed.append(("coverage_covered","no error",["coverage"]))
-    cases += [None]*8
+    # Curation: a port left unnamed on purpose is not a coverage gap, and must stay without an object.
+    if check_coverage([base_service], [("x", [{"proto":"tcp","port":23}])], {}, {(6, 23)}): failed.append(("coverage_unnamed","no error",["coverage"]))
+    if not check_golden([dict(base_service, research_ids=["ssh"])], {}, {}, {(6, 22)}): failed.append(("golden_unnamed","golden_unnamed",[]))
+    cases += [None]*10
     # AD rule module: each injected defect must raise its code; the clean fixture must raise nothing.
     rs_svc = [dict(base_service), dict(base_service, name="PROC-WIN-OUT-X", kind="proc-win-egress", ship="module")]
     rs_base = {"labels":[{"key":"role","value":"TPL-AD-DC"}],
@@ -577,11 +681,22 @@ def self_test() -> int:
         found = {c for c,_,_ in validate_rules(r, rs_svc, [base_ip])}
         if code not in found: failed.append(("rules:"+code, code, sorted(found)))
         cases.append(None)
+    # A shipped rule may not depend on an object that sits in an optional import file.
+    if "rules_ref_optional" not in {c for c,_,_ in validate_rules(rs_base, [dict(rs_svc[0], optional="ranges"), rs_svc[1]], [base_ip])}:
+        failed.append(("rules:rules_ref_optional","rules_ref_optional",[]))
+    cases.append(None)
+    # Same for an IP list in the optional file.
+    rs_ip = json.loads(json.dumps(rs_base)); rs_ip["rule_sets"][0]["rules"][0]["consumers"].append({"ip_list": "IPL-BASE"})
+    if "rules_ref_optional" not in {c for c,_,_ in validate_rules(rs_ip, rs_svc, [dict(base_ip, optional="niche")])}:
+        failed.append(("rules:rules_ref_optional_iplist","rules_ref_optional",[]))
+    if {c for c,_,_ in validate_rules(rs_ip, rs_svc, [base_ip])}:
+        failed.append(("rules:iplist_clean_fixture","clean",[]))
+    cases.append(None)
     # Risk metadata and bundles: clean fixture passes, each injected defect raises its code.
     rk = {"ransomware": {"category": "admin", "severity": "medium", "os_platforms": ["linux"]}}
     g_base = [dict(base_service, risk_details=rk),
               dict(base_service, id="SVC-T", name="SVC-T", service_ports=[{"proto":6,"port":23}], ship="module", module="devops"),
-              dict(base_service, id="SVC-GRP-X", name="SVC-GRP-X", kind="group", ship="module", module="risk-groups",
+              dict(base_service, id="S-GRP-X", name="S-GRP-X", kind="group", ship="module", module="risk-groups",
                    members=["SVC-BASE", "SVC-T"], service_ports=[{"proto":6,"port":22},{"proto":6,"port":23}])]
     g_base[2].pop("risk_details", None)
     if validate_risk(g_base): failed.append(("risk_clean","no error",[c for c,_,_ in validate_risk(g_base)]))
@@ -593,15 +708,58 @@ def self_test() -> int:
     gcase("risk_values", lambda g: g[0]["risk_details"]["ransomware"].update(severity="urgent"))
     gcase("risk_values", lambda g: g[0]["risk_details"]["ransomware"].update(os_platforms=[]))
     gcase("risk_kind", lambda g: g[2].update(risk_details=rk))
+    gcase("risk_range", lambda g: g[0]["service_ports"].append({"proto":17,"port":40000,"to_port":40010}))
+    # A vendor-valued object may hold the vendor's own small range (S-NETBIOS udp 137-138): no risk_range.
+    gv = json.loads(json.dumps(g_base)); gv[0]["service_ports"].append({"proto":17,"port":137,"to_port":138})
+    gv[0]["vendor_builtin"] = True
+    if any(c == "risk_range" for c,_,_ in validate_risk(gv)):
+        failed.append(("risk_range_vendor_exempt","no risk_range",["risk_range"]))
+    cases.append(None)
+    crit = {"category":"admin","severity":"critical","os_platforms":["windows"]}
+    low = {"category":"legacy","severity":"low","os_platforms":["linux"]}
+    vdoc = {"services":[{"name":"S-RDP","description":"Remote Desktop Protocol","service_ports":[{"proto":6,"port":3389},{"proto":17,"port":3389}],
+                         "risk_details":{"ransomware":crit}},
+                        {"name":"S-IMAP","description":"IMAP","service_ports":[{"proto":6,"port":143}]}]}
+    vrg = {"ransomware_risk":{"S-X":{"ransomware":low}}, "vendor_receives":{"S-IMAP":{"ransomware":low}}}
+    vs = [{"name":"S-RDP","ship":"core","kind":"port","vendor_builtin":True,"description":"Remote Desktop Protocol",
+           "service_ports":[{"proto":17,"port":3389},{"proto":6,"port":3389}],"risk_details":{"ransomware":crit}},
+          {"name":"S-IMAP","ship":"core","kind":"port","vendor_builtin":True,"description":"IMAP",
+           "service_ports":[{"proto":6,"port":143}],"risk_details":{"ransomware":low}},
+          {"name":"S-X","ship":"core","kind":"port","service_ports":[{"proto":6,"port":9}],"risk_details":{"ransomware":low}}]
+    if check_vendor_services(vs, vdoc, vrg): failed.append(("vendor_clean","no error",[m for _,_,m in check_vendor_services(vs, vdoc, vrg)]))
+    def vcase(tag, code, mut):
+        x = json.loads(json.dumps(vs)); mut(x)
+        if not any(c == code for c,_,_ in check_vendor_services(x, vdoc, vrg)): failed.append(("vendor:"+tag, code, []))
+        cases.append(None)
+    vcase("missing_proto", "vendor_services", lambda x: x[0]["service_ports"].pop())
+    vcase("description", "vendor_services", lambda x: x[0].update(description="Remote Desktop"))
+    vcase("severity", "vendor_services", lambda x: x[0]["risk_details"]["ransomware"].update(severity="high"))
+    vcase("not_shipped", "vendor_services", lambda x: x.pop(0))
+    vcase("optional", "vendor_services", lambda x: x[0].update(optional="niche"))
+    vcase("name_taken", "vendor_services", lambda x: x[2].update(name="S-RDP"))
+    vcase("receiver_value", "vendor_tag", lambda x: x[1]["risk_details"]["ransomware"].update(severity="high"))
+    vcase("unlisted_catalog_tag", "vendor_tag", lambda x: x[2].update(name="S-Y"))
+
     gcase("group_name", lambda g: g[2].update(name="SVC-X-BUNDLE"))
     gcase("group_member", lambda g: g[2]["members"].append("SVC-NOPE"))
     gcase("group_union", lambda g: g[2]["service_ports"].append({"proto":6,"port":24}))
     gcase("group_union", lambda g: g[2]["service_ports"].pop())
     gcase("group_union", lambda g: g[2]["service_ports"].append({"proto":6,"port":22}))
-    gcase("group_forbidden", lambda g: (g[1].update(name="SVC-HTTP"), g[2].update(members=["SVC-BASE","SVC-HTTP"])))
+    gcase("group_forbidden", lambda g: (g[1].update(name="S-HTTP"), g[2].update(members=["SVC-BASE","S-HTTP"])))
     def wide(g):
         g[1]["service_ports"] = [{"proto":6,"port":1025,"to_port":5000}]; g[2]["service_ports"] = [{"proto":6,"port":22},{"proto":6,"port":1025,"to_port":5000}]
     gcase("group_range", wide)
+    # Severity bundle: SVC-BASE is tagged medium and SVC-T is untagged, so neither name below may hold both.
+    gcase("group_severity", lambda g: g[2].update(name="S-GRP-RANSOMWARE-MEDIUM"))
+    gcase("group_severity", lambda g: (g[2].update(name="S-GRP-RANSOMWARE-HIGH", members=["SVC-BASE"]),
+                                       g[2].update(service_ports=[{"proto":6,"port":22}])))
+    # A direction-marked object (risk_bundle False) keeps its value but may not sit in a severity bundle.
+    def medium_only(g):
+        g[2].update(name="S-GRP-RANSOMWARE-MEDIUM", members=["SVC-BASE"], service_ports=[{"proto":6,"port":22}])
+    gm = json.loads(json.dumps(g_base)); medium_only(gm)
+    if any(c == "group_severity" for c,_,_ in validate_risk(gm)):
+        failed.append(("group_severity_clean","no error",["group_severity"]))
+    gcase("group_severity", lambda g: (medium_only(g), g[0].update(risk_bundle=False)))
     if failed:
         for item in failed: print(f"FAIL self-test {item[0]}: expected {item[1]}, got {item[2]}",file=sys.stderr)
         print(f"self-test failed: {len(failed)}/{len(cases)} injected defects escaped",file=sys.stderr)
@@ -622,7 +780,9 @@ def main() -> int:
         print(f"ERROR cannot read generated catalog: {exc}", file=sys.stderr)
         return 1
     errors = (validate_data(services, iplists, templates) + check_golden(services) + check_coverage(services, research_port_rows())
-              + validate_rules(rules, services, iplists))
+              + validate_rules(rules, services, iplists)
+              + check_vendor_services(services, read(ROOT / "research" / "vendor_services.json"),
+                                      read(ROOT / "research" / "risk_groups.json")))
     if errors:
         for code, where, message in errors:
             print(f"FAIL [{code}] {where}: {message}", file=sys.stderr)

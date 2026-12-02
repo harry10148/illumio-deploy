@@ -495,5 +495,40 @@
   "source_url": "https://docs.meshcentral.com/install/windows/",
   "confidence": "high",
   "notes": "Port/AliasPort/MpsPort configurable (https://docs.meshcentral.com/meshcentral). Open-source MeshAgent is abused by threat actors as a free RMM backdoor; outbound 4433 or 443 to unknown MeshCentral hosts merits review."
+ },
+ {
+  "id": "vnc-displays",
+  "product": "VNC servers with X display numbers (TigerVNC Xvnc, RealVNC virtual mode)",
+  "function": "Remote desktop listener for X displays :1 to :10",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5901,
+    "to_port": 5910
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "Linux/Unix VNC servers listen on TCP 5900 plus the display number, so displays :1 to :10 use TCP 5901-5910.",
+  "source_url": "https://tigervnc.org/doc/Xvnc.html",
+  "confidence": "high",
+  "notes": "RealVNC vncserver-virtual uses the same rule (https://help.realvnc.com/hc/en-us/articles/360002310457-vncserver-virtual-man-page). Service-mode servers use TCP 5900 only. Proxmox VE noVNC consoles use TCP 5900-5999."
+ },
+ {
+  "id": "netsupport-manager",
+  "product": "NetSupport Manager client",
+  "function": "Remote control client listener",
+  "use": "both",
+  "ports": [
+   {
+    "proto": "tcp",
+    "port": 5405
+   }
+  ],
+  "default_or_convention": "default",
+  "description_en": "The NetSupport Manager client listens on TCP 5405 for connections from Control machines.",
+  "source_url": "https://kb.netsupportsoftware.com/?p=5023",
+  "confidence": "high",
+  "notes": "Widely abused as 'NetSupport RAT'; Microsoft saw Storm-1811 deploy it before Black Basta ransomware."
  }
 ]

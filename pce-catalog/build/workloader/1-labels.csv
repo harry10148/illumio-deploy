@@ -1,0 +1,3 @@
+key,value,ext_dataset,ext_dataset_ref
+role,TPL-AD-DC,ops-catalog,role=TPL-AD-DC
+role,TPL-AD-ADMIN,ops-catalog,role=TPL-AD-ADMIN

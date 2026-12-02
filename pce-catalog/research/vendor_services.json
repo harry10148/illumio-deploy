@@ -1,0 +1,1293 @@
+{
+ "_comment": "Illumio's built-in services (S-*) exactly as a fresh PCE ships them: LAB PCE 26.2.20, records created by the system user (/users/0) on org creation, snapshot 2026-11-29 (active and draft identical). The 21 later copies of some names created by a user on 2025-11-23 are not built-ins and are excluded. The catalog ships these unchanged (name, description, ports, risk values); only external_data is added.",
+ "services": [
+  {
+   "name": "S-ALT-HTTP",
+   "description": "Alternate HTTP",
+   "service_ports": [
+    {
+     "port": 8080,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-ALT-HTTPS",
+   "description": "Alternate HTTPS",
+   "service_ports": [
+    {
+     "port": 8444,
+     "proto": 6
+    },
+    {
+     "port": 8443,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-BGP",
+   "description": "Border Gateway Protocol",
+   "service_ports": [
+    {
+     "port": 179,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-BIND-RNDC",
+   "description": "BIND Remote Network Domain Control",
+   "service_ports": [
+    {
+     "port": 953,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-DHCP-CLIENT",
+   "description": "Dynamic Host Control Protocol/BOOTP Client",
+   "service_ports": [
+    {
+     "port": 68,
+     "proto": 17
+    },
+    {
+     "port": 68,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-DHCP-SERVER",
+   "description": "Dynamic Host Control Protocol/BOOTP Server",
+   "service_ports": [
+    {
+     "port": 67,
+     "proto": 17
+    },
+    {
+     "port": 67,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-DNS",
+   "description": "Domain Name System",
+   "service_ports": [
+    {
+     "port": 53,
+     "proto": 6
+    },
+    {
+     "port": 53,
+     "proto": 17
+    }
+   ]
+  },
+  {
+   "name": "S-DNS-TLS",
+   "description": "DNS over TLS",
+   "service_ports": [
+    {
+     "port": 853,
+     "proto": 6
+    },
+    {
+     "port": 853,
+     "proto": 17
+    }
+   ]
+  },
+  {
+   "name": "S-FTP-CONTROL",
+   "description": "File transfer protocol Control Port",
+   "service_ports": [
+    {
+     "port": 21,
+     "proto": 6
+    }
+   ],
+   "risk_details": {
+    "ransomware": {
+     "category": "legacy",
+     "severity": "medium",
+     "os_platforms": [
+      "windows",
+      "linux"
+     ]
+    }
+   }
+  },
+  {
+   "name": "S-FTP-DATA",
+   "description": "File transfer protocol Data",
+   "service_ports": [
+    {
+     "port": 20,
+     "proto": 6
+    }
+   ],
+   "risk_details": {
+    "ransomware": {
+     "category": "legacy",
+     "severity": "medium",
+     "os_platforms": [
+      "windows",
+      "linux"
+     ]
+    }
+   }
+  },
+  {
+   "name": "S-FTPS",
+   "description": "Secure FTP Server Data",
+   "service_ports": [
+    {
+     "port": 989,
+     "to_port": 990,
+     "proto": 17
+    },
+    {
+     "port": 989,
+     "to_port": 990,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-HIGH-TCP-PORTS",
+   "description": "IANA and RFC 6335 TCP High Port Range 49152-65535 for dynamic ports.",
+   "service_ports": [
+    {
+     "port": 49152,
+     "to_port": 65535,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-HIGH-UDP-PORTS",
+   "description": "IANA and RFC 6335 UDP High Port Range 49152-65535 for dynamic ports.",
+   "service_ports": [
+    {
+     "port": 49152,
+     "to_port": 65535,
+     "proto": 17
+    }
+   ]
+  },
+  {
+   "name": "S-HTTP",
+   "description": "Hyper Text Transfer Protocol",
+   "service_ports": [
+    {
+     "port": 80,
+     "proto": 6
+    }
+   ],
+   "risk_details": {
+    "ransomware": {
+     "category": "legacy",
+     "severity": "medium",
+     "os_platforms": [
+      "windows",
+      "linux"
+     ]
+    }
+   }
+  },
+  {
+   "name": "S-HTTPS",
+   "description": "Secure HTTP",
+   "service_ports": [
+    {
+     "port": 443,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-HTTPS-UDP",
+   "description": "Secure HTTP UDP for QUIC and HTTP/3",
+   "service_ports": [
+    {
+     "port": 443,
+     "proto": 17
+    }
+   ]
+  },
+  {
+   "name": "S-ICMP",
+   "description": "ICMP and ICMP v6",
+   "service_ports": [
+    {
+     "proto": 1
+    },
+    {
+     "proto": 58
+    }
+   ]
+  },
+  {
+   "name": "S-IMAP",
+   "description": "Internet Message Access Protocol",
+   "service_ports": [
+    {
+     "port": 143,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-IMAPS",
+   "description": "Secure IMAP",
+   "service_ports": [
+    {
+     "port": 993,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-IRC",
+   "description": "Internet Relay Chat",
+   "service_ports": [
+    {
+     "port": 6667,
+     "proto": 17
+    },
+    {
+     "port": 6667,
+     "proto": 6
+    },
+    {
+     "port": 194,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-IRCS",
+   "description": "Secure Internet Relay Chat",
+   "service_ports": [
+    {
+     "port": 994,
+     "proto": 17
+    },
+    {
+     "port": 994,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-ISAKMP-IKE",
+   "description": "Internet Security Association and Key Management Protocol",
+   "service_ports": [
+    {
+     "port": 500,
+     "proto": 17
+    },
+    {
+     "port": 500,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-ISCSI",
+   "description": "ISCSI",
+   "service_ports": [
+    {
+     "port": 3260,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-ISCSI-ALT",
+   "description": "ISCSI Alternate port",
+   "service_ports": [
+    {
+     "port": 860,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-KERBEROS-AUTH",
+   "description": "Kerberos Authentication Protocol",
+   "service_ports": [
+    {
+     "port": 88,
+     "proto": 17
+    },
+    {
+     "port": 88,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-KERBEROS-CDC",
+   "description": "Kerberos Certificate Distribution Center",
+   "service_ports": [
+    {
+     "port": 223,
+     "proto": 17
+    },
+    {
+     "port": 223,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-KERBEROS-V4",
+   "description": "Kerberos Version 4",
+   "service_ports": [
+    {
+     "port": 750,
+     "proto": 17
+    },
+    {
+     "port": 750,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-KERBEROS-V5",
+   "description": "Kerberos Version 5",
+   "service_ports": [
+    {
+     "port": 464,
+     "proto": 17
+    },
+    {
+     "port": 464,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-KLOGIN",
+   "description": "Kerberos Login",
+   "service_ports": [
+    {
+     "port": 543,
+     "proto": 6
+    },
+    {
+     "port": 543,
+     "proto": 17
+    }
+   ]
+  },
+  {
+   "name": "S-KMS",
+   "description": "Default Port for MS Key Management Services",
+   "service_ports": [
+    {
+     "port": 1688,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-LDAP",
+   "description": "Lightweight Directory Access Protocol",
+   "service_ports": [
+    {
+     "port": 389,
+     "proto": 6
+    },
+    {
+     "port": 389,
+     "proto": 17
+    }
+   ]
+  },
+  {
+   "name": "S-LDAPS",
+   "description": "Secure LDAP",
+   "service_ports": [
+    {
+     "port": 636,
+     "proto": 17
+    },
+    {
+     "port": 636,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-LLMNR",
+   "description": "Link Local Multicast Name Resolution",
+   "service_ports": [
+    {
+     "port": 5355,
+     "proto": 17
+    }
+   ],
+   "risk_details": {
+    "ransomware": {
+     "category": "legacy",
+     "severity": "medium",
+     "os_platforms": [
+      "windows"
+     ]
+    }
+   }
+  },
+  {
+   "name": "S-LPD-LPR",
+   "description": "Line Printer Daemon-Line Printer Remote",
+   "service_ports": [
+    {
+     "port": 515,
+     "proto": 17
+    },
+    {
+     "port": 515,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-MDNS",
+   "description": "Multicast DNS",
+   "service_ports": [
+    {
+     "port": 5353,
+     "proto": 17
+    }
+   ],
+   "risk_details": {
+    "ransomware": {
+     "category": "legacy",
+     "severity": "medium",
+     "os_platforms": [
+      "windows",
+      "linux"
+     ]
+    }
+   }
+  },
+  {
+   "name": "S-METASPLOIT",
+   "description": "Default listener for metasploit",
+   "service_ports": [
+    {
+     "port": 4444,
+     "proto": 17
+    },
+    {
+     "port": 4444,
+     "proto": 6
+    }
+   ],
+   "risk_details": {
+    "ransomware": {
+     "category": "legacy",
+     "severity": "low",
+     "os_platforms": [
+      "windows",
+      "linux"
+     ]
+    }
+   }
+  },
+  {
+   "name": "S-MONGODB",
+   "description": "Mongo DB",
+   "service_ports": [
+    {
+     "port": 27017,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-MONGODB-CLUSTER",
+   "description": "MongoDB Clustering Ports",
+   "service_ports": [
+    {
+     "port": 27018,
+     "to_port": 27019,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-MS-.NET-TCP-PORT-SHARING",
+   "description": "Microsoft Net.TCP Port Sharing Service. This capability allows HTTP applications to coexist on the same physical machine in separate, isolated processes.",
+   "service_ports": [
+    {
+     "port": 808,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-MS-AD-WEB-SERVICES",
+   "description": "Active Directory Management Gateway Service",
+   "service_ports": [
+    {
+     "port": 9389,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-MS-CLUSTER",
+   "description": "Microsoft Fail-over Clustering - cluster communication",
+   "service_ports": [
+    {
+     "port": 3343,
+     "proto": 17
+    },
+    {
+     "port": 3343,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-MS-GLOBAL-CATALOG",
+   "description": "Microsoft Global Catalog",
+   "service_ports": [
+    {
+     "port": 3268,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-MS-GLOBAL-CATALOG-SECURE",
+   "description": "Microsoft Global Catalog Secure",
+   "service_ports": [
+    {
+     "port": 3269,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-MS-SQL",
+   "description": "A set of ports that allows SQL communication between SQL hosts or client access. Use in conjunction with the MS FoC service to enable SQL fail-over cluster communication.",
+   "service_ports": [
+    {
+     "port": 1433,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-MS-SQL-BROKER",
+   "description": "There is no default port for SQL Server Service Broker, but this is the conventional configuration used in Microsoft's online examples.",
+   "service_ports": [
+    {
+     "port": 4022,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-MS-SQL-BROWSER",
+   "description": "A set of ports that allows SQL communication between SQL hosts or client access. Use in conjunction with the MS FoC service to enable SQL fail-over cluster communication.",
+   "service_ports": [
+    {
+     "port": 1434,
+     "proto": 17
+    }
+   ]
+  },
+  {
+   "name": "S-MS-WSUS",
+   "description": "Windows Server Update Service (WSUS) for patching.",
+   "service_ports": [
+    {
+     "port": 8530,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-MS-WSUS-SECURE",
+   "description": "Secure Windows Server Update Service (WSUS) for patching",
+   "service_ports": [
+    {
+     "port": 8531,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-MYSQL",
+   "description": "An open-source relational database management system (RDBMS)",
+   "service_ports": [
+    {
+     "port": 3306,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-MYSQL-CLUSTER",
+   "description": "An open-source relational database management system (RDBMS)",
+   "service_ports": [
+    {
+     "port": 1186,
+     "proto": 17
+    },
+    {
+     "port": 1186,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-NAT-T",
+   "description": "Network Address Translation - Traversal",
+   "service_ports": [
+    {
+     "port": 4500,
+     "proto": 17
+    }
+   ]
+  },
+  {
+   "name": "S-NETBIOS",
+   "description": "NetBIOS protocol TCP, covers the Name, Datagram and Session Services.",
+   "service_ports": [
+    {
+     "port": 137,
+     "to_port": 138,
+     "proto": 17
+    },
+    {
+     "port": 137,
+     "proto": 6
+    },
+    {
+     "port": 139,
+     "proto": 6
+    }
+   ],
+   "risk_details": {
+    "ransomware": {
+     "category": "legacy",
+     "severity": "high",
+     "os_platforms": [
+      "windows"
+     ]
+    }
+   }
+  },
+  {
+   "name": "S-NFS",
+   "description": "Network File System",
+   "service_ports": [
+    {
+     "port": 2049,
+     "proto": 17
+    },
+    {
+     "port": 2049,
+     "proto": 6
+    }
+   ],
+   "risk_details": {
+    "ransomware": {
+     "category": "admin",
+     "severity": "medium",
+     "os_platforms": [
+      "linux"
+     ]
+    }
+   }
+  },
+  {
+   "name": "S-NTP",
+   "description": "Network Time Protocol",
+   "service_ports": [
+    {
+     "port": 123,
+     "proto": 6
+    },
+    {
+     "port": 123,
+     "proto": 17
+    }
+   ]
+  },
+  {
+   "name": "S-ORACLE-SQL",
+   "description": "Default listener for metasploit",
+   "service_ports": [
+    {
+     "port": 1521,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-POPV3",
+   "description": "Post Office Protocol v3",
+   "service_ports": [
+    {
+     "port": 110,
+     "proto": 6
+    }
+   ],
+   "risk_details": {
+    "ransomware": {
+     "category": "legacy",
+     "severity": "low",
+     "os_platforms": [
+      "linux",
+      "windows"
+     ]
+    }
+   }
+  },
+  {
+   "name": "S-POPV3S",
+   "description": "Secure POPv3",
+   "service_ports": [
+    {
+     "port": 995,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-POSTGRESQL",
+   "description": "Open-source Object-Relational DBMS supporting almost all SQL constructs",
+   "service_ports": [
+    {
+     "port": 5432,
+     "proto": 17
+    },
+    {
+     "port": 5432,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-PPTP",
+   "description": "Point-to-Point Tunneling Protocol",
+   "service_ports": [
+    {
+     "port": 1723,
+     "proto": 17
+    },
+    {
+     "port": 1723,
+     "proto": 6
+    }
+   ],
+   "risk_details": {
+    "ransomware": {
+     "category": "legacy",
+     "severity": "low",
+     "os_platforms": [
+      "linux",
+      "windows"
+     ]
+    }
+   }
+  },
+  {
+   "name": "S-PTP-EVENTS",
+   "description": "Precision Time Protocol Events",
+   "service_ports": [
+    {
+     "port": 319,
+     "proto": 17
+    },
+    {
+     "port": 319,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-PTP-GENERAL",
+   "description": "Precision Time Protocol General",
+   "service_ports": [
+    {
+     "port": 320,
+     "proto": 17
+    },
+    {
+     "port": 320,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-PXE",
+   "description": "Preboot Execution Environment",
+   "service_ports": [
+    {
+     "port": 4011,
+     "proto": 6
+    },
+    {
+     "port": 4011,
+     "proto": 17
+    }
+   ]
+  },
+  {
+   "name": "S-RDP",
+   "description": "Remote Desktop Protocol",
+   "service_ports": [
+    {
+     "port": 3389,
+     "proto": 17
+    },
+    {
+     "port": 3389,
+     "proto": 6
+    }
+   ],
+   "risk_details": {
+    "ransomware": {
+     "category": "admin",
+     "severity": "critical",
+     "os_platforms": [
+      "windows"
+     ]
+    }
+   }
+  },
+  {
+   "name": "S-RIP",
+   "description": "Routing Information Protocol",
+   "service_ports": [
+    {
+     "port": 520,
+     "proto": 17
+    }
+   ]
+  },
+  {
+   "name": "S-RLOGIN",
+   "description": "Remote Login",
+   "service_ports": [
+    {
+     "port": 513,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-RPC",
+   "description": "Resolves Remote Procedure Call (RPC) interfaces identifiers to transport endpoints.",
+   "service_ports": [
+    {
+     "port": 135,
+     "proto": 6
+    }
+   ],
+   "risk_details": {
+    "ransomware": {
+     "category": "admin",
+     "severity": "critical",
+     "os_platforms": [
+      "windows",
+      "linux"
+     ]
+    }
+   }
+  },
+  {
+   "name": "S-RTSP",
+   "description": "Real-Time Streaming Protocol",
+   "service_ports": [
+    {
+     "port": 554,
+     "proto": 17
+    },
+    {
+     "port": 554,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-SFTP",
+   "description": "Simple File Transfer Protocol",
+   "service_ports": [
+    {
+     "port": 115,
+     "proto": 6
+    },
+    {
+     "port": 115,
+     "proto": 17
+    }
+   ]
+  },
+  {
+   "name": "S-SMB",
+   "description": "Server Message Block (SMB).",
+   "service_ports": [
+    {
+     "port": 445,
+     "proto": 6
+    },
+    {
+     "port": 445,
+     "proto": 17
+    }
+   ],
+   "risk_details": {
+    "ransomware": {
+     "category": "admin",
+     "severity": "critical",
+     "os_platforms": [
+      "windows",
+      "linux"
+     ]
+    }
+   }
+  },
+  {
+   "name": "S-SMTP",
+   "description": "Simple Mail Transfer Protocol",
+   "service_ports": [
+    {
+     "port": 25,
+     "proto": 6
+    },
+    {
+     "port": 25,
+     "proto": 17
+    }
+   ]
+  },
+  {
+   "name": "S-SMTP-TLS",
+   "description": "Simple Mail Transfer Protocol over TLS",
+   "service_ports": [
+    {
+     "port": 587,
+     "proto": 6
+    },
+    {
+     "port": 587,
+     "proto": 17
+    }
+   ]
+  },
+  {
+   "name": "S-SMTPS",
+   "description": "Secure SMTP",
+   "service_ports": [
+    {
+     "port": 465,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-SNMP-POLL",
+   "description": "Simple Network Management Protocol",
+   "service_ports": [
+    {
+     "port": 161,
+     "proto": 17
+    },
+    {
+     "port": 161,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-SNMP-TRAP",
+   "description": "Simple Network Management Protocol Trap",
+   "service_ports": [
+    {
+     "port": 162,
+     "proto": 17
+    }
+   ]
+  },
+  {
+   "name": "S-SPLUNK-DATA",
+   "description": "Splunk Indexer inbound data port from forwarders",
+   "service_ports": [
+    {
+     "port": 9997,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-SPLUNK-DATA-SECURE",
+   "description": "Secure Splunk Indexer inbound data port from forwarders",
+   "service_ports": [
+    {
+     "port": 9998,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-SPLUNK-MGMT",
+   "description": "Splunk Management/Rest API.",
+   "service_ports": [
+    {
+     "port": 8089,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-SPLUNK-WEB",
+   "description": "Splunk Web Access",
+   "service_ports": [
+    {
+     "port": 8000,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-SSDP",
+   "description": "Simple Service Discovery Protocol",
+   "service_ports": [
+    {
+     "port": 1900,
+     "proto": 17
+    }
+   ],
+   "risk_details": {
+    "ransomware": {
+     "category": "legacy",
+     "severity": "medium",
+     "os_platforms": [
+      "windows"
+     ]
+    }
+   }
+  },
+  {
+   "name": "S-SSH",
+   "description": "Secure Shell",
+   "service_ports": [
+    {
+     "port": 22,
+     "proto": 17
+    },
+    {
+     "port": 22,
+     "proto": 6
+    }
+   ],
+   "risk_details": {
+    "ransomware": {
+     "category": "admin",
+     "severity": "medium",
+     "os_platforms": [
+      "linux"
+     ]
+    }
+   }
+  },
+  {
+   "name": "S-SUNRPC",
+   "description": "Remote Procedure Call",
+   "service_ports": [
+    {
+     "port": 111,
+     "proto": 17
+    },
+    {
+     "port": 111,
+     "proto": 6
+    }
+   ],
+   "risk_details": {
+    "ransomware": {
+     "category": "legacy",
+     "severity": "low",
+     "os_platforms": [
+      "linux"
+     ]
+    }
+   }
+  },
+  {
+   "name": "S-SYSLOG",
+   "description": "System Logging",
+   "service_ports": [
+    {
+     "port": 514,
+     "proto": 17
+    },
+    {
+     "port": 514,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-TEAMVIEWER",
+   "description": "TeamViewer",
+   "service_ports": [
+    {
+     "port": 5938,
+     "proto": 17
+    },
+    {
+     "port": 5938,
+     "proto": 6
+    }
+   ],
+   "risk_details": {
+    "ransomware": {
+     "category": "admin",
+     "severity": "high",
+     "os_platforms": [
+      "linux",
+      "windows"
+     ]
+    }
+   }
+  },
+  {
+   "name": "S-TELNET",
+   "description": "Telnet",
+   "service_ports": [
+    {
+     "port": 23,
+     "proto": 17
+    },
+    {
+     "port": 23,
+     "proto": 6
+    }
+   ],
+   "risk_details": {
+    "ransomware": {
+     "category": "admin",
+     "severity": "medium",
+     "os_platforms": [
+      "linux",
+      "windows"
+     ]
+    }
+   }
+  },
+  {
+   "name": "S-TFTP",
+   "description": "Trivial File Transfer Protocol",
+   "service_ports": [
+    {
+     "port": 69,
+     "proto": 17
+    },
+    {
+     "port": 69,
+     "proto": 6
+    }
+   ]
+  },
+  {
+   "name": "S-VNC",
+   "description": "Virtual Network Computing",
+   "service_ports": [
+    {
+     "port": 5900,
+     "proto": 17
+    },
+    {
+     "port": 5900,
+     "proto": 6
+    }
+   ],
+   "risk_details": {
+    "ransomware": {
+     "category": "admin",
+     "severity": "high",
+     "os_platforms": [
+      "linux",
+      "windows"
+     ]
+    }
+   }
+  },
+  {
+   "name": "S-WINRM",
+   "description": "Windows Remote Management (WinRM) service implements the WS-Management protocol for remote management.",
+   "service_ports": [
+    {
+     "port": 5985,
+     "proto": 6
+    }
+   ],
+   "risk_details": {
+    "ransomware": {
+     "category": "admin",
+     "severity": "critical",
+     "os_platforms": [
+      "windows"
+     ]
+    }
+   }
+  },
+  {
+   "name": "S-WINRM-SECURE",
+   "description": "Windows Remote Management (WinRM) service implements the WS-Management protocol for remote management.",
+   "service_ports": [
+    {
+     "port": 5986,
+     "proto": 6
+    }
+   ],
+   "risk_details": {
+    "ransomware": {
+     "category": "admin",
+     "severity": "critical",
+     "os_platforms": [
+      "windows"
+     ]
+    }
+   }
+  },
+  {
+   "name": "S-WSD",
+   "description": "Web Services for Devices",
+   "service_ports": [
+    {
+     "port": 3702,
+     "proto": 17
+    },
+    {
+     "port": 3702,
+     "proto": 6
+    }
+   ],
+   "risk_details": {
+    "ransomware": {
+     "category": "legacy",
+     "severity": "medium",
+     "os_platforms": [
+      "windows"
+     ]
+    }
+   }
+  }
+ ]
+}

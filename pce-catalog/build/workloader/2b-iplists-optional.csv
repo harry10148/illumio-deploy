@@ -1,0 +1,9 @@
+name,description,include,exclude,fqdns,external_data_set,external_data_ref
+IPL-ANY-IPV4,All IPv4 addresses only. [ops-catalog v1],0.0.0.0/0,,,ops-catalog,IPL-ANY-IPV4
+IPL-BOGONS-IPV4,"Team Cymru aggregated IPv4 bogons (static: IANA reserved, no unallocated space since IPv4 exhaustion). [ops-catalog v1]",0.0.0.0/8;10.0.0.0/8;100.64.0.0/10;127.0.0.0/8;169.254.0.0/16;172.16.0.0/12;192.0.0.0/24;192.0.2.0/24;192.168.0.0/16;198.18.0.0/15;198.51.100.0/24;203.0.113.0/24;224.0.0.0/3,,,ops-catalog,IPL-BOGONS-IPV4
+IPL-BOGONS-IPV6-STATIC,IPv6 space outside global unicast 2000::/3 (minus NAT64 64:ff9b::/96) plus documentation/benchmarking blocks inside 2000::/3. [ops-catalog v1],::/3;4000::/2;8000::/1;2001:2::/48;2001:10::/28;2001:db8::/32;3fff::/20,64:ff9b::/96,,ops-catalog,IPL-BOGONS-IPV6-STATIC
+IPL-DOCUMENTATION-BENCHMARK,Documentation and benchmarking ranges. [ops-catalog v1],192.0.2.0/24;198.51.100.0/24;203.0.113.0/24;198.18.0.0/15;2001:db8::/32;3fff::/20;2001:2::/48,,,ops-catalog,IPL-DOCUMENTATION-BENCHMARK
+IPL-IPV6-TRANSITION-TUNNELS,IPv6 transition/tunnel prefixes. [ops-catalog v1],2001::/32;2002::/16;192.88.99.0/24,,,ops-catalog,IPL-IPV6-TRANSITION-TUNNELS
+IPL-MULTICAST-ALL-NODES-ROUTERS,All-nodes and all-routers multicast. [ops-catalog v1],224.0.0.1;224.0.0.2;ff02::1;ff02::2,,,ops-catalog,IPL-MULTICAST-ALL-NODES-ROUTERS
+IPL-MULTICAST-LINK-LOCAL-SCOPE,Link-local-scope multicast: 224.0.0.0/24 and ff02::/16. [ops-catalog v1],224.0.0.0/24;ff02::/16,,,ops-catalog,IPL-MULTICAST-LINK-LOCAL-SCOPE
+IPL-RFC1918-PRIVATE,"RFC 1918 private IPv4 address space (10/8, 172.16/12, 192.168/16). [ops-catalog v1]",10.0.0.0/8;172.16.0.0/12;192.168.0.0/16,,,ops-catalog,IPL-RFC1918-PRIVATE

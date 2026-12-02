@@ -1,0 +1,3550 @@
+{
+ "note": "Workloader CSVs deployed to LAB policy v806 (clean reinstall, 2026-12-01); SVC-/PROC-WIN- naming.",
+ "objects": {
+  "IPL-ANY-IPV4": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "7be19f255bceae88",
+   "type": "iplist"
+  },
+  "IPL-BOGONS-IPV4": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "d2d3370fe21d43bf",
+   "type": "iplist"
+  },
+  "IPL-BOGONS-IPV6-STATIC": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "4e4fd9b1cca239a3",
+   "type": "iplist"
+  },
+  "IPL-CLOUD-INSTANCE-METADATA": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "401139a604d431ac",
+   "type": "iplist"
+  },
+  "IPL-CLOUD-PLATFORM-SERVICES": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e661b1890b8a66fe",
+   "type": "iplist"
+  },
+  "IPL-CORPORATE-PUBLIC-EGRESS": {
+   "file": "initial",
+   "ransomware": null,
+   "sha256": "46f2421df79c6222",
+   "type": "iplist"
+  },
+  "IPL-DOCUMENTATION-BENCHMARK": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "913584fddf8b17b5",
+   "type": "iplist"
+  },
+  "IPL-EGRESS-PROXIES": {
+   "file": "initial",
+   "ransomware": null,
+   "sha256": "ea707ac71137e994",
+   "type": "iplist"
+  },
+  "IPL-EPEL-MIRRORS": {
+   "file": "initial",
+   "ransomware": null,
+   "sha256": "eb9016ea17870358",
+   "type": "iplist"
+  },
+  "IPL-FQDN-CONTAINER-REGISTRIES": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "425bf68e9e50a1d9",
+   "type": "iplist"
+  },
+  "IPL-FQDN-UBUNTU-ARCHIVE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "7e91f0301ef9ab29",
+   "type": "iplist"
+  },
+  "IPL-FQDN-WINDOWS-UPDATE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "a1084d5c8c60a70f",
+   "type": "iplist"
+  },
+  "IPL-INTERNAL-DNS-SERVERS": {
+   "file": "initial",
+   "ransomware": null,
+   "sha256": "e574acd3e5662580",
+   "type": "iplist"
+  },
+  "IPL-INTERNAL-NETWORKS": {
+   "file": "initial",
+   "ransomware": null,
+   "sha256": "b12e85ac600ce938",
+   "type": "iplist"
+  },
+  "IPL-INTERNAL-NTP-SERVERS": {
+   "file": "initial",
+   "ransomware": null,
+   "sha256": "ce846043d0bbe66e",
+   "type": "iplist"
+  },
+  "IPL-INTERNAL-UPDATE-SERVERS": {
+   "file": "initial",
+   "ransomware": null,
+   "sha256": "5221ebd97dd9a005",
+   "type": "iplist"
+  },
+  "IPL-IPV6-TRANSITION-TUNNELS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "4e4f7cc87344a665",
+   "type": "iplist"
+  },
+  "IPL-LINK-LOCAL": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "cc0ca431154e7b5b",
+   "type": "iplist"
+  },
+  "IPL-LOOPBACK": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c65f1ff6a3afb821",
+   "type": "iplist"
+  },
+  "IPL-MANAGEMENT-JUMP-HOSTS": {
+   "file": "initial",
+   "ransomware": null,
+   "sha256": "474045da0d401c2c",
+   "type": "iplist"
+  },
+  "IPL-MULTICAST-ALL": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "75b8e18fd901aa47",
+   "type": "iplist"
+  },
+  "IPL-MULTICAST-ALL-NODES-ROUTERS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "781976a7dc794154",
+   "type": "iplist"
+  },
+  "IPL-MULTICAST-LINK-LOCAL-SCOPE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "5d5a932d9c54476a",
+   "type": "iplist"
+  },
+  "IPL-MULTICAST-LLMNR": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "adaf2f4bed9e5906",
+   "type": "iplist"
+  },
+  "IPL-MULTICAST-MDNS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "45874239c23d0e94",
+   "type": "iplist"
+  },
+  "IPL-MULTICAST-ROUTING-PROTOCOLS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "4732fe0bfb77c9c8",
+   "type": "iplist"
+  },
+  "IPL-MULTICAST-SSDP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "7fc6928c9e1ed8a9",
+   "type": "iplist"
+  },
+  "IPL-PRIVATE-NONPUBLIC": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "49ccf58caa2aac81",
+   "type": "iplist"
+  },
+  "IPL-PUBLIC-DNS-RESOLVERS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "4bf5c2fcc74a57a6",
+   "type": "iplist"
+  },
+  "IPL-PUBLIC-INTERNET": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "83349f02bb1e6ec5",
+   "type": "iplist"
+  },
+  "IPL-RFC1918-PRIVATE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "25a2c6a4bed2872e",
+   "type": "iplist"
+  },
+  "IPL-SITE-DIRECTED-BROADCASTS": {
+   "file": "initial",
+   "ransomware": null,
+   "sha256": "8a0e731ccc57d080",
+   "type": "iplist"
+  },
+  "IPL-TPL-AD-UNMANAGED-CLIENTS": {
+   "file": "initial",
+   "ransomware": null,
+   "sha256": "da76f92b404a4e0c",
+   "type": "iplist"
+  },
+  "IPL-VPN-CLIENT-POOLS": {
+   "file": "initial",
+   "ransomware": null,
+   "sha256": "4fb2e86e798f3c79",
+   "type": "iplist"
+  },
+  "PROC-WIN-AD-KDC-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "b2a6657876c84281"
+  },
+  "PROC-WIN-AD-LDAP-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "d26cb6bbf3db0d60"
+  },
+  "PROC-WIN-AD-RPC-LSASS-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "30a5157a1049684f"
+  },
+  "PROC-WIN-AD-W32TIME-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "a411f41f65c6bbc8"
+  },
+  "PROC-WIN-ADCS-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e071eb76a385518c"
+  },
+  "PROC-WIN-ADWS-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "729b3184993a8bd3"
+  },
+  "PROC-WIN-ASPNET-STATE-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "6c0b0243f08d175c"
+  },
+  "PROC-WIN-CLUSTER-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "23393ff76446a5b4"
+  },
+  "PROC-WIN-DFS-NAMESPACE-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "28c074a8fcdb0370"
+  },
+  "PROC-WIN-DFSR-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "6be2560aade01db8"
+  },
+  "PROC-WIN-DHCP-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "8bca555f961c7454"
+  },
+  "PROC-WIN-DNS-SERVER-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "70261e8f3f4e794b"
+  },
+  "PROC-WIN-EXCHANGE-POP-IMAP-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "72582218166b0dbd"
+  },
+  "PROC-WIN-EXCHANGE-TRANSPORT-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e7841477286a9938"
+  },
+  "PROC-WIN-HTTPSYS-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "2e9eac371f555c2b"
+  },
+  "PROC-WIN-HYPERV-LIVE-MIGRATION-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "1b094fb9e95de416"
+  },
+  "PROC-WIN-IIS-FTP-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "297f0904ddb69a6b"
+  },
+  "PROC-WIN-MECM-REMOTE-CONTROL-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "9bfc96a47330892a"
+  },
+  "PROC-WIN-MSDTC-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "b046df683a3ee023"
+  },
+  "PROC-WIN-MSMQ-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "fdbce30c9842aa79"
+  },
+  "PROC-WIN-MSSQL-DEFAULT-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "bfe51c39d428de9f"
+  },
+  "PROC-WIN-MSSQL-ENDPOINTS-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "f51746125232748f"
+  },
+  "PROC-WIN-MSSQL-NAMED-INSTANCE-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "f69d87914b9e086f"
+  },
+  "PROC-WIN-NETBIOS-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "8b298f4f2fd79169"
+  },
+  "PROC-WIN-NPS-RADIUS-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "2dbdecef347345d1"
+  },
+  "PROC-WIN-OPENSSH-SERVER-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "ddcd4b858a08835a"
+  },
+  "PROC-WIN-PRINT-SPOOLER-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "9ab4a969fc142c78"
+  },
+  "PROC-WIN-RD-GATEWAY-UDP-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "7cbf8ed776f96b57"
+  },
+  "PROC-WIN-RDS-BROKER-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c5012893c2a845ef"
+  },
+  "PROC-WIN-RDS-LICENSING-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e86b0b928e66ce95"
+  },
+  "PROC-WIN-RDS-RDP-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c2e284172e9ca8c8"
+  },
+  "PROC-WIN-RPC-EPM-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "ee6b39b4647cf27e"
+  },
+  "PROC-WIN-SCOM-MGMT-SERVER-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "dc9af180ebdef188"
+  },
+  "PROC-WIN-SMB-SERVER-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "dab05b66f83154e1"
+  },
+  "PROC-WIN-SNMP-AGENT-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "9ec8a383f80f81c5"
+  },
+  "PROC-WIN-SNMP-TRAP-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c002c6252cd167dc"
+  },
+  "PROC-WIN-SQL-BROWSER-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "3f071a3c7134059a"
+  },
+  "PROC-WIN-SSAS-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "3df90dd143c716df"
+  },
+  "PROC-WIN-VEEAM-BACKUP-SERVER-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "366c64a3a41d6308"
+  },
+  "PROC-WIN-VEEAM-DATAMOVER-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "454d655efe4d420b"
+  },
+  "PROC-WIN-VEEAM-INSTALLER-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "05a520679fc2a267"
+  },
+  "PROC-WIN-WDS-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "08fb4cc5cb463278"
+  },
+  "PROC-WIN-WINRM-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "69fd579f966c2149"
+  },
+  "PROC-WIN-WINS-PROCESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "a207d225e175d2ab"
+  },
+  "PROC-WIN-WMI-FIXED-PORT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "2bf973267c59eeab"
+  },
+  "SVC-5044-ELASTIC-OR-GRAYLOG-BEATS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c1927866aa1c6944"
+  },
+  "SVC-ACTIVEMQ-ARTEMIS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "410cd0913a0eea05"
+  },
+  "SVC-ACTIVEMQ-OPENWIRE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "b8d6ee82a610f41d"
+  },
+  "SVC-ACTIVEMQ-WEB-CONSOLE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c9065f60098418f4"
+  },
+  "SVC-AD-ADWS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "16122480e9f324e3"
+  },
+  "SVC-AD-GC": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "aa61a83dd6736464"
+  },
+  "SVC-ADFS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "489920ceb5d31ce6"
+  },
+  "SVC-AH": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "83b3189099e99f12"
+  },
+  "SVC-ALERTMANAGER-CLUSTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "4a944b98f989d5f9"
+  },
+  "SVC-AMMYY-ADMIN": {
+   "file": "main",
+   "ransomware": "high",
+   "sha256": "03d0c65013a1cedf"
+  },
+  "SVC-ANYDESK-DIRECT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "0c2cdaa9df68e175"
+  },
+  "SVC-ANYDESK-DISCOVERY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "67382234debcef79"
+  },
+  "SVC-ANYDESK-RELAY": {
+   "file": "main",
+   "ransomware": "high",
+   "sha256": "b302c25af1d65e9b"
+  },
+  "SVC-APPLE-APNS-DEVICE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "33daf8df54be073e"
+  },
+  "SVC-APPLE-APNS-PROVIDER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "b288325d70e85473"
+  },
+  "SVC-ARCSIGHT-CONNECTOR-MGMT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "bea921010f676b22"
+  },
+  "SVC-ARCSIGHT-LOGGER-RECEIVERS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "1f1d1a6f6a2bb420"
+  },
+  "SVC-ARGOCD-COMMIT-SERVER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "d2b4d06e8c98ccf5"
+  },
+  "SVC-ARGOCD-DEX": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "0beaf41319c4d639"
+  },
+  "SVC-ARGOCD-REPO-SERVER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "bd86d767db1caa01"
+  },
+  "SVC-ARTIFACTORY-INTERNAL": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "76ed74fb8b15a5e3"
+  },
+  "SVC-ATERA-AGENT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "9d5dacbb5c7ae512"
+  },
+  "SVC-AVD-RDP-SHORTPATH-MANAGED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "d42504fa8816c35a"
+  },
+  "SVC-AVD-STUN-DIRECT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e0e5fb8c623e2cf2"
+  },
+  "SVC-BFD": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "b550c2c289a77899"
+  },
+  "SVC-BFD-MULTIHOP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "017d83e05f92ea71"
+  },
+  "SVC-BGP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "ecd027b464612033"
+  },
+  "SVC-BIND-RNDC": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "0567e7e496082523"
+  },
+  "SVC-BLACKBOX-EXPORTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "a16ed1ab3b05456b"
+  },
+  "SVC-CALICO-IPIP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "ca51333f844f7146"
+  },
+  "SVC-CALICO-TYPHA": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "a483e7c0ea180646"
+  },
+  "SVC-CALICO-WIREGUARD": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "8416edb3b6a0f81a"
+  },
+  "SVC-CASSANDRA-CQL": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "4b7560b98e2ff63b"
+  },
+  "SVC-CASSANDRA-INTERNODE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "ef0cdd00ced3163c"
+  },
+  "SVC-CASSANDRA-INTERNODE-SSL-LEGACY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "da6654083810cee2"
+  },
+  "SVC-CASSANDRA-JMX": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "bc2a1be7710da612"
+  },
+  "SVC-CASSANDRA-THRIFT-LEGACY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "dd27c26b3c44a902"
+  },
+  "SVC-CHECKMK-AGENT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "10007d02efd238f5"
+  },
+  "SVC-CILIUM-HEALTH": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "bf4f1de13e3c321d"
+  },
+  "SVC-CILIUM-HUBBLE-RELAY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "46a4ab615f464f33"
+  },
+  "SVC-CILIUM-HUBBLE-SERVER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "5f265061e1c43478"
+  },
+  "SVC-CILIUM-METRICS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "3f940f9425c2edad"
+  },
+  "SVC-CILIUM-MUTUAL-AUTH": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "61752aeff3faef9f"
+  },
+  "SVC-CILIUM-WIREGUARD": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "d7c91c345ddce218"
+  },
+  "SVC-CISCO-ISE-POSTURE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "35fa48d067a9df20"
+  },
+  "SVC-CISCO-ISE-PXGRID": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "995260b83a64c6c4"
+  },
+  "SVC-CISCO-ISE-RADIUS-COA": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "4c6607b4d5e706f3"
+  },
+  "SVC-CITRIX-CGP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "bb2faf5ae0068c5f"
+  },
+  "SVC-CITRIX-EDT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "3d3145547089cbd1"
+  },
+  "SVC-CITRIX-HDX-AUDIO-UDP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c1ab3e58cff90304"
+  },
+  "SVC-CITRIX-ICA": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "9266604b51b6fd4c"
+  },
+  "SVC-CLDAP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "12fafdfc27ecba54"
+  },
+  "SVC-CLICKHOUSE-COMPAT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "ece18ddcc3579265"
+  },
+  "SVC-CLICKHOUSE-HTTP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "5ef2df8ece163c68"
+  },
+  "SVC-CLICKHOUSE-INTERSERVER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c1cff3c8d2915951"
+  },
+  "SVC-CLICKHOUSE-KEEPER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "1880129761c50330"
+  },
+  "SVC-CLICKHOUSE-METRICS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "f58fe38b168f7426"
+  },
+  "SVC-CLOUDFLARED-TUNNEL": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "59ba70112d098803"
+  },
+  "SVC-CLUSTER-HEARTBEAT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "4d5518820de18d7c"
+  },
+  "SVC-COCKROACHDB-SQL-RPC": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "21bbe6629a1c411a"
+  },
+  "SVC-COHESITY-AGENT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "a466665fa06cdcd2"
+  },
+  "SVC-COLLECTD-EXPORTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c1079fd8bf78cf03"
+  },
+  "SVC-COLLECTD-NETWORK": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "3028f53d8677709e"
+  },
+  "SVC-COMMVAULT-COMMCELL-CONSOLE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "7ecbad9dca48afcf"
+  },
+  "SVC-COMMVAULT-CVD": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "61072982fd05b17f"
+  },
+  "SVC-COMMVAULT-TUNNEL": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "7382af24069b843a"
+  },
+  "SVC-CONNECTWISE-AUTOMATE-AGENT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "cd4a45b1145090b7"
+  },
+  "SVC-CONSUL-DNS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "6d0abb0eac841c84"
+  },
+  "SVC-CONSUL-EXPORTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "ec0a15bd950aa574"
+  },
+  "SVC-CONSUL-GRPC": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c745a24c1a6cb9f1"
+  },
+  "SVC-CONSUL-HTTP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "68668a5100ad52ed"
+  },
+  "SVC-CONSUL-HTTPS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "f325a3d142df0c9b"
+  },
+  "SVC-CONSUL-SERF-LAN": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "fd64f2b0e49c83f0"
+  },
+  "SVC-CONSUL-SERF-WAN": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "dd7c3d313457b6a2"
+  },
+  "SVC-CONSUL-SERVER-RPC": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "0a0b0e43a2eae314"
+  },
+  "SVC-CONSUL-SIDECAR-RANGE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c87b1a7c5c585b93"
+  },
+  "SVC-COREDNS-METRICS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "f9d5e1a26faf31a8"
+  },
+  "SVC-COUCHBASE-CLIENT-DATA": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "8b771d7df9b246fa"
+  },
+  "SVC-COUCHBASE-CLIENT-HTTP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "77f38d16c589930f"
+  },
+  "SVC-COUCHBASE-METRICS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "1c2c8de8e3d80fbc"
+  },
+  "SVC-COUCHBASE-NODE-TO-NODE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "5c99856dc2d761fb"
+  },
+  "SVC-COUCHBASE-XDCR": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e0cc3d616c0d51c5"
+  },
+  "SVC-COUCHDB-ERLANG-DIST": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "d4a4e01b11dfefd0"
+  },
+  "SVC-COUCHDB-HTTP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e97585882757dfc5"
+  },
+  "SVC-DAMEWARE-CENTRAL": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "af46ccfd5fad37c1"
+  },
+  "SVC-DAMEWARE-MRC": {
+   "file": "main",
+   "ransomware": "high",
+   "sha256": "6fb3152779d65114"
+  },
+  "SVC-DATADOG-APM": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "a3a52ab7be64e147"
+  },
+  "SVC-DB2-SSL": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "57006f14a3673334"
+  },
+  "SVC-DFSR-LEGACY-5722": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "932e290856d7d601"
+  },
+  "SVC-DHCP-FAILOVER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "2915572db3f87a9b"
+  },
+  "SVC-DHCP-MADCAP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "3fcb230b6a8b70ec"
+  },
+  "SVC-DHCPV4": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "6e33ad78202bac59"
+  },
+  "SVC-DHCPV4-LEASEQUERY-TCP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "3c91d4c19384e0a4"
+  },
+  "SVC-DHCPV6": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "098320d90af1e8c9"
+  },
+  "SVC-DHCPV6-BULK-LEASEQUERY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "89084aacdb2405ad"
+  },
+  "SVC-DNS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "f07d269407150504"
+  },
+  "SVC-DNS-OVER-QUIC": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "74335a128224de49"
+  },
+  "SVC-DNS-OVER-TLS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "53333061af9573eb"
+  },
+  "SVC-DOCKER-DAEMON-PLAIN": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "07c52019ef58ac83"
+  },
+  "SVC-DOCKER-DAEMON-TLS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "50a3c850edc04ac2"
+  },
+  "SVC-DOCKER-SWARM-GOSSIP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "8efe8f1f06fa2ca0"
+  },
+  "SVC-DOCKER-SWARM-MANAGER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "124fd604b5a317d5"
+  },
+  "SVC-EIGRP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e599c0b5f6715fc2"
+  },
+  "SVC-ELASTIC-FLEET-SERVER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e53d6bb0bd710730"
+  },
+  "SVC-ELASTIC-LOGSTASH-API": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "77a694dbbbda5a70"
+  },
+  "SVC-ELASTICSEARCH-EXPORTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "08ff0d973f358cd1"
+  },
+  "SVC-ELASTICSEARCH-HTTP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "2475fbb87ac474ac"
+  },
+  "SVC-ELASTICSEARCH-REMOTE-CLUSTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "baf16a0c4c2ed28d"
+  },
+  "SVC-ELASTICSEARCH-TRANSPORT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "3c3e320242242e69"
+  },
+  "SVC-ESET-PROTECT-CONSOLE-SERVER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "64fa5f4f0798b880"
+  },
+  "SVC-ESP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "d76ec8e1ba16a957"
+  },
+  "SVC-ESXI-CIM": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c20e5125aa300d5f"
+  },
+  "SVC-ESXI-FT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "797ad0a7cb0dd71d"
+  },
+  "SVC-ESXI-HA": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "12f0f02d6e83021b"
+  },
+  "SVC-ESXI-TO-VCENTER-HEARTBEAT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "44d12db567142adf"
+  },
+  "SVC-ETCD-CLIENT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "1d5782309989cfd1"
+  },
+  "SVC-ETCD-PEER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "93c28a4c4fc8893a"
+  },
+  "SVC-EXCHANGE-BACKEND-444": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "ecbf19346cf02983"
+  },
+  "SVC-EXCHANGE-EDGESYNC": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "2823ee11034bc6b3"
+  },
+  "SVC-EXCHANGE-INTERNAL-TRANSPORT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "47299417dd37e147"
+  },
+  "SVC-FIREBIRD": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "857c39f5809d86e6"
+  },
+  "SVC-FLANNEL-UDP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "968178aa295c0b5a"
+  },
+  "SVC-FLUENTD-FORWARD": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "cfb55d027b73c141"
+  },
+  "SVC-FORESCOUT-SECURECONNECTOR-LINUX": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "37e8424d13b195ee"
+  },
+  "SVC-FORESCOUT-SECURECONNECTOR-WINDOWS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "6421f4dcc0d19c96"
+  },
+  "SVC-FORTIGATE-SSL-VPN": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "d396855e823719a3"
+  },
+  "SVC-FORTINET-FGFM": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "f6ee96b9c9cd325d"
+  },
+  "SVC-FORTINET-FMG-HA": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c08d39bc2e6e852a"
+  },
+  "SVC-FORTINET-FORTIGUARD-QUERIES": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "2324df09e24e7997"
+  },
+  "SVC-FTP-CONTROL": {
+   "file": "main",
+   "ransomware": "medium",
+   "sha256": "3245bd16aa881f71"
+  },
+  "SVC-FTP-DATA": {
+   "file": "main",
+   "ransomware": "medium",
+   "sha256": "9ba2534b8a87260a"
+  },
+  "SVC-FTPS-IMPLICIT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "abaeb756b6b24c75"
+  },
+  "SVC-GALERA-IST": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "5b904e11211ee313"
+  },
+  "SVC-GALERA-REPLICATION": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "8a116b6ccb55c3b9"
+  },
+  "SVC-GENEVE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "df706a4818ebbd59"
+  },
+  "SVC-GITLAB-REGISTRY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "0cda7a93e8c9c7c3"
+  },
+  "SVC-GLOBALPROTECT-IPSEC": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "93796d204415a3db"
+  },
+  "SVC-GOOGLE-FCM-DEVICE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "b42b3f7d65a87eab"
+  },
+  "SVC-GOTO-LOGMEIN-PRO-CENTRAL": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "732b3975b47f6caf"
+  },
+  "SVC-GOTO-RESOLVE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "348944d599fc0aa7"
+  },
+  "SVC-GRAYLOG-DATANODE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "2c73e528205ad592"
+  },
+  "SVC-GRAYLOG-FORWARDER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "d528bdabaa6f5e5d"
+  },
+  "SVC-GRAYLOG-GELF": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "61b0f85aed21f030"
+  },
+  "SVC-GRAYLOG-RAW": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "01ec3e8edabaa2cc"
+  },
+  "SVC-GRAYLOG-SYSLOG": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "774621a9738b1403"
+  },
+  "SVC-GRE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "67037d1980a05db6"
+  },
+  "SVC-GRP-ATTACK-TOOLS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "749d324f28e5f2fe"
+  },
+  "SVC-GRP-LATERAL-REMOTE-SHELL": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "4314926128121283"
+  },
+  "SVC-GRP-LATERAL-WINDOWS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "1f7fcfcbec707ae4"
+  },
+  "SVC-GRP-LEGACY-INSECURE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "acc3de8c13a63569"
+  },
+  "SVC-GRP-RANSOMWARE-CRITICAL": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "6eac84a1d57c6e58"
+  },
+  "SVC-GRP-RANSOMWARE-HIGH": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "951de12dcd4670df"
+  },
+  "SVC-GRP-RANSOMWARE-LOW": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "b9bf860d1f451902"
+  },
+  "SVC-GRP-RANSOMWARE-MEDIUM": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e4d0a95567534332"
+  },
+  "SVC-GRP-REMOTE-ACCESS-TOOLS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "9a42c1fd30d166b0"
+  },
+  "SVC-H323-CALL-SIGNALLING": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e23225194ecb3d94"
+  },
+  "SVC-H323-GK-DISCOVERY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "a6cab945996b9b07"
+  },
+  "SVC-H323-RAS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "f9be89db8335ea4c"
+  },
+  "SVC-HANA-ADDITIONAL-TENANTS-00": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "b0dcfe5b1108f02d"
+  },
+  "SVC-HANA-FIRST-TENANT-SQL-00": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "51a2413326c01a51"
+  },
+  "SVC-HANA-SYSTEM-REPLICATION-00": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "47a5c934a0643b33"
+  },
+  "SVC-HANA-SYSTEMDB-SQL-00": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "7805db8c1458cf05"
+  },
+  "SVC-HANA-SYSTEMDB-SQL-RESTRICTED-00": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "234adb0a47070f46"
+  },
+  "SVC-HAPROXY-EXPORTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "966b9a26b52349c3"
+  },
+  "SVC-HAZELCAST-MEMBER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "4f0227b158b389f9"
+  },
+  "SVC-HBASE-MASTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "914a17d400f98130"
+  },
+  "SVC-HBASE-MASTER-UI": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "48276b01aa411893"
+  },
+  "SVC-HBASE-REGIONSERVER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "ab487b7bb7459883"
+  },
+  "SVC-HBASE-REGIONSERVER-UI": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "2205139ec5d8f532"
+  },
+  "SVC-HBASE-REST-THRIFT-UI": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e8947e7223a84217"
+  },
+  "SVC-HDFS-DATANODE-DATA": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "cbda48a1ca3c1fc6"
+  },
+  "SVC-HDFS-DATANODE-HTTP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "87d2373a04a3f07d"
+  },
+  "SVC-HDFS-DATANODE-IPC": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "21900ed921a95786"
+  },
+  "SVC-HDFS-JOURNALNODE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "3f858f318b82d039"
+  },
+  "SVC-HDFS-NAMENODE-HTTP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "28d76fed88e3e1fe"
+  },
+  "SVC-HDFS-NAMENODE-RPC": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "aa8fe4e0c4bc5898"
+  },
+  "SVC-HDFS-SECONDARY-NAMENODE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "45c50f9d52160134"
+  },
+  "SVC-HIVE-METASTORE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "3db42ab5df28ec1a"
+  },
+  "SVC-HIVE-SERVER2-WEBUI": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "ecf3c8c1c112bde0"
+  },
+  "SVC-HORIZON-BLAST-AGENT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "2f7cbe9bf53e57f0"
+  },
+  "SVC-HORIZON-BLAST-GATEWAY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e3a4ad489c25deed"
+  },
+  "SVC-HORIZON-MMR-CDR": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "6b67ee8be2a696a7"
+  },
+  "SVC-HORIZON-PCOIP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c14ddae7882bee43"
+  },
+  "SVC-HORIZON-USB-REDIRECTION": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "713f4fa1b893d1a8"
+  },
+  "SVC-HSRP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "d1c70f79874fba2a"
+  },
+  "SVC-HTTP": {
+   "file": "main",
+   "ransomware": "medium",
+   "sha256": "14f7eeeaa75ce49c"
+  },
+  "SVC-HTTP3-QUIC": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "830e91f4698d71e5"
+  },
+  "SVC-HTTPS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "b3f85cd5343e78f3"
+  },
+  "SVC-HYPERV-LIVE-MIGRATION-CLOUD": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "793d1583f379f30b"
+  },
+  "SVC-IBM-MQ-LISTENER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "b5bb53e81c11f1ad"
+  },
+  "SVC-ICMP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e57d278d8f07786f"
+  },
+  "SVC-ICMPV6": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "5be695f3673812ae"
+  },
+  "SVC-IGMP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "08e1ab24f6dbf7bf"
+  },
+  "SVC-IGNITE-COMMUNICATION": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "872c43b4294ed04b"
+  },
+  "SVC-IGNITE-DISCOVERY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "8cf1e4a0a2d89610"
+  },
+  "SVC-IGNITE-REST-JMX": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "3dbc98c6e26a152a"
+  },
+  "SVC-IGNITE-THIN-CLIENT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "8a2663e98cf43ef1"
+  },
+  "SVC-IKE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "18a942aa515dd1e7"
+  },
+  "SVC-IKE-TCP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "a4fc6cf451a5dde2"
+  },
+  "SVC-ILLUMIO-NEN-FLOW-COLLECTION": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "2c394e6c536b865b"
+  },
+  "SVC-ILLUMIO-PCE-INTRA-CONSUL-NGINX": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "45d4fe50110057ec"
+  },
+  "SVC-ILLUMIO-PCE-INTRA-DATACOLLECTOR": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c15ae7a3e7861ca6"
+  },
+  "SVC-ILLUMIO-PCE-INTRA-DATASERVICES": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e2ad6e1bb5a0701a"
+  },
+  "SVC-ILLUMIO-PCE-INTRA-MEMCACHED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e92a9740b89e2168"
+  },
+  "SVC-ILLUMIO-PCE-INTRA-MONITORING": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "135c7bf4602aed0a"
+  },
+  "SVC-ILLUMIO-SUPERCLUSTER-DB": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "37348f276f910445"
+  },
+  "SVC-IMAP": {
+   "file": "main",
+   "ransomware": "low",
+   "sha256": "0e8a8ff3732e9564"
+  },
+  "SVC-IMAPS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "777cbb8dedef8cef"
+  },
+  "SVC-INFLUXDB-ENTERPRISE-META": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "0629fd73469b324a"
+  },
+  "SVC-INFLUXDB-HTTP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "cc8152a06f5abc70"
+  },
+  "SVC-INFORMIX": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "1d3bed3d6dc38b1a"
+  },
+  "SVC-IPFIX": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "4df3cf4025802420"
+  },
+  "SVC-IPP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "519b9d49aadb0172"
+  },
+  "SVC-IPSEC-NAT-T": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "9882aecb766aff7a"
+  },
+  "SVC-IRC": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "44f4298248487ecf"
+  },
+  "SVC-IRCS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "d8a28d23348b8f35"
+  },
+  "SVC-ISCSI": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "1998ef49e0095a54"
+  },
+  "SVC-ISCSI-SYSTEM": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "2b838d2b6c6d6354"
+  },
+  "SVC-ISTIO-SIDECAR-LOCAL": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "432fefffde37a0e0"
+  },
+  "SVC-ISTIO-SIDECAR-TELEMETRY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "dd23f6d554b54a30"
+  },
+  "SVC-ISTIO-SIDECAR-TRAFFIC": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c1690b26b2f6cb8e"
+  },
+  "SVC-ISTIOD-MONITORING": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "84226aca5103f86a"
+  },
+  "SVC-ISTIOD-WEBHOOK": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "adff1db12f445ce9"
+  },
+  "SVC-ISTIOD-XDS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "8d254b3fa22f2cf6"
+  },
+  "SVC-JAEGER-AGENT-THRIFT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "78a3444a78937bcb"
+  },
+  "SVC-JAEGER-COLLECTOR": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "6f9551d9ad53e2fb"
+  },
+  "SVC-JAEGER-QUERY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "6921968e6ae912d9"
+  },
+  "SVC-JAEGER-SAMPLING": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "64c22953f8395643"
+  },
+  "SVC-JMX-EXPORTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "6463fe0f1eac4425"
+  },
+  "SVC-K8S-APISERVER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "45cdd19ae03835c7"
+  },
+  "SVC-K8S-CLOUD-CONTROLLER-MANAGER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "81329fd7375adb84"
+  },
+  "SVC-K8S-KUBE-CONTROLLER-MANAGER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "9093380fd548c57e"
+  },
+  "SVC-K8S-KUBE-PROXY-HEALTH": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "79c57d312203ccb1"
+  },
+  "SVC-K8S-KUBE-SCHEDULER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "55ece916364f5703"
+  },
+  "SVC-K8S-KUBELET": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c1735517ddc691c2"
+  },
+  "SVC-K8S-KUBELET-READONLY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "cc5f14e51bcc0e4e"
+  },
+  "SVC-K8S-NODEPORT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c900e1779aec6bc1"
+  },
+  "SVC-KAFKA-BROKER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "3a7ca55e6fdc3b8d"
+  },
+  "SVC-KAFKA-CONNECT-REST": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "838f33712c8ea5ab"
+  },
+  "SVC-KAFKA-EXPORTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "8039f69d493ef311"
+  },
+  "SVC-KASEYA-VSA9-AGENT": {
+   "file": "main",
+   "ransomware": "high",
+   "sha256": "0886d0e65892a1f6"
+  },
+  "SVC-KERBEROS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "8006df1cb0eb51d9"
+  },
+  "SVC-KERBEROS-ADM": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "2a575e899acf557e"
+  },
+  "SVC-KLOGIN-KSHELL": {
+   "file": "main",
+   "ransomware": "medium",
+   "sha256": "3b507d091bc6cc4f"
+  },
+  "SVC-KMS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "30859ff73638f96e"
+  },
+  "SVC-KPASSWD": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "4db59d3f8c44b457"
+  },
+  "SVC-KSC-ADMIN-CONSOLE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "6612193f9447e092"
+  },
+  "SVC-KSC-AGENT-LEGACY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "acf086da41055031"
+  },
+  "SVC-KSC-AGENT-SHUTDOWN-UDP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "0b42b77c18b351a8"
+  },
+  "SVC-KSC-KSN-PROXY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "9d79c7dec3255a25"
+  },
+  "SVC-KSC-NETWORK-AGENT-UDP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "d631dfffe37b856b"
+  },
+  "SVC-KSC-PACKAGE-WEB-SERVER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "a17b535bef11dc20"
+  },
+  "SVC-KSC-WEB-CONSOLE-API": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "0bdd6eb2883d3f26"
+  },
+  "SVC-L2TP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "6be462f1e63a25c4"
+  },
+  "SVC-L2TPV3-IP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "361d76c302c41bbe"
+  },
+  "SVC-LDAP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "ad2a1f23f99b8bc7"
+  },
+  "SVC-LDAPS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "6dd2b69a16374b10"
+  },
+  "SVC-LIBVIRT-TCP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "114a1a276ce13de1"
+  },
+  "SVC-LIBVIRT-TLS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "bee0e79cb01b0eff"
+  },
+  "SVC-LLMNR": {
+   "file": "main",
+   "ransomware": "medium",
+   "sha256": "8586d6a9a7e7f065"
+  },
+  "SVC-LLMNR-TCP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "bbfecd54c6735ece"
+  },
+  "SVC-LOKI-HTTP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "7ce2ce48b4f31d15"
+  },
+  "SVC-LPD": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "8302040fc056becd"
+  },
+  "SVC-MAPREDUCE-JOBHISTORY-UI": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "06b6c9354f216a3d"
+  },
+  "SVC-MDNS": {
+   "file": "main",
+   "ransomware": "medium",
+   "sha256": "aca8e05badb4da8e"
+  },
+  "SVC-MECM-CMG": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "f5e69c9932778cb9"
+  },
+  "SVC-MECM-DP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "42d528a398fc1850"
+  },
+  "SVC-MECM-MP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "b3e40b86db2ba7d3"
+  },
+  "SVC-MECM-MULTICAST": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "d86798725bc80a6f"
+  },
+  "SVC-MECM-PXE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "185aaaf69831e2b1"
+  },
+  "SVC-MECM-REMOTE-CONTROL": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "102ac3d7fcbd77da"
+  },
+  "SVC-MECM-SITE-SYSTEM-RPC": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "44d0e88687d92682"
+  },
+  "SVC-MECM-WOL-PEERCACHE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "a85c63f692055e22"
+  },
+  "SVC-MEMCACHED-TCP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "310d7690ad8c47a7"
+  },
+  "SVC-MEMCACHED-UDP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "7e1b579f5005c1a2"
+  },
+  "SVC-MESHCENTRAL-SERVER": {
+   "file": "main",
+   "ransomware": "high",
+   "sha256": "ac3bca5b415c46f7"
+  },
+  "SVC-METASPLOIT": {
+   "file": "main",
+   "ransomware": "low",
+   "sha256": "2d5058f560353d4f"
+  },
+  "SVC-MONGODB": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "a654be86c15d176a"
+  },
+  "SVC-MONGODB-CONFIGSVR": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "2b322ec769899f53"
+  },
+  "SVC-MONGODB-EXPORTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "6dc1262f23f4dbc0"
+  },
+  "SVC-MONGODB-HTTP-LEGACY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "4805697d60ce43b0"
+  },
+  "SVC-MONGODB-MONGOCRYPTD": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "137722b94295b13e"
+  },
+  "SVC-MONGODB-SHARDSVR": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c74482506018d5bd"
+  },
+  "SVC-MQTT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "5d3c15c83431eb2c"
+  },
+  "SVC-MS-RD-GATEWAY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "37d9eb2513f57a52"
+  },
+  "SVC-MS-RPC-DYNAMIC-HIGH": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "0a141139388a7730"
+  },
+  "SVC-MS-RPC-DYNAMIC-LEGACY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "8a8db13906127874"
+  },
+  "SVC-MS-RPC-EPM": {
+   "file": "main",
+   "ransomware": "critical",
+   "sha256": "cb21527d7a2e1b85"
+  },
+  "SVC-MS-TEAMS-MEDIA-HIGH-PORTS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "efec27427888f5b1"
+  },
+  "SVC-MS-TEAMS-MEDIA-RELAY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "afc3e0c090ce28b2"
+  },
+  "SVC-MS-TEAMS-QOS-CLIENT-PORTS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "d3f8244fb3ba1dba"
+  },
+  "SVC-MSSQL": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "b4f6a14727927a4d"
+  },
+  "SVC-MYSQL-ADMIN-PORT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "6c352008df3b39b9"
+  },
+  "SVC-MYSQL-CLASSIC": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "900f88c27813ebea"
+  },
+  "SVC-MYSQL-GROUP-REPLICATION": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "7ddce8958d5057e0"
+  },
+  "SVC-MYSQL-NDB-MGMT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "2892a2e4b77701c8"
+  },
+  "SVC-MYSQL-ROUTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "625eb899437f852e"
+  },
+  "SVC-MYSQL-X-PROTOCOL": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "b7f4cae49ddaed33"
+  },
+  "SVC-MYSQLD-EXPORTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "525aa1e8020d0d9d"
+  },
+  "SVC-NABLE-NCENTRAL-AGENT": {
+   "file": "main",
+   "ransomware": "high",
+   "sha256": "681e88c147d1dfed"
+  },
+  "SVC-NAGIOS-NCPA": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "dbac6f4c297b2e63"
+  },
+  "SVC-NAGIOS-NRPE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "51b6f8ed42fd83ce"
+  },
+  "SVC-NAGIOS-NSCA": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "4d7b994d5acc831f"
+  },
+  "SVC-NATS-CLIENT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "85747e60c52fc460"
+  },
+  "SVC-NATS-CLUSTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "eca2e51f593f8dec"
+  },
+  "SVC-NATS-LEAFNODE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "69d5f609a8a4932c"
+  },
+  "SVC-NATS-MONITORING": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "4c5d3eb2f13408fe"
+  },
+  "SVC-NEO4J-BACKUP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "7dd32d812ee5e4a4"
+  },
+  "SVC-NEO4J-BOLT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "2c63dadc8c929491"
+  },
+  "SVC-NEO4J-CLUSTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "12240e5692d05189"
+  },
+  "SVC-NEO4J-HTTP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "47fbb035ffdf178d"
+  },
+  "SVC-NEO4J-HTTPS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "75772c0b8ab1885d"
+  },
+  "SVC-NEO4J-METRICS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "ccc839ff2a1016c8"
+  },
+  "SVC-NETBACKUP-LEGACY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "06ab5e3c9aa89d43"
+  },
+  "SVC-NETBACKUP-MSDP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "156d8e566f05b5aa"
+  },
+  "SVC-NETBACKUP-PBX": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "7f6c497dffa4b99c"
+  },
+  "SVC-NETBACKUP-VNETD": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "05322d4f7d0cba7c"
+  },
+  "SVC-NETBIOS-DGM": {
+   "file": "main",
+   "ransomware": "high",
+   "sha256": "493e286c28b0cac4"
+  },
+  "SVC-NETBIOS-NS": {
+   "file": "main",
+   "ransomware": "high",
+   "sha256": "a594d8164f53567d"
+  },
+  "SVC-NETBIOS-SSN": {
+   "file": "main",
+   "ransomware": "high",
+   "sha256": "b7d7f8e785386582"
+  },
+  "SVC-NETSUPPORT-MANAGER": {
+   "file": "main",
+   "ransomware": "high",
+   "sha256": "92458e21b4b7948a"
+  },
+  "SVC-NFS": {
+   "file": "main",
+   "ransomware": "medium",
+   "sha256": "78e17faafeaf9363"
+  },
+  "SVC-NGINX-EXPORTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "bb0ec197e0179e57"
+  },
+  "SVC-NINJAONE-REMOTE": {
+   "file": "main",
+   "ransomware": "high",
+   "sha256": "ee4d54c89c3ff71b"
+  },
+  "SVC-NOMACHINE-NX": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "a7dfabeb913b4543"
+  },
+  "SVC-NOMAD-HTTP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "b3edd20333273055"
+  },
+  "SVC-NOMAD-RPC": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "01190e8616af1b6d"
+  },
+  "SVC-NOMAD-SERF": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "92c3e5a95075105e"
+  },
+  "SVC-NSCLIENT-CHECKNT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "68d430eadfb8bfb7"
+  },
+  "SVC-NTP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "532c87c3c61c3d53"
+  },
+  "SVC-NTS-KE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "3006cadcd519f16c"
+  },
+  "SVC-NUTANIX-CEREBRO": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "966000e3613e1084"
+  },
+  "SVC-NUTANIX-DR-GRPC": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "cd037db2efd45096"
+  },
+  "SVC-NUTANIX-STARGATE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "b29f870295e35c68"
+  },
+  "SVC-OPENSHIFT-HOST-SERVICES": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c2fcf967c7d509fe"
+  },
+  "SVC-OPENSHIFT-INGRESS-METRICS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c53595e193c6ed9f"
+  },
+  "SVC-OPENSHIFT-MCS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "506fc3b6bae435bf"
+  },
+  "SVC-OPENVPN-TCP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "8dd39932d34048c3"
+  },
+  "SVC-OPENVPN-UDP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "af13797834c3d3c4"
+  },
+  "SVC-ORACLE-ASM-LISTENER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "01cdc3556ae745a7"
+  },
+  "SVC-ORACLE-CONNECTION-MANAGER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "2ce98baea5263896"
+  },
+  "SVC-ORACLE-DB-LISTENER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "9cf27fe51405d7a5"
+  },
+  "SVC-ORACLE-DB-LISTENER-TCPS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e689093f4ae67927"
+  },
+  "SVC-ORACLE-EM-EXPRESS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "bdd76232a4ab55e5"
+  },
+  "SVC-ORACLE-RAC-INTERCONNECT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "d80d3c7a59cc5a6b"
+  },
+  "SVC-ORACLE-RAC-ONS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "9a42f65c40d39b59"
+  },
+  "SVC-OSPF": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "305ceafc56a322a5"
+  },
+  "SVC-OSSEC-REMOTED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "4babc9aaca39c2f7"
+  },
+  "SVC-OTLP-GRPC": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c3886b97286ec022"
+  },
+  "SVC-OTLP-HTTP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "4001266353d8b0e0"
+  },
+  "SVC-PANORAMA-CONTENT-UPDATES": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "a645c2e99924434f"
+  },
+  "SVC-PANORAMA-DEVICE-MGMT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "b2be10afd82f121c"
+  },
+  "SVC-PANORAMA-HA": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c87ade1e484fa761"
+  },
+  "SVC-PANORAMA-LOG-COLLECTOR-GROUP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "fc86e1342141a177"
+  },
+  "SVC-PATRONI-REST": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "3296b8517bcb4577"
+  },
+  "SVC-PGBOUNCER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "5e92fe0064c2e478"
+  },
+  "SVC-PIM": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "b2daee3cc1fb009a"
+  },
+  "SVC-PINGFEDERATE-ADMIN": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "5b984871e595159b"
+  },
+  "SVC-PINGFEDERATE-CLUSTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "44e551df1bb42daf"
+  },
+  "SVC-PINGFEDERATE-RUNTIME": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "40614c139eb61889"
+  },
+  "SVC-POP3": {
+   "file": "main",
+   "ransomware": "low",
+   "sha256": "d7c7c2cbff53d227"
+  },
+  "SVC-POP3S": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "262156166fdc0b98"
+  },
+  "SVC-POSTGRES-EXPORTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "f7a1a05a21d5b1f6"
+  },
+  "SVC-POSTGRESQL": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "007aeb1116d3de7e"
+  },
+  "SVC-PPTP": {
+   "file": "main",
+   "ransomware": "low",
+   "sha256": "9e2273fd04b45f98"
+  },
+  "SVC-PROCESS-EXPORTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "47b217190507b193"
+  },
+  "SVC-PROMETHEUS-PUSHGATEWAY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c27017efa6ef4124"
+  },
+  "SVC-PROMETHEUS-SERVER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "17d7224ea8ef7681"
+  },
+  "SVC-PROXMOX-COROSYNC": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "9cc51ad94fb84298"
+  },
+  "SVC-PROXMOX-MIGRATION": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "fa8421a59d756fc9"
+  },
+  "SVC-PROXMOX-VNC": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "93af35aacb051691"
+  },
+  "SVC-PROXMOX-WEB": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "fbccf91f54699f1a"
+  },
+  "SVC-PRTG-CLUSTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "9888db3b57c5af89"
+  },
+  "SVC-PRTG-PROBE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "22581cb6f6560e4d"
+  },
+  "SVC-PTP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "8cd0f03e47874add"
+  },
+  "SVC-PULSAR-BINARY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c6972be0e0809e9c"
+  },
+  "SVC-PULSAR-BOOKKEEPER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "0a419f83f4602aab"
+  },
+  "SVC-PUPPET-CODE-MANAGER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "439dfe73f5307a75"
+  },
+  "SVC-PUPPET-CONSOLE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "d07b71e8d3d2de88"
+  },
+  "SVC-PUPPET-ORCHESTRATOR": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "8d04f1bf349aa556"
+  },
+  "SVC-PUPPET-SERVER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "acc235ad7dd7087d"
+  },
+  "SVC-PXE-PROXYDHCP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "0d1154955af30582"
+  },
+  "SVC-QRADAR-IMQ": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "25cf17ee05555af8"
+  },
+  "SVC-QRADAR-INTER-COMPONENT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "1cacc70e1137fabf"
+  },
+  "SVC-RABBITMQ-AMQP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "d1fe9603e2247403"
+  },
+  "SVC-RABBITMQ-CLI": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c520b4fbe79252dc"
+  },
+  "SVC-RABBITMQ-DIST": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "40969fd04b47a5e0"
+  },
+  "SVC-RABBITMQ-EXPORTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "fcf76f08b1e9aadc"
+  },
+  "SVC-RABBITMQ-MANAGEMENT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "012678eb45f48e5d"
+  },
+  "SVC-RABBITMQ-PROMETHEUS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "2afaf1a540a8e6b9"
+  },
+  "SVC-RABBITMQ-STOMP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "4b0d0a66b2c81d24"
+  },
+  "SVC-RABBITMQ-STREAM": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "8263c05e8429ceb2"
+  },
+  "SVC-RABBITMQ-STREAM-REPLICATION": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "f7af074efbeafe8d"
+  },
+  "SVC-RABBITMQ-WEBSOCKETS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "0f8573a2c9136e21"
+  },
+  "SVC-RADIUS-ACCT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "fe95ca4033a078cc"
+  },
+  "SVC-RADIUS-AUTH": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "05ce8115fd5ca461"
+  },
+  "SVC-RADIUS-COA": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "705808b8de7f2021"
+  },
+  "SVC-RADIUS-DTLS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "9bbdfed181819553"
+  },
+  "SVC-RADIUS-LEGACY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e23010c46a13f8b1"
+  },
+  "SVC-RADMIN": {
+   "file": "main",
+   "ransomware": "high",
+   "sha256": "5c6443673dd2f37f"
+  },
+  "SVC-RADSEC": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "b4df52de864df3c1"
+  },
+  "SVC-RAPID7-AGENT-LISTENING": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "1b499a48e4292ee8"
+  },
+  "SVC-RAPID7-INSIGHTVM-CONSOLE-UI": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "46ea18ad937f69a9"
+  },
+  "SVC-RAPID7-SCAN-ASSISTANT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "fd54e460c8462c64"
+  },
+  "SVC-RAPID7-SCAN-ENGINE-REVERSE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "f38fe7b266e94e68"
+  },
+  "SVC-RAPID7-SCAN-ENGINE-STANDARD": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "3b3125f9ff8e5221"
+  },
+  "SVC-RD-CONNECTION-BROKER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "552c8387ca92479c"
+  },
+  "SVC-RDP": {
+   "file": "main",
+   "ransomware": "critical",
+   "sha256": "bb7ebe1bfe3baa78"
+  },
+  "SVC-REALVNC-CONNECT-CLOUD": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "db47a6fa46808f45"
+  },
+  "SVC-REDIS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "31e0b80121ca8d18"
+  },
+  "SVC-REDIS-CLUSTER-BUS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "d5a0f114eed6ff7d"
+  },
+  "SVC-REDIS-EXPORTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "27eced794d552f3b"
+  },
+  "SVC-REDIS-SENTINEL": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "d52bb87d1e3226d1"
+  },
+  "SVC-REXEC": {
+   "file": "main",
+   "ransomware": "medium",
+   "sha256": "a2f6dabb3cb9b372"
+  },
+  "SVC-RIP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "4ac19d8820721663"
+  },
+  "SVC-RIPNG": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "fd4fb83f926bdedf"
+  },
+  "SVC-RISK-BACK-ORIFICE-31337-UDP": {
+   "file": "main",
+   "ransomware": "low",
+   "sha256": "50a1f02620da8561"
+  },
+  "SVC-RISK-COBALT-STRIKE-REST-API-50443": {
+   "file": "main",
+   "ransomware": "low",
+   "sha256": "08577c4ea70b999d"
+  },
+  "SVC-RISK-CRYPTOMINER-STRATUM-PORTS": {
+   "file": "main",
+   "ransomware": "low",
+   "sha256": "6684ca77d49f9478"
+  },
+  "SVC-RISK-EMPIRE-REST-API-1337": {
+   "file": "main",
+   "ransomware": "low",
+   "sha256": "7c4834643f6b140c"
+  },
+  "SVC-RISK-METASPLOIT-PRO-UI-3790": {
+   "file": "main",
+   "ransomware": "low",
+   "sha256": "216f1306d7ce5943"
+  },
+  "SVC-RISK-SLIVER-MULTIPLAYER-31337": {
+   "file": "main",
+   "ransomware": "low",
+   "sha256": "49bbf61f2a41779f"
+  },
+  "SVC-RISK-TELNET-ALT-2323": {
+   "file": "main",
+   "ransomware": "low",
+   "sha256": "46e71cec1fdc18fe"
+  },
+  "SVC-RISK-TOR-RELAY-ORPORT-DIRPORT": {
+   "file": "main",
+   "ransomware": "low",
+   "sha256": "3b997849186e3309"
+  },
+  "SVC-RISK-TOR-SOCKS-9050-9150": {
+   "file": "main",
+   "ransomware": "low",
+   "sha256": "48012c388eaa1570"
+  },
+  "SVC-RKE2-CANAL-HEALTH": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "cc86bcfb2b55f3b9"
+  },
+  "SVC-RKE2-SUPERVISOR": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "64696e34ce4449ac"
+  },
+  "SVC-RLOGIN": {
+   "file": "main",
+   "ransomware": "medium",
+   "sha256": "29ffba86d3f7ae6b"
+  },
+  "SVC-RPCBIND": {
+   "file": "main",
+   "ransomware": "low",
+   "sha256": "907005c2bcf601f3"
+  },
+  "SVC-RTP-AVT-PROFILE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "d5dec1a4363b205d"
+  },
+  "SVC-RUBRIK-RBS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "46a934b3cfb5775c"
+  },
+  "SVC-RUSTDESK-HBBR": {
+   "file": "main",
+   "ransomware": "high",
+   "sha256": "e63e65fb7327e094"
+  },
+  "SVC-RUSTDESK-HBBS": {
+   "file": "main",
+   "ransomware": "high",
+   "sha256": "a4e6f788e5a83bc6"
+  },
+  "SVC-SALT-MASTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "5d756063523f77cd"
+  },
+  "SVC-SAP-DB2-COMMUNICATION": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c0b171dfd9d6d0a3"
+  },
+  "SVC-SAP-ENQUEUE-00": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "f13a1da59e4835d5"
+  },
+  "SVC-SAP-GATEWAY-00": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "86ea6719dce76243"
+  },
+  "SVC-SAP-GATEWAY-SECURE-00": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "000c00737615e39d"
+  },
+  "SVC-SAP-HOST-AGENT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "08f384b406faa886"
+  },
+  "SVC-SAP-ICM-HTTPS-00": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "32760d74aaf6d1b6"
+  },
+  "SVC-SAP-MESSAGE-SERVER-00": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "32af28c73813d406"
+  },
+  "SVC-SAP-MESSAGE-SERVER-HTTP-00": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "104463cf3a10c274"
+  },
+  "SVC-SAP-START-SERVICE-00": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "4fd0f9db1f66b1d5"
+  },
+  "SVC-SAPROUTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "850f80286705bb58"
+  },
+  "SVC-SCOM-AGENT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "19566b6577fec43b"
+  },
+  "SVC-SCOM-MISC": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "020ac06e1529b75d"
+  },
+  "SVC-SCOM-SDK": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "35c84d589968e36d"
+  },
+  "SVC-SCREENCONNECT-ONPREM-RELAY": {
+   "file": "main",
+   "ransomware": "high",
+   "sha256": "1f4974e5e9c58b75"
+  },
+  "SVC-SCREENCONNECT-ONPREM-WEB": {
+   "file": "main",
+   "ransomware": "high",
+   "sha256": "d789ce812f93b796"
+  },
+  "SVC-SCYLLADB-CLIENT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "761652b4334a1fa6"
+  },
+  "SVC-SCYLLADB-METRICS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c289aeccda3363ee"
+  },
+  "SVC-SEP-GUP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "acc416996c0c1253"
+  },
+  "SVC-SEPM-CLIENT-COMM": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "bc9f40fe1d87e9fe"
+  },
+  "SVC-SEPM-DATABASE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "20a065f273489864"
+  },
+  "SVC-SEPM-REPORTING": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "f0774161e416e7b8"
+  },
+  "SVC-SEPM-WEB-SERVICES": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "885591234a0ea08d"
+  },
+  "SVC-SFLOW": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "90d263f89c5334e1"
+  },
+  "SVC-SHAREPOINT-DISTRIBUTED-CACHE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "9403718b616e590b"
+  },
+  "SVC-SHAREPOINT-SEARCH-INDEX": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "72090c3135373ad2"
+  },
+  "SVC-SHAREPOINT-SERVICE-APPS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "129f5130a1ad7264"
+  },
+  "SVC-SHAREPOINT-USER-CODE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "26051ffda81beffc"
+  },
+  "SVC-SHAREPOINT-WCF-SQL-SMTP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c397fa0d8582fe22"
+  },
+  "SVC-SIMPLEHELP-SERVER": {
+   "file": "main",
+   "ransomware": "high",
+   "sha256": "204413b91b368d65"
+  },
+  "SVC-SIP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "ba09fe6eeeee0303"
+  },
+  "SVC-SIPS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "6612b4281e1847cf"
+  },
+  "SVC-SMB": {
+   "file": "main",
+   "ransomware": "critical",
+   "sha256": "059e9e972b19358c"
+  },
+  "SVC-SMTP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "69932f2e0b553fed"
+  },
+  "SVC-SMTP-SUBMISSION": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "223718f8ffd04681"
+  },
+  "SVC-SMTPS-SUBMISSIONS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "1f42330c4edb6c6f"
+  },
+  "SVC-SNMP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "9b65a24307d79954"
+  },
+  "SVC-SNMP-EXPORTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "2e5678ea5e4db5ae"
+  },
+  "SVC-SNMP-TLS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "63932d6e1b3fb858"
+  },
+  "SVC-SNMP-TLS-TRAP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "5765df6a39200872"
+  },
+  "SVC-SNMP-TRAP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "b93604ddefe57bbe"
+  },
+  "SVC-SOCKS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "8ff9674046d3916f"
+  },
+  "SVC-SOCKS-1080": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "bca6ee34f48d4431"
+  },
+  "SVC-SOLARWINDS-AGENT-ACTIVE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e4c0b6ae4070d116"
+  },
+  "SVC-SOLARWINDS-AGENT-PASSIVE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "13caf938afe5c7f9"
+  },
+  "SVC-SOLR-EMBEDDED-ZK": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e75feb77e1f99e35"
+  },
+  "SVC-SOLR-HTTP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "2797e27b49b5fae9"
+  },
+  "SVC-SOPHOS-CENTRAL-UPDATE-CACHE-RELAY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "d9161307c61b34a7"
+  },
+  "SVC-SOPHOS-ENTERPRISE-CONSOLE-LEGACY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "56362719dac53ba7"
+  },
+  "SVC-SPARK-APP-UI": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "aa5f19010eb275c7"
+  },
+  "SVC-SPARK-HISTORY-SERVER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "8b8bfe2c4d0be181"
+  },
+  "SVC-SPARK-REST-SUBMISSION": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "d7f9152d779d8f20"
+  },
+  "SVC-SPARK-SHUFFLE-SERVICE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e9c8905078f7642f"
+  },
+  "SVC-SPARK-STANDALONE-MASTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "d41168cf3a0fa5e4"
+  },
+  "SVC-SPLASHTOP-LOCAL": {
+   "file": "main",
+   "ransomware": "high",
+   "sha256": "a9ff317ddfd50f50"
+  },
+  "SVC-SPLUNK-APPSERVER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c0d50ad9b02ff0fd"
+  },
+  "SVC-SPLUNK-KVSTORE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "3ffc2fa8de036aeb"
+  },
+  "SVC-SPLUNK-MGMT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "3cee2e9457b9cc64"
+  },
+  "SVC-SPLUNK-S2S": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "3265c8e82f9da7ab"
+  },
+  "SVC-SPLUNK-SHC-REPLICATION": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "3b722c90487aaca8"
+  },
+  "SVC-SQL-AG-ENDPOINT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e3341e23fd88d352"
+  },
+  "SVC-SQL-BROWSER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "f268ac28a8931a45"
+  },
+  "SVC-SQL-DAC": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "84cd662746865d67"
+  },
+  "SVC-SQL-SERVICE-BROKER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "9f6d18f954cde08e"
+  },
+  "SVC-SQUID-PROXY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "2204777a5d8ab465"
+  },
+  "SVC-SSAS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "542cb934a4793d05"
+  },
+  "SVC-SSDP": {
+   "file": "main",
+   "ransomware": "medium",
+   "sha256": "5c7c8a3d5ca98658"
+  },
+  "SVC-SSH": {
+   "file": "main",
+   "ransomware": "medium",
+   "sha256": "fb8788285fdf16a3"
+  },
+  "SVC-STATSD": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "ed57da5529273456"
+  },
+  "SVC-STATSD-EXPORTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "d13e7ea627b816b8"
+  },
+  "SVC-STUN-TURN": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "11397c9901e161c6"
+  },
+  "SVC-STUNS-TURNS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e2ca0f25c2c45709"
+  },
+  "SVC-SYSLOG-TCP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "133fb8d98a7f6c52"
+  },
+  "SVC-SYSLOG-TLS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e1006ee7606037ba"
+  },
+  "SVC-SYSLOG-UDP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "1ddc54c5ed02dedb"
+  },
+  "SVC-SYSLOGNG-NETWORK": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "820745909443ed4e"
+  },
+  "SVC-TACACS-PLUS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "b7311583d2c62ae5"
+  },
+  "SVC-TACACS-PLUS-TLS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "eab01524d7bb6ab3"
+  },
+  "SVC-TAILSCALE-DIRECT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "bc06e7d3fd51e916"
+  },
+  "SVC-TCP-10000-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "2bb7ec1c0ce4493e"
+  },
+  "SVC-TCP-10005-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c55541e7afce63d5"
+  },
+  "SVC-TCP-13000-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "268d78b0d95de630"
+  },
+  "SVC-TCP-2222-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "5ca66774fb0a9346"
+  },
+  "SVC-TCP-3000-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "aa7f7e686e3a01a9"
+  },
+  "SVC-TCP-3200-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "4a46252de9480a05"
+  },
+  "SVC-TCP-4369-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "dff9321f31c7f41c"
+  },
+  "SVC-TCP-4443-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "90ff376a74d94182"
+  },
+  "SVC-TCP-4444-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e64b86cb1aa5015b"
+  },
+  "SVC-TCP-5000-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "1c9d875cdf68ef4e"
+  },
+  "SVC-TCP-50000-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "4d8926b52971f2f1"
+  },
+  "SVC-TCP-5001-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "bb70606c0d89cd92"
+  },
+  "SVC-TCP-5601-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "35c6f925480272db"
+  },
+  "SVC-TCP-7443-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "011bc4956745001b"
+  },
+  "SVC-TCP-8000-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "b9370b36bce732c7"
+  },
+  "SVC-TCP-8080-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "3ba90388b44f538f"
+  },
+  "SVC-TCP-8081-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "b9bc9b707a54172a"
+  },
+  "SVC-TCP-8082-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "4b86df88a75c2ac3"
+  },
+  "SVC-TCP-8088-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "33cf4e8ac3d7b9e0"
+  },
+  "SVC-TCP-8443-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c8047a3e502688e7"
+  },
+  "SVC-TCP-8444-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "12c73f04e1814a93"
+  },
+  "SVC-TCP-8888-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "47d03a9de66dd557"
+  },
+  "SVC-TCP-9000-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "f558f13a9d7d5803"
+  },
+  "SVC-TCP-9093-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "dcb10e2f14e20220"
+  },
+  "SVC-TCP-9095-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "a9def0d0c6fa126e"
+  },
+  "SVC-TCP-9100-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "738794fd9e3f8be7"
+  },
+  "SVC-TCP-9440-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e4dfd6a479dbf3c6"
+  },
+  "SVC-TCP-9887-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "27f5be630dec4251"
+  },
+  "SVC-TEAMVIEWER": {
+   "file": "main",
+   "ransomware": "high",
+   "sha256": "06f1664a5e28f407"
+  },
+  "SVC-TELEGRAF-PROMETHEUS-CLIENT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c2fe4d1e7a1e9cd2"
+  },
+  "SVC-TELEPORT-AGENT-DIRECT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "f2cb98512674f854"
+  },
+  "SVC-TELEPORT-AUTH": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "681f3795db7079ce"
+  },
+  "SVC-TELEPORT-PROXY-SSH": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "4cdb87a6bb0d5b99"
+  },
+  "SVC-TELEPORT-PROXY-WEB": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "24beb227ff4e17d2"
+  },
+  "SVC-TELNET": {
+   "file": "main",
+   "ransomware": "medium",
+   "sha256": "bdbd938b91dbc0d0"
+  },
+  "SVC-TENABLE-NESSUS-UI-API": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "801bd81c51e67650"
+  },
+  "SVC-TENABLE-NETWORK-MONITOR": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "83684b2274f39f3d"
+  },
+  "SVC-TENABLE-SECURITY-CENTER-LINKED-SCANS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c39e7a894fcb5d7e"
+  },
+  "SVC-TERADATA": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "128c0985dcfd7a9a"
+  },
+  "SVC-TFE-REPLICATED-LEGACY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "04acdf9bb04d41e6"
+  },
+  "SVC-THANOS-GRPC": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "bb720ada19720cfa"
+  },
+  "SVC-THANOS-HTTP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "91ce3c22a7776cc2"
+  },
+  "SVC-TRELLIX-AGENT-BROADCAST": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "5d8989afdda89333"
+  },
+  "SVC-TREND-APEXONE-SERVER-WEB": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "ac623d1654940797"
+  },
+  "SVC-TREND-DS-AGENT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "012cb0853926e121"
+  },
+  "SVC-TREND-DS-HEARTBEAT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "4d1cc0624f0295b8"
+  },
+  "SVC-TREND-DS-MANAGER-CONSOLE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "88f068f4aa67057f"
+  },
+  "SVC-TREND-DS-RELAY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "af6d7b37c3c99080"
+  },
+  "SVC-UDP-3478-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "8e08bcddfc635b50"
+  },
+  "SVC-UDP-3479-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "695d8b279268cdcb"
+  },
+  "SVC-UDP-8301-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e28d221c3ababe66"
+  },
+  "SVC-UDP-8302-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "703a7d525619dd90"
+  },
+  "SVC-UDP-8472-SHARED": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "2cdd5a21b3f0ff1e"
+  },
+  "SVC-VAULT-API": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "da98aa66e00afe08"
+  },
+  "SVC-VAULT-CLUSTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "8d5a37d9b6dec4fe"
+  },
+  "SVC-VAULT-KMIP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c922dc1c82a0da04"
+  },
+  "SVC-VCENTER-TO-ESXI-MGMT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "7dcafda699817071"
+  },
+  "SVC-VCENTER-VAMI": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "5ecf0383ba5551c3"
+  },
+  "SVC-VEEAM-AGENT-LINUX": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "faf9c3bb15d6cdfd"
+  },
+  "SVC-VEEAM-CONSOLE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "3190fcea2448b196"
+  },
+  "SVC-VEEAM-DATA-MOVER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "898a74712706789d"
+  },
+  "SVC-VEEAM-GUEST-INTERACTION": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "349f4a9d6284b358"
+  },
+  "SVC-VEEAM-INSTALLER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "2354f7f971e036f1"
+  },
+  "SVC-VEEAM-LOG-SHIPPING": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "9e0a4d87dc7da470"
+  },
+  "SVC-VEEAM-MOUNT-SERVICE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "02f30449b6298c9b"
+  },
+  "SVC-VEEAM-MOUNT-TO-SERVER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "698c0bfa1cd62cb8"
+  },
+  "SVC-VEEAM-VPOWER-NFS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "12d027710118654d"
+  },
+  "SVC-VEEAM-WAN-ACCELERATOR": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "88a7653bf6ca52d5"
+  },
+  "SVC-VNC-5900": {
+   "file": "main",
+   "ransomware": "high",
+   "sha256": "4000c66236e698b2"
+  },
+  "SVC-VNC-DISPLAYS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "a296a3cab5917ecc"
+  },
+  "SVC-VNC-HTTP": {
+   "file": "main",
+   "ransomware": "high",
+   "sha256": "018b51adc5d449f5"
+  },
+  "SVC-VNC-RFB": {
+   "file": "main",
+   "ransomware": "high",
+   "sha256": "ee63a92ce379fecf"
+  },
+  "SVC-VRRP": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "822da9072a4368a5"
+  },
+  "SVC-VSAN-CMMDS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "f264152570c4701c"
+  },
+  "SVC-VSAN-RDT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "f991516fe302e11d"
+  },
+  "SVC-VSPHERE-LIFECYCLE-TO-ESXI": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "7728001c18843b12"
+  },
+  "SVC-VSPHERE-LIFECYCLE-TO-VCENTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c5638c6fc15850b9"
+  },
+  "SVC-VSPHERE-REPLICATION": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "047468fd968b8d17"
+  },
+  "SVC-VXLAN": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "6774b4486d740962"
+  },
+  "SVC-WAZUH-AGENT-CONNECTION": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "1f5c44648cdf4cae"
+  },
+  "SVC-WAZUH-AGENT-ENROLLMENT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "a56541e5537366d0"
+  },
+  "SVC-WAZUH-API": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "4a0e1ba3fe6a4460"
+  },
+  "SVC-WAZUH-CLUSTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "d5c3a6be35203610"
+  },
+  "SVC-WAZUH-INDEXER-CLUSTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "8de83f300714c153"
+  },
+  "SVC-WEAVE-CONTROL": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "a4ac20963dc7ef81"
+  },
+  "SVC-WEAVE-DATA": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "1084abdaedfff8ac"
+  },
+  "SVC-WEAVE-METRICS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "de2cef921b58c8c6"
+  },
+  "SVC-WEBEX-MEDIA": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "bf49491568712c83"
+  },
+  "SVC-WINDOWS-EXPORTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "135669b0b35b4e2d"
+  },
+  "SVC-WINRM": {
+   "file": "main",
+   "ransomware": "critical",
+   "sha256": "18fadaf0e6df3ecb"
+  },
+  "SVC-WIREGUARD": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "7694a7770b5ab428"
+  },
+  "SVC-WS-DISCOVERY": {
+   "file": "main",
+   "ransomware": "medium",
+   "sha256": "0ebf7d7c5be33310"
+  },
+  "SVC-WSUS-CLIENT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "526c533b8ce67307"
+  },
+  "SVC-XMPP-CLIENT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "190d13e0e3770bcb"
+  },
+  "SVC-XMPP-SERVER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "89619661bc2d0de7"
+  },
+  "SVC-YARN-NODEMANAGER-UI": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "5d262f6523c4a2f0"
+  },
+  "SVC-YARN-RESOURCEMANAGER-UI": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "6780ca7324cbaf6f"
+  },
+  "SVC-YARN-RM-ADMIN": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "a319ada8cae3fb61"
+  },
+  "SVC-YARN-RM-CLIENT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "f15d95a37e3e59d1"
+  },
+  "SVC-YARN-RM-CLUSTER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "3711d4f9c067af69"
+  },
+  "SVC-YARN-TIMELINE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "a195abf51937b30f"
+  },
+  "SVC-ZABBIX-AGENT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "f7745bfce36a5fa6"
+  },
+  "SVC-ZABBIX-JAVA-GATEWAY": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "acee5bb739a49990"
+  },
+  "SVC-ZABBIX-TRAPPER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "278536b270d7180d"
+  },
+  "SVC-ZABBIX-WEB-SERVICE": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "a2d192ce3aec63ee"
+  },
+  "SVC-ZEROTIER": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "b9a6e8c07c0d2d02"
+  },
+  "SVC-ZIPKIN": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "e8b02f79439271b0"
+  },
+  "SVC-ZOOKEEPER-CLIENT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "8a6fb2f35b0f2ac2"
+  },
+  "SVC-ZOOKEEPER-QUORUM": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "c0618948b49f6d88"
+  },
+  "SVC-ZOOKEEPER-SECURE-CLIENT": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "9314d875148ed6da"
+  },
+  "SVC-ZOOM-MEETINGS": {
+   "file": "main",
+   "ransomware": null,
+   "sha256": "ddc88f53041705a3"
+  }
+ },
+ "release": "2026-12-01"
+}

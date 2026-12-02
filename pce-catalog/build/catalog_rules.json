@@ -40,17 +40,17 @@
           ],
           "description": "Domain members -> DC: DNS, Kerberos, kpasswd, LDAP/CLDAP/LDAPS, Global Catalog, SMB (SYSVOL/NETLOGON), RPC endpoint mapper + dynamic, NTP",
           "ingress_services": [
-            "SVC-DNS",
-            "SVC-KERBEROS",
-            "SVC-KPASSWD",
-            "SVC-LDAP",
-            "SVC-CLDAP",
-            "SVC-LDAPS",
-            "SVC-AD-GC",
-            "SVC-SMB",
-            "SVC-MS-RPC-EPM",
-            "SVC-MS-RPC-DYNAMIC-HIGH",
-            "SVC-NTP"
+            "S-DNS",
+            "S-KERBEROS-AUTH",
+            "S-KERBEROS-V5",
+            "S-LDAP",
+            "S-LDAPS",
+            "S-MS-GLOBAL-CATALOG",
+            "S-MS-GLOBAL-CATALOG-SECURE",
+            "S-SMB",
+            "S-RPC",
+            "S-HIGH-TCP-PORTS",
+            "S-NTP"
           ],
           "providers": [
             {
@@ -66,17 +66,17 @@
           ],
           "description": "DC <-> DC replication: same services as members (DRS and DFSR ride RPC dynamic)",
           "ingress_services": [
-            "SVC-DNS",
-            "SVC-KERBEROS",
-            "SVC-KPASSWD",
-            "SVC-LDAP",
-            "SVC-CLDAP",
-            "SVC-LDAPS",
-            "SVC-AD-GC",
-            "SVC-SMB",
-            "SVC-MS-RPC-EPM",
-            "SVC-MS-RPC-DYNAMIC-HIGH",
-            "SVC-NTP"
+            "S-DNS",
+            "S-KERBEROS-AUTH",
+            "S-KERBEROS-V5",
+            "S-LDAP",
+            "S-LDAPS",
+            "S-MS-GLOBAL-CATALOG",
+            "S-MS-GLOBAL-CATALOG-SECURE",
+            "S-SMB",
+            "S-RPC",
+            "S-HIGH-TCP-PORTS",
+            "S-NTP"
           ],
           "providers": [
             {
@@ -92,9 +92,10 @@
           ],
           "description": "Admin hosts -> DC management: RDP, WinRM, AD Web Services",
           "ingress_services": [
-            "SVC-RDP",
-            "SVC-WINRM",
-            "SVC-AD-ADWS"
+            "S-RDP",
+            "S-WINRM",
+            "S-WINRM-SECURE",
+            "S-MS-AD-WEB-SERVICES"
           ],
           "providers": [
             {
@@ -105,7 +106,7 @@
       ]
     },
     {
-      "description": "AD domain services, narrowed to the DC process that owns each port (Windows VEN), admin access limited to mstsc / PowerShell on the admin host. Placeholder labels; created disabled. Enable this OR RS-AD-DOMAIN-SERVICES, not both. [ops-catalog v1]",
+      "description": "AD domain services, narrowed to the DC process that owns each port (Windows VEN). Placeholder labels; created disabled. Enable this OR RS-AD-DOMAIN-SERVICES, not both. [ops-catalog v1]",
       "enabled": false,
       "name": "RS-AD-DOMAIN-SERVICES-PROCESS",
       "rules": [
@@ -120,13 +121,13 @@
           ],
           "description": "Domain members -> DC, process-qualified: dns.exe, lsass.exe (KDC, LDAP/GC, RPC), System (SMB), svchost.exe (RPC EPM, W32Time)",
           "ingress_services": [
-            "PROC-WIN-DNS-SERVER-PROCESS",
-            "PROC-WIN-AD-KDC-PROCESS",
-            "PROC-WIN-AD-LDAP-PROCESS",
-            "PROC-WIN-SMB-SERVER-PROCESS",
-            "PROC-WIN-RPC-EPM-PROCESS",
-            "PROC-WIN-AD-RPC-LSASS-PROCESS",
-            "PROC-WIN-AD-W32TIME-PROCESS"
+            "S-DNS-SERVER-PROCESS",
+            "S-AD-KDC-PROCESS",
+            "S-AD-LDAP-PROCESS",
+            "S-SMB-SERVER-PROCESS",
+            "S-RPC-EPM-PROCESS",
+            "S-AD-RPC-LSASS-PROCESS",
+            "S-AD-W32TIME-PROCESS"
           ],
           "providers": [
             {
@@ -142,14 +143,14 @@
           ],
           "description": "DC <-> DC replication, process-qualified: member services plus dfsrs.exe (SYSVOL DFSR)",
           "ingress_services": [
-            "PROC-WIN-DNS-SERVER-PROCESS",
-            "PROC-WIN-AD-KDC-PROCESS",
-            "PROC-WIN-AD-LDAP-PROCESS",
-            "PROC-WIN-SMB-SERVER-PROCESS",
-            "PROC-WIN-RPC-EPM-PROCESS",
-            "PROC-WIN-AD-RPC-LSASS-PROCESS",
-            "PROC-WIN-AD-W32TIME-PROCESS",
-            "PROC-WIN-DFSR-PROCESS"
+            "S-DNS-SERVER-PROCESS",
+            "S-AD-KDC-PROCESS",
+            "S-AD-LDAP-PROCESS",
+            "S-SMB-SERVER-PROCESS",
+            "S-RPC-EPM-PROCESS",
+            "S-AD-RPC-LSASS-PROCESS",
+            "S-AD-W32TIME-PROCESS",
+            "S-DFSR-PROCESS"
           ],
           "providers": [
             {
@@ -163,12 +164,9 @@
               "label": "TPL-AD-ADMIN"
             }
           ],
-          "description": "Admin hosts -> DC RDP, only from mstsc.exe on the admin host",
-          "egress_services": [
-            "PROC-WIN-OUT-MSTSC"
-          ],
+          "description": "Admin hosts -> DC RDP, process-qualified on the DC",
           "ingress_services": [
-            "PROC-WIN-RDS-RDP-PROCESS"
+            "S-RDS-RDP-PROCESS"
           ],
           "providers": [
             {
@@ -182,14 +180,10 @@
               "label": "TPL-AD-ADMIN"
             }
           ],
-          "description": "Admin hosts -> DC WinRM and AD Web Services, only from powershell.exe / pwsh.exe on the admin host",
-          "egress_services": [
-            "PROC-WIN-OUT-POWERSHELL",
-            "PROC-WIN-OUT-PWSH"
-          ],
+          "description": "Admin hosts -> DC WinRM and AD Web Services, process-qualified on the DC",
           "ingress_services": [
-            "PROC-WIN-WINRM-PROCESS",
-            "PROC-WIN-ADWS-PROCESS"
+            "S-WINRM-PROCESS",
+            "S-ADWS-PROCESS"
           ],
           "providers": [
             {
